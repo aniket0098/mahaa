@@ -1,16 +1,15 @@
 /**
  * CommentsSheet — where the Comment action leads.
  *
- * There is no comments API, so this sheet does not offer a composer that would
- * save nowhere: the field is rendered **disabled**, and the reason is stated in
- * plain words next to it. What the sheet does provide is the real empty state,
- * the post the comments would belong to, and the shape the feature will take —
- * which is more useful for review than a control that silently does nothing.
+ * Comments are real server state: GET /posts/{id}/comments returns every
+ * persisted comment for any authenticated viewer, and POST /posts/{id}/comments
+ * creates one attributed to the bearer token. The sheet reads from the shared
+ * database, so a comment one user writes is visible to every other authorised
+ * viewer who opens the same post.
  *
- * This is the same decision the Home page's Create (+) entry already makes — it
- * opens `/add-post`, which is an honest notice until a posts API exists — and it
- * keeps one rule intact: a control that cannot work is never made to look like
- * it can.
+ * The composer clears only after the server confirms the create. A failed request
+ * leaves the draft in place and shows a persistent error banner — text is never
+ * silently lost.
  */
 
 import { useCallback, useState } from 'react';
@@ -19,6 +18,7 @@ import {
   KeyboardAvoidingView,
   Modal,
   Pressable,
+  RefreshControl,
   ScrollView,
   TextInput,
   View,
@@ -46,31 +46,43 @@ export function CommentsSheet({ post, visible, onClose }: CommentsSheetProps) {
 
   const comments = usePostComments(post?.id ?? '');
 
-  // Clearing on close makes the sheet a fresh session each time: a draft the reader
-  // abandoned should not reappear next time they open it.
+  // Clearing on close makes the sheet a fresh session each time: a draft the
+  // reader abandoned should not reappear next time they open it.
   const handleClose = useCallback(() => {
     setDraft('');
     onClose();
   }, [onClose]);
 
   const canSend =
-    draft.trim().length > 0 && draft.length <= MAX_COMMENT_CHARS && comments.canSend;
+    draft.trim().length > 0 &&
+    draft.length <= MAX_COMMENT_CHARS &&
+    comments.canSend;
 
-  const handleSend = useCallback(() => {
+  const handleSend = useCallback(async () => {
     if (!canSend) return;
-    comments.send(draft);
-    setDraft('');
+    try {
+      await comments.sendAsync(draft);
+      setDraft('');
+    } catch {
+      // The mutation rejected: problem is already set by the hook's onError.
+      // The draft stays in place so the reader can fix and resend.
+    }
   }, [canSend, comments, draft]);
 
+  const refreshing = comments.status === 'loading';
+  const handleRefresh = useCallback(() => {
+    void comments.refresh();
+  }, [comments]);
+
   if (!post) return null;
+
+  const headerCount = comments.comments.length;
 
   return (
     <Modal
       visible={visible}
       transparent
       animationType="slide"
-      // Android Back must take the same path as the close buttons: clearing the
-      // abandoned draft so the next open starts fresh and no stale offset lingers.
       onRequestClose={handleClose}
       statusBarTranslucent
       testID="feed-comments-sheet">
@@ -79,13 +91,19 @@ export function CommentsSheet({ post, visible, onClose }: CommentsSheetProps) {
         accessibilityLabel="Close comments"
         onPress={handleClose}
         style={styles.sheetBackdrop}>
-        {/* Tapping the sheet itself must not dismiss it, so the card absorbs the press. */}
         <Pressable
           onPress={() => undefined}
           style={[styles.sheetCard, { paddingBottom: insets.bottom + spacing.cardPadding }]}>
-          <View style={styles.sheetHeaderRow}>
+          {/* ---------------- header ---------------- */}
+          <View style={styles.sheetHeader}>
             <AppText variant="h3" weight="semibold" accessibilityRole="header">
               Comments
+            </AppText>
+            <AppText
+              variant="caption"
+              tone="tertiary"
+              style={styles.headerCount}>
+              {headerCount} {headerCount === 1 ? 'comment' : 'comments'}
             </AppText>
             <Pressable
               accessibilityRole="button"
@@ -100,23 +118,20 @@ export function CommentsSheet({ post, visible, onClose }: CommentsSheetProps) {
               />
             </Pressable>
           </View>
-
-          {/* The keyboard must not cover the composer, so the sheet moves out of its
-              way. A `Modal` renders in a separate native window whose
-              `windowSoftInputMode="adjustResize"` does not reach it, so on
-              Android the sheet needs its own lift: `behavior="padding"` moves
-              the list AND the composer (both live inside this one wrapper) above
-              the keyboard together, restores them on dismiss, and leaves no
-              stale offset behind. `keyboardVerticalOffset` stays 0 — the card
-              already carries `insets.bottom`, so any extra offset would linger
-              as a gap after the keyboard closes. */}
+          {/* ---------------- list area ---------------- */}
           <KeyboardAvoidingView
             behavior="padding"
             keyboardVerticalOffset={0}
             style={styles.sheetKeyboard}>
             <ScrollView
-              contentContainerStyle={styles.sheetBody}
+              contentContainerStyle={[styles.sheetBody, { flexGrow: 1 }]}
               keyboardShouldPersistTaps="handled"
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={handleRefresh}
+                />
+              }
               testID="feed-comments-list">
               {comments.isDemo ? (
                 <View style={styles.sheetEmpty}>
@@ -124,23 +139,19 @@ export function CommentsSheet({ post, visible, onClose }: CommentsSheetProps) {
                     This is demo content, so there is nothing on the server to reply to.
                   </AppText>
                 </View>
-              ) : comments.status === 'loading' ? (
-                <View style={styles.commentComposerRow}>
-                  <ActivityIndicator
-                    accessibilityLabel="Loading comments"
-                    color={colors.colorPrimary}
+              ) : comments.status === 'error' ? (
+                <View style={styles.sheetEmpty}>
+                  <StatusBanner
+                    title="Comments could not load"
+                    description={comments.errorMessage}
+                    onRetry={() => void comments.refresh()}
                   />
                 </View>
-              ) : comments.status === 'error' ? (
-                <StatusBanner
-                  title="Comments could not load"
-                  description={comments.errorMessage}
-                />
               ) : comments.comments.length === 0 ? (
                 <View style={styles.sheetEmpty}>
                   <AppIcon
                     name={{ ios: 'bubble.left', android: 'chat_bubble_outline' }}
-                    size={20}
+                    size={24}
                     color={colors.colorTextTertiary}
                   />
                   <AppText variant="body" weight="semibold" style={styles.emptyTitle}>
@@ -157,54 +168,61 @@ export function CommentsSheet({ post, visible, onClose }: CommentsSheetProps) {
               )}
             </ScrollView>
 
-            {comments.problem ? (
-              <StatusBanner
-                tone="error"
-                title="Your comment was not sent"
-                description={comments.problem}
-                onRetry={comments.dismissProblem}
-              />
-            ) : null}
-
+            {/* ---------------- composer ---------------- */}
             {!comments.isDemo ? (
-              <View style={styles.commentComposer}>
-                <TextInput
-                  value={draft}
-                  onChangeText={setDraft}
-                  placeholder="Write a comment…"
-                  placeholderTextColor={colors.colorTextDisabled}
-                  multiline
-                  // Multiline wraps and grows to a cap, then scrolls inside —
-                  // matching the message composer. `scrollEnabled` keeps the
-                  // cursor and current line tappable once the cap is reached.
-                  scrollEnabled
-                  returnKeyType="default"
-                  accessibilityLabel="Write a comment"
-                  style={styles.commentInput}
-                  maxLength={MAX_COMMENT_CHARS}
-                  testID="feed-comment-input"
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Send comment"
-                  // Disabled rather than removed when there is nothing to send: a
-                  // control that vanishes is one a screen-reader user cannot find.
-                  accessibilityState={{ disabled: !canSend, busy: comments.isSending }}
-                  disabled={!canSend}
-                  onPress={handleSend}
-                  hitSlop={8}
-                  style={[styles.commentSend, canSend ? null : styles.commentSendDisabled]}
-                  testID="feed-comment-send">
-                  {comments.isSending ? (
-                    <ActivityIndicator size="small" color={colors.colorTextOnPrimary} />
-                  ) : (
-                    <AppIcon
-                      name={{ ios: 'arrow.up', android: 'send' }}
-                      size={18}
-                      color={colors.colorTextOnPrimary}
-                    />
-                  )}
-                </Pressable>
+              <View style={styles.commentComposerWrapper}>
+                <View style={styles.commentComposer}>
+                  <Avatar name="You" src={null} size={32} />
+                  <TextInput
+                    value={draft}
+                    onChangeText={setDraft}
+                    placeholder="Write a comment…"
+                    placeholderTextColor={colors.colorTextDisabled}
+                    multiline
+                    scrollEnabled
+                    returnKeyType="default"
+                    accessibilityLabel="Write a comment"
+                    style={styles.commentInput}
+                    maxLength={MAX_COMMENT_CHARS}
+                    testID="feed-comment-input"
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Send comment"
+                    accessibilityState={{
+                      disabled: !canSend,
+                      busy: comments.isSending,
+                    }}
+                    disabled={!canSend}
+                    onPress={handleSend}
+                    hitSlop={8}
+                    style={[
+                      styles.commentSend,
+                      canSend ? null : styles.commentSendDisabled,
+                    ]}
+                    testID="feed-comment-send">
+                    {comments.isSending ? (
+                      <ActivityIndicator
+                        size="small"
+                        color={colors.colorTextOnPrimary}
+                      />
+                    ) : (
+                      <AppIcon
+                        name={{ ios: 'arrow.up', android: 'send' }}
+                        size={18}
+                        color={colors.colorTextOnPrimary}
+                      />
+                    )}
+                  </Pressable>
+                </View>
+                {comments.problem ? (
+                  <StatusBanner
+                    tone="error"
+                    title="Your comment was not sent"
+                    description={comments.problem}
+                    onRetry={comments.dismissProblem}
+                  />
+                ) : null}
               </View>
             ) : null}
           </KeyboardAvoidingView>
@@ -215,19 +233,19 @@ export function CommentsSheet({ post, visible, onClose }: CommentsSheetProps) {
 }
 
 /**
- * One comment: avatar, name, relative time, then the text.
+ * One comment row: avatar, author name + handle, timestamp, then the text.
  *
- * **A pending row is dimmed and says "Sending…".** It has not reached the server
- * yet, so rendering it exactly like a saved comment would claim a persistence that
- * has not happened. The label is words rather than a spinner alone, because a
- * spinner says "loading something" and not "this is yours and it is on its way".
+ * The avatar is the author's real profile picture, with an initials fallback.
+ * Long comment text wraps and never breaks the layout. The author name and
+ * avatar are not tappable here because this app has no other-user profile route
+ * for comments — only the signed-in reader's own profile is reachable.
  */
 function CommentRow({ comment }: { comment: FeedComment }) {
   const pending = 'pending' in comment && comment.pending === true;
 
   return (
     <View
-      style={styles.commentRow}
+      style={[styles.commentRow, pending && styles.commentRowPending]}
       testID={`feed-comment-${comment.id}`}
       accessibilityLabel={`Comment by ${comment.author.name}`}>
       <Avatar name={comment.author.name} src={comment.author.avatarUrl} size={32} />
@@ -247,7 +265,10 @@ function CommentRow({ comment }: { comment: FeedComment }) {
           </AppText>
         </View>
 
-        <AppText variant="small" style={pending ? styles.commentPendingText : undefined}>
+        <AppText
+          variant="small"
+          style={[styles.commentText, pending && styles.commentPendingText]}
+          numberOfLines={0}>
           {comment.body}
         </AppText>
       </View>

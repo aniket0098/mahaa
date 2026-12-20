@@ -28,7 +28,8 @@ export interface PostHeaderProps {
   post: FeedPost;
   /** True when the author has a route this app can really open. */
   canOpenProfile: boolean;
-  onOpenProfile: () => void;
+  /** Opens the author's public profile. Keyed by public_id. */
+  onOpenProfile: (publicId: string) => void;
   onOpenMenu: () => void;
   menuOpen: boolean;
 }
@@ -78,7 +79,7 @@ export function PostHeader({
               accessibilityLabel={
                 canOpenProfile ? `${post.author.name}, open profile` : post.author.name
               }
-              onPress={canOpenProfile ? onOpenProfile : undefined}
+              onPress={canOpenProfile ? () => onOpenProfile(post.author.publicId ?? '') : undefined}
               style={canOpenProfile ? styles.linkLabel : undefined}
               numberOfLines={1}>
               {post.author.name}

@@ -80,8 +80,8 @@ export interface FeedPostCardProps {
    * viewport compares like with like.
    */
   baseOffset?: number;
-  /** Opens the author's profile. Only meaningful when the post carries a route. */
-  onOpenProfile: () => void;
+  /** Opens the author's public profile. Keyed by the author's public_id. */
+  onOpenProfile: (publicId: string) => void;
   /** Opens an outbound link in the system browser. */
   onOpenLink: (url: string) => void;
 }
@@ -129,7 +129,7 @@ function FeedPostCardInner({ post, baseOffset = 0, onOpenProfile, onOpenLink }: 
   const badge = feedKindLabel(post.kind);
   const body = post.body?.trim() ?? '';
   const isLong = body.length > BODY_PREVIEW_CHARS;
-  const canOpenProfile = Boolean(post.author.profileHref);
+  const canOpenProfile = Boolean(post.author.publicId);
 
   /**
    * The video this card stages, when the media carries one. Everything about
@@ -242,7 +242,7 @@ function FeedPostCardInner({ post, baseOffset = 0, onOpenProfile, onOpenLink }: 
           <PostHeader
             post={post}
             canOpenProfile={canOpenProfile}
-            onOpenProfile={onOpenProfile}
+            onOpenProfile={() => onOpenProfile(post.author.publicId ?? '')}
             onOpenMenu={() => setMenuOpen(true)}
             menuOpen={menuOpen}
           />
@@ -336,7 +336,7 @@ function FeedPostCardInner({ post, baseOffset = 0, onOpenProfile, onOpenLink }: 
             onComment={() => setCommentsOpen(true)}
             onShare={handleShare}
             onSave={() => toggleSave(post.id)}
-            onOpenProfile={onOpenProfile}
+            onOpenProfile={() => onOpenProfile(post.author.publicId ?? '')}
             onOpenPhotos={() => setViewerIndex(0)}
           />
         </View>
@@ -469,7 +469,7 @@ function FeedPostCardInner({ post, baseOffset = 0, onOpenProfile, onOpenLink }: 
         }}
         onManageInProfile={() => {
           setMenuOpen(false);
-          if (canOpenProfile) onOpenProfile();
+          if (canOpenProfile) onOpenProfile(post.author.publicId ?? '');
         }}
         onDelete={() => void handleDelete()}
         deleting={deleting}

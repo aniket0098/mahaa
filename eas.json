@@ -1,4 +1,4 @@
-﻿{
+{
     "cli":  {
                 "version":  "\u003e= 12.0.0",
                 "appVersionSource":  "remote"

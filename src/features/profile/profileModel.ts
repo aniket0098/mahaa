@@ -119,11 +119,109 @@ export function buildStatEntries(input: StatInput): StatEntry[] {
 export interface ActivityCard {
   key: string;
   title: string;
-  value: number;
+  value: number | null;
   caption: string;
   icon: { ios: string; android: string };
   /** `null` when there is no destination — the card is then not pressable. */
   link: StatLink | null;
+  /** True while the count's request is in flight; renders a skeleton. */
+  loading: boolean;
+}
+
+/**
+ * Activity statistics — the compact card grid below the profile header.
+ *
+ * Every card is a count of records the candidate genuinely owns, sourced from
+ * real API responses. Nothing is invented: domains without a backend router
+ * (applications, profile views) are simply absent.
+ */
+export interface ActivityStat {
+  key: 'posts' | 'connections' | 'skills' | 'projects' | 'experience' | 'education';
+  title: string;
+  value: number | null;
+  caption: string;
+  icon: { ios: string; android: string };
+  link: StatLink | null;
+  /** True while the count's request is in flight; renders a skeleton. */
+  loading: boolean;
+}
+
+export interface ActivityStatsInput {
+  /** Server total from `GET /posts/mine`, or `null` when not known. */
+  postsTotal: number | null;
+  /** Whether `GET /posts/mine` is still in flight. */
+  postsLoading: boolean;
+  /** Accepted connections count from `GET /connections`, or `null` when not known. */
+  connectionCount: number | null;
+  /** Whether `GET /connections` is still in flight. */
+  connectionsLoading: boolean;
+  skillCount: number;
+  projectCount: number;
+  experienceCount: number;
+  educationCount: number;
+}
+
+/**
+ * Builds the compact activity statistic cards. Connections uses only accepted
+ * rows; pending/declined/canceled/removed are not counted as connections.
+ */
+export function buildActivityStats(input: ActivityStatsInput): ActivityStat[] {
+  return [
+    {
+      key: 'posts',
+      title: 'Posts',
+      value: input.postsTotal,
+      caption: input.postsTotal === 1 ? 'Post' : 'Posts',
+      icon: { ios: 'paperplane.fill', android: 'send' },
+      link: { kind: 'scroll', anchor: PROFILE_ANCHORS.posts },
+      loading: input.postsLoading,
+    },
+    {
+      key: 'connections',
+      title: 'Connections',
+      value: input.connectionCount,
+      caption: input.connectionCount === 1 ? 'Connection' : 'Connections',
+      icon: { ios: 'person.fill', android: 'people' },
+      link: { kind: 'route', path: '/connections' },
+      loading: input.connectionsLoading,
+    },
+    {
+      key: 'skills',
+      title: 'Skills',
+      value: input.skillCount,
+      caption: input.skillCount === 1 ? 'Skill' : 'Skills',
+      icon: { ios: 'star.fill', android: 'star' },
+      link: { kind: 'route', path: '/profile/skills' },
+      loading: false,
+    },
+    {
+      key: 'projects',
+      title: 'Projects',
+      value: input.projectCount,
+      caption: input.projectCount === 1 ? 'Project' : 'Projects',
+      icon: { ios: 'folder.fill', android: 'folder' },
+      link: { kind: 'route', path: '/profile/projects' },
+      loading: false,
+    },
+    {
+      key: 'experience',
+      title: 'Experience',
+      value: input.experienceCount,
+      caption: input.experienceCount === 1 ? 'Role' : 'Roles',
+      icon: { ios: 'briefcase.fill', android: 'work' },
+      link: { kind: 'route', path: '/profile/experience' },
+      loading: false,
+    },
+    {
+      key: 'education',
+      title: 'Education',
+      value: input.educationCount,
+      caption: input.educationCount === 1 ? 'Record' : 'Records',
+      icon: { ios: 'graduationcap.fill', android: 'school' },
+      link: { kind: 'route', path: '/profile/education' },
+      loading: false,
+    },
+  ];
 }
 
 /**
@@ -142,6 +240,7 @@ export function buildActivityCards(profile: ProfileAggregate): ActivityCard[] {
       caption: 'Recorded',
       icon: { ios: 'trophy.fill', android: 'emoji_events' },
       link: { kind: 'route', path: '/profile/achievements' },
+      loading: false,
     },
     {
       key: 'certifications',
@@ -150,6 +249,7 @@ export function buildActivityCards(profile: ProfileAggregate): ActivityCard[] {
       caption: 'Issued',
       icon: { ios: 'checkmark.seal.fill', android: 'workspace_premium' },
       link: { kind: 'route', path: '/profile/certifications' },
+      loading: false,
     },
     {
       key: 'experience',
@@ -158,6 +258,7 @@ export function buildActivityCards(profile: ProfileAggregate): ActivityCard[] {
       caption: profile.experience.length === 1 ? 'Role' : 'Roles',
       icon: { ios: 'briefcase.fill', android: 'work' },
       link: { kind: 'route', path: '/profile/experience' },
+      loading: false,
     },
     {
       key: 'education',
@@ -166,6 +267,7 @@ export function buildActivityCards(profile: ProfileAggregate): ActivityCard[] {
       caption: profile.education.length === 1 ? 'Record' : 'Records',
       icon: { ios: 'graduationcap.fill', android: 'school' },
       link: { kind: 'route', path: '/profile/education' },
+      loading: false,
     },
     {
       key: 'links',
@@ -174,6 +276,7 @@ export function buildActivityCards(profile: ProfileAggregate): ActivityCard[] {
       caption: 'Professional',
       icon: { ios: 'link', android: 'link' },
       link: null,
+      loading: false,
     },
     {
       key: 'completeness',
@@ -182,6 +285,7 @@ export function buildActivityCards(profile: ProfileAggregate): ActivityCard[] {
       caption: '% complete',
       icon: { ios: 'chart.bar.fill', android: 'insights' },
       link: { kind: 'scroll', anchor: PROFILE_ANCHORS.completeness },
+      loading: false,
     },
   ];
 }

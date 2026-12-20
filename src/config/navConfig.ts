@@ -312,6 +312,7 @@ export const CANDIDATE_DETAIL_ROUTES: readonly DetailRoute[] = [
    */
   { path: '/add-story', title: 'New story', implemented: true },
   { path: '/innovation-lab', title: 'Innovation Lab', implemented: false },
+  { path: '/profile/[publicId]', title: 'Public Profile', implemented: true },
   { path: '/profile/skills', title: 'Skills', implemented: true },
   { path: '/profile/education', title: 'Education', implemented: true },
   { path: '/profile/experience', title: 'Experience', implemented: true },

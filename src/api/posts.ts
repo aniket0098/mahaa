@@ -140,6 +140,9 @@ interface PostPage {
 interface CommentPage {
   readonly items: readonly WireComment[];
   readonly total: number;
+  readonly limit: number;
+  readonly offset: number;
+  readonly has_more: boolean;
 }
 
 /** `POST /posts` body, mapped onto the server's `PostCreate`. */
@@ -270,7 +273,7 @@ export async function createComment(
   postId: string,
   body: string,
 ): Promise<FeedComment> {
-  return mapComment(await apiClient.post<WireComment>(`/posts/${postId}/comments`, { body: { body } }));
+  return mapComment(await apiClient.post<WireComment>(`/posts/${postId}/comments`, { body }));
 }
 
 /** `DELETE /posts/{id}/comments/{commentId}` — the author's own comment only. */

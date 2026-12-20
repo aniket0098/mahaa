@@ -56,7 +56,10 @@ export interface CommunityFeedProps {
   status: 'loading' | 'error' | 'ready';
   errorMessage?: string | null;
   onRetry?: () => void;
-  onOpenProfile: () => void;
+  /** Opens an author's public profile. Keyed by public_id. */
+  onOpenProfile: (publicId: string) => void;
+  /** Opens the caller's own profile. */
+  onOpenOwnProfile: () => void;
   onOpenLink: (url: string) => void;
 }
 
@@ -66,6 +69,7 @@ export function CommunityFeed({
   errorMessage,
   onRetry,
   onOpenProfile,
+  onOpenOwnProfile,
   onOpenLink,
 }: CommunityFeedProps) {
   const [filter, setFilter] = useState<FeedFilter>('latest');
@@ -121,7 +125,7 @@ export function CommunityFeed({
                 : `You have ${view.total} ${view.total === 1 ? 'post' : 'posts'} in the feed, but none of this type. Switch back to Latest to see them all.`}
             </AppText>
             {view.total === 0 ? (
-              <Button label="Complete your profile" onPress={onOpenProfile} />
+              <Button label="Complete your profile" onPress={onOpenOwnProfile} />
             ) : (
               <Button label="Show latest" variant="secondary" onPress={() => setFilter('latest')} />
             )}
@@ -140,7 +144,7 @@ export function CommunityFeed({
               key={post.id}
               post={post}
               baseOffset={baseOffset}
-              onOpenProfile={onOpenProfile}
+              onOpenProfile={(publicId: string) => onOpenProfile(publicId)}
               onOpenLink={onOpenLink}
             />
           ))}

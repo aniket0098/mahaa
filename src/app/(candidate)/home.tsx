@@ -94,7 +94,8 @@ export default function CandidateHomeScreen() {
   const profileName = data?.identity.name ?? principal?.username ?? 'You';
   const profileAvatar = data?.identity.avatar_url ?? null;
 
-  const openProfile = useCallback(() => router.push('/profile' as never), [router]);
+  const openProfile = useCallback((publicId: string) => router.push(`/profile/${encodeURIComponent(publicId)}` as never), [router]);
+  const openOwnProfile = useCallback(() => router.push('/profile' as never), [router]);
   const openLink = useCallback((url: string) => {
     // Project/credential links are the only outbound URLs, and they open in the
     // system browser rather than inside the app.
@@ -181,6 +182,7 @@ export default function CandidateHomeScreen() {
             errorMessage={message}
             onRetry={retry}
             onOpenProfile={openProfile}
+            onOpenOwnProfile={openOwnProfile}
             onOpenLink={openLink}
           />
         </View>

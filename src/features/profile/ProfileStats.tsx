@@ -78,7 +78,13 @@ export function ActivityStatsGrid({ cards, onNavigate }: ActivityStatsProps) {
             <View style={styles.activityIcon}>
               <AppIcon name={card.icon} size={18} color={colors.colorPrimary} />
             </View>
-            <AppText style={styles.activityValue}>{String(card.value)}</AppText>
+            {card.loading ? (
+              <Skeleton height={22} width={40} />
+            ) : (
+              <AppText style={styles.activityValue}>
+                {card.value === null ? '—' : String(card.value)}
+              </AppText>
+            )}
             <AppText style={styles.activityTitle}>{card.title}</AppText>
             <AppText style={styles.activityCaption}>{card.caption}</AppText>
           </>
@@ -89,7 +95,9 @@ export function ActivityStatsGrid({ cards, onNavigate }: ActivityStatsProps) {
             {card.link ? (
               <Card
                 onPress={() => onNavigate(card.link as StatLink)}
-                accessibilityLabel={`${card.title}: ${card.value} ${card.caption}`}
+                accessibilityLabel={`${card.title}: ${
+                  card.loading ? 'loading' : (card.value ?? 'unavailable')
+                } ${card.caption}`}
                 style={styles.activityCard}>
                 {body}
               </Card>

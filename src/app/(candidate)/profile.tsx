@@ -4,14 +4,15 @@
  * One request to `GET /profile` renders identity, every stored section, and the
  * server-derived completeness breakdown. A second request, `GET /posts/mine`,
  * supplies the published-post count and the Posts & Activity list — the only
- * endpoint that answers "what has this person actually published".
+ * endpoint that answers "what has this person actually published". A third
+ * request, `GET /connections`, supplies the accepted-connections count.
  *
  * The layout follows the approved reference: a cover with the avatar
- * overlapping it, a statistics row, a compact two-column activity grid, then
- * the content sections in hierarchy order. Every number on this page is a count
- * of records the API returned; where a domain does not exist (connections,
- * followers, leaderboard, hobbies, cover uploads, verification) nothing is
- * rendered for it at all.
+ * overlapping it, a compact activity statistics grid, then the content
+ * sections in hierarchy order. Every number on this page is a count of records
+ * the API returned; where a domain does not exist (applications, profile
+ * views, followers, leaderboard, hobbies, cover uploads, verification) nothing
+ * is rendered for it at all.
  *
  * Each section links to its own screen, which reads and writes the matching
  * `/profile/<section>` endpoints — so the app shows only what the API can
@@ -27,6 +28,7 @@ import * as WebBrowser from 'expo-web-browser';
 
 import { fetchProfile } from '@/api/profile';
 import { fetchMyPosts } from '@/api/posts';
+import { listConnections } from '@/api/connections';
 import { primeMediaAuth } from '@/api/media';
 import { queryKeys } from '@/api/queryKeys';
 import { AppText } from '@/components/ui/AppText';
@@ -37,7 +39,6 @@ import { Screen } from '@/components/ui/Screen';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import { StatusBanner } from '@/components/ui/StatusBanner';
-import { AchievementsSection, CareerPreferencesSection } from '@/features/profile/ProfileGallery';
 import { ProfileHeader } from '@/features/profile/ProfileHeader';
 import { OwnPostsSection } from '@/features/profile/OwnPostsSection';
 import {
@@ -45,18 +46,18 @@ import {
   JourneySection,
   SkillsSection,
 } from '@/features/profile/ProfileSections';
-import { ActivityStatsGrid, StatRow } from '@/features/profile/ProfileStats';
+import { ActivityStatsGrid } from '@/features/profile/ProfileStats';
 import {
   EducationSection,
   ExperienceSection,
   ProjectsSection,
 } from '@/features/profile/ProfileTimeline';
 import {
-  buildActivityCards,
+  buildActivityStats,
   buildHeaderMeta,
   buildProfileShareMessage,
-  buildStatEntries,
   PROFILE_ANCHORS,
+  type ActivityCard,
   type StatLink,
 } from '@/features/profile/profileModel';
 import { styles } from '@/features/profile/profileStyles';
@@ -79,6 +80,12 @@ export default function CandidateProfileScreen() {
   const myPosts = useQuery({
     queryKey: queryKeys.myPosts,
     queryFn: () => fetchMyPosts(50, 0),
+    retry: false,
+  });
+
+  const myConnections = useQuery({
+    queryKey: queryKeys.connections(),
+    queryFn: () => listConnections(),
     retry: false,
   });
 
@@ -172,13 +179,16 @@ export default function CandidateProfileScreen() {
   if (!data) return null;
 
   const meta = buildHeaderMeta(data.identity, data.education);
-  const statEntries = buildStatEntries({
+  const activityStats: ActivityCard[] = buildActivityStats({
     postsTotal: myPosts.data?.total ?? null,
     postsLoading: myPosts.isPending,
-    projectCount: data.projects.length,
+    connectionCount: myConnections.data?.filter((c) => c.status === 'accepted').length ?? null,
+    connectionsLoading: myConnections.isPending,
     skillCount: data.skills.length,
+    projectCount: data.projects.length,
+    experienceCount: data.experience.length,
+    educationCount: data.education.length,
   });
-  const activityCards = buildActivityCards(data);
   const postsStatus: 'loading' | 'error' | 'ready' = myPosts.isPending
     ? 'loading'
     : myPosts.isError
@@ -219,14 +229,12 @@ export default function CandidateProfileScreen() {
           ) : null}
 
           <View style={[styles.padded, styles.stack]}>
-            <StatRow entries={statEntries} onNavigate={navigate} />
-
             <View style={styles.section}>
               <SectionHeader
                 title="Activity Statistics"
-                description="Your progress and achievements"
+                description="Your activity at a glance"
               />
-              <ActivityStatsGrid cards={activityCards} onNavigate={navigate} />
+              <ActivityStatsGrid cards={activityStats} onNavigate={navigate} />
             </View>
 
             <AboutSection summary={data.identity.summary} onEdit={() => router.push('/profile/edit' as never)} />
@@ -250,17 +258,6 @@ export default function CandidateProfileScreen() {
               projects={data.projects}
               onEdit={() => router.push('/profile/projects' as never)}
               onOpenLink={openLink}
-            />
-            <AchievementsSection
-              certifications={data.certifications}
-              achievements={data.achievements}
-              onEditCertifications={() => router.push('/profile/certifications' as never)}
-              onEditAchievements={() => router.push('/profile/achievements' as never)}
-              onOpenLink={openLink}
-            />
-            <CareerPreferencesSection
-              preferences={data.preferences}
-              onEdit={() => router.push('/profile/preferences' as never)}
             />
           </View>
 
@@ -341,6 +338,7 @@ export default function CandidateProfileScreen() {
               onPress={() => {
                 void profile.refetch();
                 void myPosts.refetch();
+                void myConnections.refetch();
               }}
             />
           </View>

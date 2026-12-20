@@ -73,7 +73,7 @@ export interface VideoOverlayProps {
   onComment: () => void;
   onShare: () => void;
   onSave: () => void;
-  onOpenProfile: () => void;
+  onOpenProfile: (publicId: string) => void;
   /** Opens the image viewer at the first photo. */
   onOpenPhotos: () => void;
 }
@@ -192,7 +192,7 @@ export function VideoOverlay({
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={`${post.author.name}, open profile`}
-            onPress={onOpenProfile}
+            onPress={() => onOpenProfile(post.author.publicId ?? '')}
             style={styles.overlayAuthor}
             testID="feed-post-author">
             <Avatar name={post.author.name} src={post.author.avatarUrl} size={40} />

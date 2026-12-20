@@ -46,7 +46,12 @@ export interface PostCommentsState {
   isSending: boolean;
   canSend: boolean;
   send: (body: string) => void;
+  /** Async variant that resolves when the create settles, so callers can clear
+   *  drafts only on success. Rejected errors are surfaced via `problem`. */
+  sendAsync: (body: string) => Promise<void>;
   dismissProblem: () => void;
+  /** Force a re-read of GET /posts/{id}/comments — used by pull-to-refresh. */
+  refresh: () => void;
   /** True when this post is development demo content with no server behind it. */
   isDemo: boolean;
 }
@@ -136,6 +141,9 @@ export function usePostComments(postId: string): PostCommentsState {
         ...(current ?? []).filter((row) => !row.id.startsWith('pending-')),
       ]);
       setProblem(null);
+      // The feed's comment count is stale now: invalidate so the next render of
+      // any card showing this post re-reads GET /posts with the real count.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.postsRoot });
     },
   });
 
@@ -151,6 +159,16 @@ export function usePostComments(postId: string): PostCommentsState {
     [create],
   );
 
+  const sendAsync = useCallback(
+    async (body: string) => {
+      const trimmed = body.trim();
+      if (!trimmed || trimmed.length > MAX_COMMENT_CHARS || create.isPending) return;
+      setProblem(null);
+      await create.mutateAsync(trimmed);
+    },
+    [create],
+  );
+
   const dismissProblem = useCallback(() => setProblem(null), []);
 
   return useMemo(
@@ -162,9 +180,11 @@ export function usePostComments(postId: string): PostCommentsState {
       isSending: create.isPending,
       canSend: !create.isPending,
       send,
+      sendAsync,
       dismissProblem,
+      refresh: query.refetch,
       isDemo,
     }),
-    [query.data, query.isPending, query.isError, query.error, problem, create.isPending, send, dismissProblem, isDemo],
+    [query.data, query.isPending, query.isError, query.error, problem, create.isPending, send, sendAsync, dismissProblem, query.refetch, isDemo],
   );
 }

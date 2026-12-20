@@ -351,15 +351,16 @@ export const styles = StyleSheet.create({
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     gap: spacing.md,
-    maxHeight: '80%',
     padding: spacing.cardPadding,
   },
-  sheetHeaderRow: {
+  sheetHeader: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
     justifyContent: 'space-between',
+    marginBottom: spacing.sm,
   },
+  headerCount: { color: colors.colorTextTertiary },
   sheetBody: { gap: spacing.md },
   /** The list AND the composer lift together: `flex: 1` gives this wrapper a
    * measurable height, which is what `behavior="padding"` needs to compute its
@@ -367,6 +368,9 @@ export const styles = StyleSheet.create({
    * the keyboard covers the composer; `flexShrink` then lets the list yield
    * space instead of pushing the composer off-screen. */
   sheetKeyboard: { flex: 1, flexShrink: 1, minHeight: 0 },
+  /** Wraps the composer row so the error banner sits beneath it, both inside the
+   * keyboard-avoiding view so the whole composer area lifts above the keyboard. */
+  commentComposerWrapper: { gap: spacing.xs },
 
   /* ------------------------------ comment rows -------------------------------- */
   commentRow: { alignItems: 'flex-start', flexDirection: 'row', gap: spacing.sm },
@@ -376,6 +380,11 @@ export const styles = StyleSheet.create({
   commentPendingText: { color: colors.colorTextTertiary },
   commentComposerRow: { alignItems: 'center', justifyContent: 'center', minHeight: 72 },
 
+  /** A pending comment row is dimmed because it is not on the server yet. */
+  commentRowPending: { opacity: 0.6 },
+  /** Comment text wraps across lines and never breaks the layout. `numberOfLines`
+   * of 0 means unlimited — long comments expand naturally. */
+  commentText: { color: colors.colorTextPrimary },
   /** The composer: a 48px field and a 44px send target, per the touch rules.
    * The row never squeezes its children: the input shrinks (via `minWidth: 0`)
    * instead of pushing Send off-screen, and Send never shrinks (via
