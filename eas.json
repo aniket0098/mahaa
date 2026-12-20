@@ -1,32 +1,38 @@
-{
-  "cli": {
-    "version": ">= 12.0.0",
-    "appVersionSource": "remote"
-  },
-  "build": {
-    "development": {
-      "developmentClient": true,
-      "distribution": "internal"
-    },
-    "preview": {
-      "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
-      "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://mahaa-backend-docker.onrender.com/api/v1",
-        "EXPO_PUBLIC_API_BASE_URL_LAN": "disabled"
-      }
-    },
-    "production": {
-      "autoIncrement": true,
-      "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://mahaa-backend-docker.onrender.com/api/v1",
-        "EXPO_PUBLIC_API_BASE_URL_LAN": "disabled"
-      }
-    }
-  },
-  "submit": {
-    "production": {}
-  }
+﻿{
+    "cli":  {
+                "version":  "\u003e= 12.0.0",
+                "appVersionSource":  "remote"
+            },
+    "build":  {
+                  "development":  {
+                                      "developmentClient":  true,
+                                      "distribution":  "internal"
+                                  },
+                  "preview":  {
+                                  "distribution":  "internal",
+                                  "android":  {
+                                                  "buildType":  "apk"
+                                              },
+                                  "env":  {
+                                              "EXPO_PUBLIC_API_BASE_URL":  "https://mahaa-backend-docker.onrender.com/api/v1",
+                                              "EXPO_PUBLIC_API_BASE_URL_LAN":  "disabled"
+                                          }
+                              },
+                  "production":  {
+                                     "autoIncrement":  true,
+                                     "env":  {
+                                                 "EXPO_PUBLIC_API_BASE_URL":  "https://mahaa-backend-docker.onrender.com/api/v1",
+                                                 "EXPO_PUBLIC_API_BASE_URL_LAN":  "disabled"
+                                             },
+                                     "android":  {
+                                                     "buildType":  "apk"
+                                                 },
+                                     "distribution":  "internal"
+                                 }
+              },
+    "submit":  {
+                   "production":  {
+
+                                  }
+               }
 }

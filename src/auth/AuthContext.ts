@@ -17,6 +17,8 @@ export interface AuthContextValue {
   retrySession: () => void;
   login: (values: LoginFormValues) => Promise<Principal>;
   signup: (values: SignupFormValues) => Promise<Principal>;
+  /** Update the principal's displayed name (e.g. after an account-name change). */
+  updatePrincipal: (name: string) => void;
   logout: () => Promise<void>;
 }
 

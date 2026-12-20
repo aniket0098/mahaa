@@ -2,10 +2,14 @@
  * Edit profile — the one screen behind the profile header's "Edit Profile"
  * button and the About and My Journey section actions.
  *
- * `PATCH /profile` is the only identity write the API exposes, and it carries
- * exactly four fields: headline, summary, location, and interests. Grouping them
- * on one screen keeps the three Edit actions on the profile page honest — they
- * all land here rather than each promising an editor that does not exist.
+ * Two account writes live here:
+ *  - `PATCH /users/me` updates the account name (and nothing else unless the
+ *    caller sends it). Changing the name requires no password — only email and
+ *    username are identity fields that do.
+ *  - `PATCH /profile` updates headline, summary, location, and interests.
+ *
+ * Grouping them on one screen keeps the Edit action on the profile page honest:
+ * it lands here rather than promising an editor that does not exist.
  *
  * The form is seeded from `GET /profile`, so it is inert until the server has
  * answered and a `PATCH` can never be sent with a guessed default. Nothing is
@@ -20,7 +24,9 @@ import { Pressable, View } from 'react-native';
 
 import { ApiError } from '@/api/errors';
 import { fetchProfile, updateIdentity } from '@/api/profile';
+import { updateMe } from '@/api/users';
 import { queryKeys } from '@/api/queryKeys';
+import { useAuth } from '@/auth/AuthContext';
 import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';
@@ -32,6 +38,7 @@ import { TextField } from '@/components/ui/TextField';
 import { journeyChips } from '@/features/profile/profileModel';
 import { styles } from '@/features/profile/profileStyles';
 import type { IdentityRead } from '@/types/profile';
+import type { Principal } from '@/types/auth';
 
 /** `app.schemas.profile.ProfileIdentityUpdate` bounds, mirrored on the client. */
 const HEADLINE_MAX = 200;
@@ -40,7 +47,11 @@ const LOCATION_MAX = 160;
 const INTEREST_MAX = 80;
 const INTERESTS_MAX = 20;
 
+/** `app.schemas.users.UserUpdate` name bounds — min 1, max 200, trimmed. */
+const NAME_MAX = 200;
+
 interface Draft {
+  name: string;
   headline: string;
   summary: string;
   location: string;
@@ -85,13 +96,31 @@ export default function EditProfileScreen() {
 function EditProfileForm({ identity }: { identity: IdentityRead }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { principal, updatePrincipal } = useAuth();
   const [draft, setDraft] = useState<Draft>(() => ({
+    name: identity.name,
     headline: identity.headline ?? '',
     summary: identity.summary ?? '',
     location: identity.location ?? '',
     interests: journeyChips(identity.interests),
   }));
   const [interest, setInterest] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
+
+  /** Validate the account name before any save is attempted. */
+  const validateName = (value: string): boolean => {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      setNameError('Account name cannot be empty.');
+      return false;
+    }
+    if (trimmed.length > NAME_MAX) {
+      setNameError(`Account name must be ${NAME_MAX} characters or fewer.`);
+      return false;
+    }
+    setNameError(null);
+    return true;
+  };
 
   const save = useMutation({
     mutationFn: (body: Draft) =>
@@ -103,9 +132,50 @@ function EditProfileForm({ identity }: { identity: IdentityRead }) {
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.profile });
-      router.back();
     },
   });
+
+  /**
+   * `PATCH /users/me` — updates the account name. Absent fields are left alone,
+   * so sending only `name` never touches email, phone, or login identity.
+   */
+  const updateName = useMutation({
+    mutationFn: (name: string) => updateMe({ name }),
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.me });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+      // Update the AuthContext principal so the new name appears immediately
+      // everywhere the principal is rendered (dashboard header, etc.).
+      if (principal) {
+        updatePrincipal(data.name);
+      }
+    },
+  });
+
+  const handleSave = async () => {
+    if (!validateName(draft.name)) return;
+
+    const trimmedName = draft.name.trim();
+    setNameError(null);
+
+    try {
+      // Both mutations are independent; run them together.
+      await Promise.all([
+        save.mutateAsync({
+          ...draft,
+          name: trimmedName,
+        }),
+        updateName.mutateAsync(trimmedName),
+      ]);
+
+      router.back();
+    } catch (error) {
+      // Preserve whatever the user typed on failure — nothing is cleared.
+      const message =
+        error instanceof ApiError ? error.message : 'That change did not save. Please try again.';
+      setNameError(message);
+    }
+  };
 
   const addInterest = () => {
     const value = interest.trim();
@@ -135,7 +205,7 @@ function EditProfileForm({ identity }: { identity: IdentityRead }) {
           Edit profile
         </AppText>
         <AppText variant="body" tone="secondary">
-          The four fields the profile API accepts. Everything else lives in its own section screen.
+          Your account name plus the four fields the profile API accepts. Everything else lives in its own section screen.
         </AppText>
 
         {save.isError ? (
@@ -146,7 +216,19 @@ function EditProfileForm({ identity }: { identity: IdentityRead }) {
           />
         ) : null}
 
+        {nameError ? (
+          <StatusBanner title={nameError} tone="error" />
+        ) : null}
+
         <Card style={styles.card}>
+          <TextField
+            label="Account name"
+            value={draft.name}
+            onChangeText={(value) => setDraft({ ...draft, name: value })}
+            placeholder="Your name"
+            maxLength={NAME_MAX}
+            error={nameError}
+          />
           <TextField
             label="Headline"
             value={draft.headline}
@@ -219,9 +301,9 @@ function EditProfileForm({ identity }: { identity: IdentityRead }) {
         <Button
           label="Save changes"
           fullWidth
-          loading={save.isPending}
-          onPress={() => save.mutate(draft)}
-          accessibilityHint="Saves your headline, location, about text, and interests."
+          loading={save.isPending || updateName.isPending}
+          onPress={handleSave}
+          accessibilityHint="Saves your account name, headline, location, about text, and interests."
         />
         <Button label="Cancel" variant="ghost" fullWidth onPress={() => router.back()} />
       </View>

@@ -215,6 +215,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   /**
+   * Update the principal's displayed name without a round trip to the server.
+   * Called after a successful account-name save so the new name appears
+   * immediately everywhere the principal is rendered (dashboard header, etc.).
+   * Query invalidation refreshes the server-derived copies.
+   */
+  const updatePrincipal = useCallback((name: string) => {
+    setPrincipal((prev) => (prev ? { ...prev, name } : null));
+  }, []);
+
+  /**
    * Clear the session, unregistering the push device first.
    *
    * **The unregister is best-effort and bounded.** A user tapping "log out" on a
@@ -266,8 +276,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [queryClient, stopRealtime]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, principal, sessionError, retrySession, login, signup, logout }),
-    [status, principal, sessionError, retrySession, login, signup, logout],
+    () => ({
+      status,
+      principal,
+      sessionError,
+      retrySession,
+      login,
+      signup,
+      updatePrincipal,
+      logout,
+    }),
+    [status, principal, sessionError, retrySession, login, signup, updatePrincipal, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
