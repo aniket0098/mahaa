@@ -1,404 +1,451 @@
-{"timestamp": "2026-10-20T15:25:02.851056+00:00", "level": "INFO", "logger": "mahaa.app", "message": "startup", "app": "Mahaa API", "version": "0.1.0", "environment": "development"}
-{"timestamp": "2026-10-20T15:25:03.062719+00:00", "level": "INFO", "logger": "mahaa.realtime.redis", "message": "realtime fan-out is process-local (no REDIS_URL configured)"}
-{"timestamp": "2026-10-20T15:25:03.064715+00:00", "level": "INFO", "logger": "mahaa.realtime.runtime", "message": "realtime runtime started", "cross_instance": false, "max_connections": 0}
-{"timestamp": "2026-10-20T15:26:10.277133+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d77aa65ffc61", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 9.57}
-INFO:     127.0.0.1:59406 - "GET /api/v1/health HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:11.648847+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d5cca9f6fa1f", "method": "GET", "path": "/api/v1/ready", "status_code": 200, "duration_ms": 383.83}
-INFO:     127.0.0.1:59407 - "GET /api/v1/ready HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:28.465124+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "049b0250d009", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 1.25}
-INFO:     127.0.0.1:59423 - "GET /api/v1/health HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:28.581127+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e039e7438a9e", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 67.69}
-INFO:     127.0.0.1:59424 - "GET /api/v1/health HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:28.886651+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "b2fe846c-e13d-4450-be69-e4e98b062154"}
-{"timestamp": "2026-10-20T15:26:28.889648+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "45af5edd-5350-4801-a876-335df831ca2e"}
-{"timestamp": "2026-10-20T15:26:28.890693+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "f8c32144e9ab", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 394.53}
-INFO:     127.0.0.1:59423 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:28.891759+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4af5a6aa64e1", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 242.58}
-INFO:     127.0.0.1:59424 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:28.971306+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "f275c64d-cd3c-4944-851b-a7ccf1926716"}
-{"timestamp": "2026-10-20T15:26:28.972313+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4615fbdecac9", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 68.62}
-INFO:     127.0.0.1:59427 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:28.987309+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "35bfd029-f5d9-41b5-86d0-b03ca252538a"}
-{"timestamp": "2026-10-20T15:26:28.989303+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fa1ee7cc491e", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 88.47}
-INFO:     127.0.0.1:59426 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:29.038303+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4009fd436eeb", "method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 43.14}
-INFO:     127.0.0.1:59423 - "GET /api/v1/users/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.039305+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "a375e765-5109-47d5-a3f5-c4235d834347"}
-{"timestamp": "2026-10-20T15:26:29.042301+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "f8dd4eddcb00", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 64.23}
-INFO:     127.0.0.1:59424 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:29.054305+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "59820a7080f7", "method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 9.43}
-INFO:     127.0.0.1:59426 - "GET /api/v1/users/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.103314+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6d1324a833d7", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 40.31}
-INFO:     127.0.0.1:59423 - "GET /api/v1/users/lookup?query=phase21discoverabletxllbd7 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.111305+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "ea871a95-2f10-456b-8c6f-47ecb4ae0774"}
-{"timestamp": "2026-10-20T15:26:29.160729+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "35e91c6e2874", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 113.17}
-INFO:     127.0.0.1:59427 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:29.171727+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "632e75274a1d", "method": "GET", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 59.01}
-INFO:     127.0.0.1:59426 - "GET /api/v1/profile/privacy HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.178740+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3c0203c46212", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 9.37}
-INFO:     127.0.0.1:59424 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.189739+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "701ed3af83c8", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 13.56}
-INFO:     127.0.0.1:59423 - "GET /api/v1/users/lookup?query=Phase21%20Discoverable%20tkxzom90 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.192102+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4f87c5d70512", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 7.13}
-INFO:     127.0.0.1:59427 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.204104+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b310612b21ed", "method": "GET", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 9.78}
-INFO:     127.0.0.1:59426 - "GET /api/v1/profile/privacy HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.206272+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "cbf818c1368e", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 409, "duration_ms": 9.0}
-INFO:     127.0.0.1:59424 - "POST /api/v1/auth/signup HTTP/1.1" 409 Conflict
-{"timestamp": "2026-10-20T15:26:29.216309+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2ac790f1d7ac", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 422, "duration_ms": 4.66}
-INFO:     127.0.0.1:59427 - "POST /api/v1/auth/signup HTTP/1.1" 422 Unprocessable Entity
-{"timestamp": "2026-10-20T15:26:29.235317+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d815f3e32d50", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 27.24}
-INFO:     127.0.0.1:59423 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.251316+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2be16df4a31c", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 10.83}
-INFO:     127.0.0.1:59426 - "GET /api/v1/users/lookup?query=Phase21%20Discoverable%20tkxzom90 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.265314+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7cb71fc4b790", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 9.61}
-INFO:     127.0.0.1:59423 - "GET /api/v1/users/lookup?query=phase21discoverabletxllbd7 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.283313+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "45af5edd-5350-4801-a876-335df831ca2e"}
-{"timestamp": "2026-10-20T15:26:29.285314+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b5c5a854a763", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 61.82}
-INFO:     127.0.0.1:59424 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.288311+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3236c508c4f1", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 14.53}
-INFO:     127.0.0.1:59426 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.296311+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "26607a0d56e3", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 6.77}
-INFO:     127.0.0.1:59427 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.305227+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "5c133b8198c5", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 12.76}
-INFO:     127.0.0.1:59423 - "GET /api/v1/users/lookup?query=MJ-31WPR4NZ HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.319228+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4605e082053c", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 9.67}
-INFO:     127.0.0.1:59426 - "GET /api/v1/users/lookup?query=zzz%20nobody%20matches%20tkxzom90 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.350226+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "5695874fc9ab", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 48.52}
-INFO:     127.0.0.1:59424 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T15:26:29.453231+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b4c63114ae4b", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 97.57}
-INFO:     127.0.0.1:59427 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T15:26:29.540225+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d90373eb8298", "method": "POST", "path": "/api/v1/connections", "status_code": 201, "duration_ms": 214.61}
-INFO:     127.0.0.1:59423 - "POST /api/v1/connections HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:29.552918+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8234d21a642e", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 9.23}
-INFO:     127.0.0.1:59424 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.560916+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "9d0998d34901", "method": "GET", "path": "/api/v1/auth/me", "status_code": 401, "duration_ms": 3.33}
-INFO:     127.0.0.1:59427 - "GET /api/v1/auth/me HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T15:26:29.562376+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "bfff03f9130f", "method": "POST", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 16.14}
-INFO:     127.0.0.1:59426 - "POST /api/v1/connections HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.592133+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "025ab303b131", "method": "GET", "path": "/api/v1/profile", "status_code": 401, "duration_ms": 27.51}
-INFO:     127.0.0.1:59424 - "GET /api/v1/profile HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T15:26:29.622672+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "07f2530914db", "method": "GET", "path": "/api/v1/notifications", "status_code": 200, "duration_ms": 55.85}
-INFO:     127.0.0.1:59423 - "GET /api/v1/notifications HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.682666+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fa76d9eaa651", "method": "POST", "path": "/api/v1/connections/a1fdafb1-a2ed-4c6b-9920-03d93ca3d5b2/accept", "status_code": 200, "duration_ms": 55.25}
-INFO:     127.0.0.1:59426 - "POST /api/v1/connections/a1fdafb1-a2ed-4c6b-9920-03d93ca3d5b2/accept HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.706661+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7e9e1480278b", "method": "GET", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 16.92}
-INFO:     127.0.0.1:59423 - "GET /api/v1/connections?status=accepted HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.725666+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6f14652aa085", "method": "GET", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 14.45}
-INFO:     127.0.0.1:59426 - "GET /api/v1/connections?status=accepted HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.746672+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d70b5479a194", "method": "POST", "path": "/api/v1/connections/a1fdafb1-a2ed-4c6b-9920-03d93ca3d5b2/accept", "status_code": 200, "duration_ms": 15.88}
-INFO:     127.0.0.1:59423 - "POST /api/v1/connections/a1fdafb1-a2ed-4c6b-9920-03d93ca3d5b2/accept HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.763669+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "5fde44b9a0c7", "method": "GET", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 165.85}
-INFO:     127.0.0.1:59427 - "GET /api/v1/profile HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.778669+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "babd2da13fe2", "method": "GET", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 20.97}
-INFO:     127.0.0.1:59426 - "GET /api/v1/connections HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.808671+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4eb7f4fdce75", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 37.56}
-INFO:     127.0.0.1:59424 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.902672+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c44f398d0115", "method": "POST", "path": "/api/v1/conversations", "status_code": 201, "duration_ms": 114.28}
-INFO:     127.0.0.1:59423 - "POST /api/v1/conversations HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:29.916926+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "944a0ae88da3", "method": "GET", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 140.21}
-INFO:     127.0.0.1:59428 - "GET /api/v1/profile HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.976924+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d6aa99890fe4", "method": "POST", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 68.68}
-INFO:     127.0.0.1:59426 - "POST /api/v1/conversations HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:29.993928+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "49f8f1d430b5", "method": "GET", "path": "/api/v1/skills/catalog", "status_code": 200, "duration_ms": 71.41}
-INFO:     127.0.0.1:59424 - "GET /api/v1/skills/catalog?limit=5&offset=0&q=react HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.012379+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6e1fdcde5a7f", "method": "GET", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 32.11}
-INFO:     127.0.0.1:59423 - "GET /api/v1/conversations HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.033381+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8087c5258424", "method": "GET", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 15.56}
-INFO:     127.0.0.1:59426 - "GET /api/v1/conversations HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.051395+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e9eaaa31325d", "method": "GET", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 13.86}
-INFO:     127.0.0.1:59423 - "GET /api/v1/conversations HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.061374+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "9ac71d281bf2", "method": "POST", "path": "/api/v1/profile/skills", "status_code": 201, "duration_ms": 61.51}
-INFO:     127.0.0.1:59427 - "POST /api/v1/profile/skills HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:30.079364+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6abe7bebaf76", "method": "GET", "path": "/api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134", "status_code": 200, "duration_ms": 23.4}
-INFO:     127.0.0.1:59426 - "GET /api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.089983+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "cd4d81fc8606", "method": "GET", "path": "/api/v1/profile/skills", "status_code": 200, "duration_ms": 25.27}
-INFO:     127.0.0.1:59424 - "GET /api/v1/profile/skills?limit=100&offset=0 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.123983+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c0dd2435faa2", "method": "PATCH", "path": "/api/v1/profile/skills/851584de-3a5d-43d7-8958-c74b4299e434", "status_code": 200, "duration_ms": 29.12}
-INFO:     127.0.0.1:59427 - "PATCH /api/v1/profile/skills/851584de-3a5d-43d7-8958-c74b4299e434 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.130683+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c0d64528f513", "method": "POST", "path": "/api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134/messages", "status_code": 201, "duration_ms": 45.01}
-INFO:     127.0.0.1:59423 - "POST /api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134/messages HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:30.157683+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b09721981a7f", "method": "GET", "path": "/api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134/messages", "status_code": 200, "duration_ms": 21.73}
-INFO:     127.0.0.1:59426 - "GET /api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134/messages HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.160420+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b0c038608f81", "method": "POST", "path": "/api/v1/profile/education", "status_code": 201, "duration_ms": 31.69}
-INFO:     127.0.0.1:59424 - "POST /api/v1/profile/education HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:30.179412+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "055547002993", "method": "GET", "path": "/api/v1/profile/education", "status_code": 200, "duration_ms": 16.03}
-INFO:     127.0.0.1:59427 - "GET /api/v1/profile/education?limit=100&offset=0 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.187418+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6b23d71857da", "method": "GET", "path": "/api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134/messages", "status_code": 200, "duration_ms": 25.53}
-INFO:     127.0.0.1:59423 - "GET /api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134/messages HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.201125+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ba0e31f45005", "method": "DELETE", "path": "/api/v1/profile/education/cf92a6dd-aa1e-450c-8a4f-3aff54fac2d4", "status_code": 204, "duration_ms": 15.37}
-INFO:     127.0.0.1:59424 - "DELETE /api/v1/profile/education/cf92a6dd-aa1e-450c-8a4f-3aff54fac2d4 HTTP/1.1" 204 No Content
-{"timestamp": "2026-10-20T15:26:30.217123+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "62433644e943", "method": "POST", "path": "/api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134/read", "status_code": 204, "duration_ms": 24.69}
-INFO:     127.0.0.1:59426 - "POST /api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134/read HTTP/1.1" 204 No Content
-{"timestamp": "2026-10-20T15:26:30.227118+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "520b666ea10e", "method": "GET", "path": "/api/v1/profile/education", "status_code": 200, "duration_ms": 20.62}
-INFO:     127.0.0.1:59427 - "GET /api/v1/profile/education?limit=100&offset=0 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.240124+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "5ad6a9bebd91", "method": "GET", "path": "/api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134/messages", "status_code": 200, "duration_ms": 19.33}
-INFO:     127.0.0.1:59423 - "GET /api/v1/conversations/a04585f7-003a-4311-9649-cbcea6407134/messages HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.268365+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0d2cff86002a", "method": "POST", "path": "/api/v1/profile/experience", "status_code": 201, "duration_ms": 34.44}
-INFO:     127.0.0.1:59424 - "POST /api/v1/profile/experience HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:30.280361+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "74e56a41fc2e", "method": "GET", "path": "/api/v1/profile/experience", "status_code": 200, "duration_ms": 8.43}
-INFO:     127.0.0.1:59427 - "GET /api/v1/profile/experience?limit=100&offset=0 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.293045+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "58d1c96780fb", "method": "DELETE", "path": "/api/v1/profile/experience/4e7dfc3f-8d77-4e2b-b270-ab312d033302", "status_code": 204, "duration_ms": 10.55}
-INFO:     127.0.0.1:59424 - "DELETE /api/v1/profile/experience/4e7dfc3f-8d77-4e2b-b270-ab312d033302 HTTP/1.1" 204 No Content
-{"timestamp": "2026-10-20T15:26:30.338228+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "89c3ebbbeb84", "method": "POST", "path": "/api/v1/profile/projects", "status_code": 201, "duration_ms": 42.51}
-INFO:     127.0.0.1:59427 - "POST /api/v1/profile/projects HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:30.358223+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0f20b05a0d9b", "method": "GET", "path": "/api/v1/profile/projects", "status_code": 200, "duration_ms": 16.99}
-INFO:     127.0.0.1:59424 - "GET /api/v1/profile/projects?limit=100&offset=0 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.395106+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4cf28b659904", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 32.62}
-INFO:     127.0.0.1:59427 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.409594+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "04179936bc94", "method": "POST", "path": "/api/v1/profile/experience", "status_code": 201, "duration_ms": 10.23}
-INFO:     127.0.0.1:59424 - "POST /api/v1/profile/experience HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:30.425667+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4c368f8c2625", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 13.49}
-INFO:     127.0.0.1:59427 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.434874+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "9a4e617b115f", "method": "GET", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 6.11}
-INFO:     127.0.0.1:59424 - "GET /api/v1/profile/privacy HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.447530+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7a25245e17d4", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 9.14}
-INFO:     127.0.0.1:59427 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.460532+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "68435dba49da", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 8.75}
-INFO:     127.0.0.1:59424 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.490679+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "04842cc2650f", "method": "PUT", "path": "/api/v1/profile/preferences", "status_code": 200, "duration_ms": 26.09}
-INFO:     127.0.0.1:59427 - "PUT /api/v1/profile/preferences HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.521870+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "000729400e68", "method": "GET", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 28.49}
-INFO:     127.0.0.1:59424 - "GET /api/v1/profile HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.536879+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3a93b8c16e77", "method": "PATCH", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 10.97}
-INFO:     127.0.0.1:59427 - "PATCH /api/v1/profile HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.545873+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1a45e3f7ae9c", "method": "DELETE", "path": "/api/v1/profile/education/00000000-0000-0000-0000-000000000000", "status_code": 404, "duration_ms": 5.51}
-INFO:     127.0.0.1:59424 - "DELETE /api/v1/profile/education/00000000-0000-0000-0000-000000000000 HTTP/1.1" 404 Not Found
-{"timestamp": "2026-10-20T15:26:30.603454+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "12c3190b5a82", "method": "GET", "path": "/api/v1/companies/mine", "status_code": 200, "duration_ms": 54.57}
-INFO:     127.0.0.1:59427 - "GET /api/v1/companies/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.681060+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2aa55546d174", "method": "POST", "path": "/api/v1/companies", "status_code": 201, "duration_ms": 74.38}
-INFO:     127.0.0.1:59424 - "POST /api/v1/companies HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:30.692059+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "cae5199cee3f", "method": "GET", "path": "/api/v1/companies/mine", "status_code": 200, "duration_ms": 6.78}
-INFO:     127.0.0.1:59427 - "GET /api/v1/companies/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.712721+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b3a7bb277cfd", "method": "GET", "path": "/api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3", "status_code": 200, "duration_ms": 18.2}
-INFO:     127.0.0.1:59424 - "GET /api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.730723+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "449f48e74182", "method": "PATCH", "path": "/api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3", "status_code": 200, "duration_ms": 14.78}
-INFO:     127.0.0.1:59427 - "PATCH /api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.749082+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e9b173199b60", "method": "GET", "path": "/api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3/members", "status_code": 200, "duration_ms": 13.8}
-INFO:     127.0.0.1:59424 - "GET /api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3/members HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.765353+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "f3559415bd35", "method": "POST", "path": "/api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3/verification-request", "status_code": 200, "duration_ms": 12.38}
-INFO:     127.0.0.1:59427 - "POST /api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3/verification-request HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.777349+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "476f8a7a5228", "method": "GET", "path": "/api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3", "status_code": 200, "duration_ms": 7.37}
-INFO:     127.0.0.1:59424 - "GET /api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.786192+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "63d263fe1912", "method": "GET", "path": "/api/v1/companies/mine", "status_code": 403, "duration_ms": 6.08}
-INFO:     127.0.0.1:59427 - "GET /api/v1/companies/mine HTTP/1.1" 403 Forbidden
-{"timestamp": "2026-10-20T15:26:30.792874+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ebf8ca563acf", "method": "GET", "path": "/api/v1/profile", "status_code": 403, "duration_ms": 4.21}
-INFO:     127.0.0.1:59424 - "GET /api/v1/profile HTTP/1.1" 403 Forbidden
-{"timestamp": "2026-10-20T15:26:30.801880+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "340cd31ffea6", "method": "GET", "path": "/api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3", "status_code": 403, "duration_ms": 5.85}
-INFO:     127.0.0.1:59427 - "GET /api/v1/companies/58ed10ac-0977-4f4d-9fb1-06601893f0e3 HTTP/1.1" 403 Forbidden
-{"timestamp": "2026-10-20T15:26:30.851091+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "37cba149231f", "method": "GET", "path": "/api/v1/institutions/mine", "status_code": 200, "duration_ms": 46.45}
-INFO:     127.0.0.1:59424 - "GET /api/v1/institutions/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.922084+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6bc29f447f55", "method": "POST", "path": "/api/v1/institutions", "status_code": 201, "duration_ms": 66.01}
-INFO:     127.0.0.1:59427 - "POST /api/v1/institutions HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:30.941090+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fa6836deb364", "method": "GET", "path": "/api/v1/institutions/mine", "status_code": 200, "duration_ms": 15.61}
-INFO:     127.0.0.1:59424 - "GET /api/v1/institutions/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.958082+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3b5323aa3a10", "method": "GET", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602", "status_code": 200, "duration_ms": 11.65}
-INFO:     127.0.0.1:59427 - "GET /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:30.975582+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "72cf4702a589", "method": "PATCH", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602", "status_code": 200, "duration_ms": 14.42}
-INFO:     127.0.0.1:59424 - "PATCH /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:31.012075+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "edba176de43c", "method": "POST", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs", "status_code": 201, "duration_ms": 31.93}
-INFO:     127.0.0.1:59427 - "POST /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T15:26:31.023752+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "dfbe7d85822d", "method": "GET", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs", "status_code": 200, "duration_ms": 9.2}
-INFO:     127.0.0.1:59424 - "GET /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:31.034762+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6fcc2c2a55fe", "method": "GET", "path": "/api/v1/institutions/mine", "status_code": 200, "duration_ms": 7.74}
-INFO:     127.0.0.1:59427 - "GET /api/v1/institutions/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:31.051197+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c6cde8c7bc3e", "method": "PATCH", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs/ec38afef-338d-446b-8f12-380efce39136", "status_code": 200, "duration_ms": 13.26}
-INFO:     127.0.0.1:59424 - "PATCH /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs/ec38afef-338d-446b-8f12-380efce39136 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:31.065613+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7824d216a9fa", "method": "POST", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/verification-request", "status_code": 200, "duration_ms": 10.74}
-INFO:     127.0.0.1:59427 - "POST /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/verification-request HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:31.075612+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0f78f3eb801d", "method": "GET", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602", "status_code": 200, "duration_ms": 6.0}
-INFO:     127.0.0.1:59424 - "GET /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602 HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:31.085465+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7e3c4b9f48a7", "method": "GET", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602", "status_code": 404, "duration_ms": 7.21}
-INFO:     127.0.0.1:59427 - "GET /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602 HTTP/1.1" 404 Not Found
-{"timestamp": "2026-10-20T15:26:31.096467+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6c22d81b640a", "method": "GET", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602", "status_code": 404, "duration_ms": 7.81}
-INFO:     127.0.0.1:59424 - "GET /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602 HTTP/1.1" 404 Not Found
-{"timestamp": "2026-10-20T15:26:31.107897+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "f2e2dd140237", "method": "GET", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs", "status_code": 404, "duration_ms": 7.2}
-INFO:     127.0.0.1:59427 - "GET /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs HTTP/1.1" 404 Not Found
-{"timestamp": "2026-10-20T15:26:31.119512+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6206d21b1c97", "method": "POST", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs", "status_code": 404, "duration_ms": 8.73}
-INFO:     127.0.0.1:59424 - "POST /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs HTTP/1.1" 404 Not Found
-{"timestamp": "2026-10-20T15:26:31.131725+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b03e9eccdc07", "method": "DELETE", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs/ec38afef-338d-446b-8f12-380efce39136", "status_code": 204, "duration_ms": 9.51}
-INFO:     127.0.0.1:59427 - "DELETE /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs/ec38afef-338d-446b-8f12-380efce39136 HTTP/1.1" 204 No Content
-{"timestamp": "2026-10-20T15:26:31.142734+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "524ed2f5afa8", "method": "GET", "path": "/api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs", "status_code": 200, "duration_ms": 6.65}
-INFO:     127.0.0.1:59424 - "GET /api/v1/institutions/80e47e4a-8cdd-4320-9df1-d7786056f602/programs HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:31.147089+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0ff24e4897e3", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 0.91}
-INFO:     127.0.0.1:59427 - "GET /api/v1/health HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:31.155094+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4e030c1938a2", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 3.83}
-INFO:     127.0.0.1:59424 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T15:26:31.163090+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8be079a812e1", "method": "PATCH", "path": "/api/v1/profile", "status_code": 422, "duration_ms": 4.69}
-INFO:     127.0.0.1:59427 - "PATCH /api/v1/profile HTTP/1.1" 422 Unprocessable Entity
-{"timestamp": "2026-10-20T17:54:02.283335+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2e180646743f", "method": "GET", "path": "/openapi.json", "status_code": 200, "duration_ms": 1164.23}
-INFO:     127.0.0.1:63510 - "GET /openapi.json HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T17:54:59.132580+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "b7751668-84f2-4a9b-ab1f-b732c66d1165"}
-{"timestamp": "2026-10-20T17:54:59.148587+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6cedae32b1c4", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 328.29}
-INFO:     127.0.0.1:56834 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T17:54:59.539725+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "b7751668-84f2-4a9b-ab1f-b732c66d1165"}
-{"timestamp": "2026-10-20T17:54:59.541435+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6a981f2542bc", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 305.55}
-INFO:     127.0.0.1:56834 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T17:54:59.627228+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "15752215e63e", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 53.17}
-INFO:     127.0.0.1:56834 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T17:54:59.682782+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "563fbad74575", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 6.63}
-INFO:     127.0.0.1:56834 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T17:54:59.768372+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "dbd458b970b8", "method": "GET", "path": "/api/v1/onboarding/state", "status_code": 200, "duration_ms": 73.23}
-INFO:     127.0.0.1:56834 - "GET /api/v1/onboarding/state HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T17:54:59.879721+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "af1973e35493", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 60.08}
-INFO:     127.0.0.1:56834 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T17:54:59.943414+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1a3bc76004a0", "method": "GET", "path": "/api/v1/courses", "status_code": 200, "duration_ms": 56.62}
-INFO:     127.0.0.1:56834 - "GET /api/v1/courses HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T17:55:00.027537+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "473422adf91f", "method": "POST", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment", "status_code": 201, "duration_ms": 65.11}
-INFO:     127.0.0.1:56834 - "POST /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T17:55:00.060537+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c180aad57a62", "method": "GET", "path": "/api/v1/courses/enrollments/mine", "status_code": 200, "duration_ms": 27.87}
-INFO:     127.0.0.1:56834 - "GET /api/v1/courses/enrollments/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T17:55:00.126534+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1bdc8aef9ed1", "method": "GET", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d", "status_code": 200, "duration_ms": 34.8}
-INFO:     127.0.0.1:56834 - "GET /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T17:55:00.163536+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b1b4a3d4a352", "method": "POST", "path": "/api/v1/users/me/deactivate", "status_code": 200, "duration_ms": 12.66}
-INFO:     127.0.0.1:56834 - "POST /api/v1/users/me/deactivate HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T17:55:00.221155+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a6b419db627c", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 5.42}
-INFO:     127.0.0.1:56834 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:04:22.939031+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c2d63ca1b7db", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 21.45}
-INFO:     127.0.0.1:51908 - "GET /api/v1/health HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:04:23.190600+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "c0423938-0a03-4605-811d-f623688f9836"}
-{"timestamp": "2026-10-20T18:04:23.192598+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "183aa9ca12b5", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 110.23}
-INFO:     127.0.0.1:51908 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:04:23.313766+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c2022c2cb735", "method": "GET", "path": "/api/v1/onboarding/state", "status_code": 200, "duration_ms": 71.86}
-INFO:     127.0.0.1:51908 - "GET /api/v1/onboarding/state HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:04:23.378177+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8ae3ea7b5811", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 21.54}
-INFO:     127.0.0.1:51908 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:06:18.764615+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "1753095b-f8ec-405c-9f5b-5bedb9d8cffe"}
-{"timestamp": "2026-10-20T18:06:18.767614+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "24a6aa4e43af", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 57.11}
-INFO:     127.0.0.1:57596 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:06:18.937613+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "1753095b-f8ec-405c-9f5b-5bedb9d8cffe"}
-{"timestamp": "2026-10-20T18:06:18.938275+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "cd6c5c303dd1", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 53.14}
-INFO:     127.0.0.1:57596 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:06:18.998632+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "23725e93bc75", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 46.58}
-INFO:     127.0.0.1:57596 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T18:06:19.046599+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3fa50986fd4e", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 4.81}
-INFO:     127.0.0.1:57596 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:06:19.075601+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "cec04c36916c", "method": "GET", "path": "/api/v1/onboarding/state", "status_code": 200, "duration_ms": 16.13}
-INFO:     127.0.0.1:57596 - "GET /api/v1/onboarding/state HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:06:19.165675+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "82a8cb05d916", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 16.08}
-INFO:     127.0.0.1:57596 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:06:19.348678+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ea20d744d729", "method": "GET", "path": "/api/v1/courses", "status_code": 200, "duration_ms": 31.25}
-INFO:     127.0.0.1:57596 - "GET /api/v1/courses HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:06:19.378666+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "77deea3e44bf", "method": "POST", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment", "status_code": 201, "duration_ms": 17.88}
-INFO:     127.0.0.1:57596 - "POST /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:06:19.397662+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "82c75eb2e244", "method": "GET", "path": "/api/v1/courses/enrollments/mine", "status_code": 200, "duration_ms": 13.9}
-INFO:     127.0.0.1:57596 - "GET /api/v1/courses/enrollments/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:06:19.427667+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "828482c5f41b", "method": "GET", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d", "status_code": 200, "duration_ms": 16.16}
-INFO:     127.0.0.1:57596 - "GET /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:06:19.450660+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "93349da9351e", "method": "POST", "path": "/api/v1/users/me/deactivate", "status_code": 200, "duration_ms": 14.78}
-INFO:     127.0.0.1:57596 - "POST /api/v1/users/me/deactivate HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:06:19.484893+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "9b97c4d45ed3", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 4.3}
-INFO:     127.0.0.1:57596 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:07:12.508812+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "bd8c2dfd-7db1-4263-8bc4-7525e8fab17d"}
-{"timestamp": "2026-10-20T18:07:12.510858+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "55d5c14a13c7", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 56.33}
-INFO:     127.0.0.1:49673 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:07:12.595847+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "32bd4e5bcc95", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 44.18}
-INFO:     127.0.0.1:49673 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T18:07:12.660477+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "525e0a6cc00b", "method": "GET", "path": "/api/v1/courses", "status_code": 200, "duration_ms": 14.74}
-INFO:     127.0.0.1:49673 - "GET /api/v1/courses HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:07:12.706492+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "df83002eda19", "method": "POST", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment", "status_code": 201, "duration_ms": 30.45}
-INFO:     127.0.0.1:49673 - "POST /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:07:12.735432+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8d13dc32f7bb", "method": "GET", "path": "/api/v1/courses/enrollments/mine", "status_code": 200, "duration_ms": 13.19}
-INFO:     127.0.0.1:49673 - "GET /api/v1/courses/enrollments/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:07:12.773440+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8b41a5475050", "method": "GET", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d", "status_code": 200, "duration_ms": 20.94}
-INFO:     127.0.0.1:49673 - "GET /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:07:12.788442+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "26d91f52444c", "method": "POST", "path": "/api/v1/users/me/deactivate", "status_code": 200, "duration_ms": 10.29}
-INFO:     127.0.0.1:49673 - "POST /api/v1/users/me/deactivate HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:07:12.810642+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "586cfad8c151", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 6.32}
-INFO:     127.0.0.1:49673 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:10:14.346794+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "0a90d9b9-c73b-4ac8-b207-ea897d43d4bb"}
-{"timestamp": "2026-10-20T18:10:14.349096+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "47102b02141c", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 632.32}
-INFO:     127.0.0.1:59344 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:10:14.582099+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "0a90d9b9-c73b-4ac8-b207-ea897d43d4bb"}
-{"timestamp": "2026-10-20T18:10:14.583606+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "00743697dc10", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 97.1}
-INFO:     127.0.0.1:59344 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:10:14.673518+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e1b66a22d624", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 50.2}
-INFO:     127.0.0.1:59344 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T18:10:14.723301+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1a06355e8846", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 3.97}
-INFO:     127.0.0.1:59344 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:10:14.754289+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ca6cb124c593", "method": "GET", "path": "/api/v1/onboarding/state", "status_code": 200, "duration_ms": 17.71}
-INFO:     127.0.0.1:59344 - "GET /api/v1/onboarding/state HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:10:14.848680+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3d820ba23f17", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 18.98}
-INFO:     127.0.0.1:59344 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:10:14.896682+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "676007489922", "method": "GET", "path": "/api/v1/courses", "status_code": 200, "duration_ms": 14.74}
-INFO:     127.0.0.1:59344 - "GET /api/v1/courses HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:10:14.931681+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "dfbcd99c7830", "method": "POST", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment", "status_code": 201, "duration_ms": 22.2}
-INFO:     127.0.0.1:59344 - "POST /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:10:14.950684+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4475b66333ee", "method": "GET", "path": "/api/v1/courses/enrollments/mine", "status_code": 200, "duration_ms": 10.81}
-INFO:     127.0.0.1:59344 - "GET /api/v1/courses/enrollments/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:10:14.993692+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2992350b8312", "method": "GET", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d", "status_code": 200, "duration_ms": 13.11}
-INFO:     127.0.0.1:59344 - "GET /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:10:15.025679+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a5e4fa432b7a", "method": "POST", "path": "/api/v1/users/me/deactivate", "status_code": 200, "duration_ms": 9.93}
-INFO:     127.0.0.1:59344 - "POST /api/v1/users/me/deactivate HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:10:15.075915+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b9f59559ee7c", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 4.33}
-INFO:     127.0.0.1:59344 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:10:15.174284+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "0a90d9b9-c73b-4ac8-b207-ea897d43d4bb"}
-{"timestamp": "2026-10-20T18:10:15.175679+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1a811716bb4a", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 57.22}
-INFO:     127.0.0.1:59344 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:11:08.620686+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "4b8a8148-5471-4c9e-95eb-f866ac8fddc4"}
-{"timestamp": "2026-10-20T18:11:08.621696+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "39358961769c", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 56.74}
-INFO:     127.0.0.1:55665 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:11:08.705698+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "485bf19e5278", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 54.47}
-INFO:     127.0.0.1:55665 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T18:11:08.812584+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "714f8701767e", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 53.37}
-INFO:     127.0.0.1:55665 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T18:14:35.932782+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "35a77d6e-c102-46e6-9863-783a32647c70"}
-{"timestamp": "2026-10-20T18:14:35.933788+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "27bc7d5af23c", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 59.4}
-INFO:     127.0.0.1:60977 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:14:36.075794+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "35a77d6e-c102-46e6-9863-783a32647c70"}
-{"timestamp": "2026-10-20T18:14:36.077790+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ac9f05bafc31", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 61.04}
-INFO:     127.0.0.1:60977 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:14:36.136300+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "52491b582920", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 47.68}
-INFO:     127.0.0.1:60977 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T18:14:36.162320+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "69d0ec3a9945", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 4.75}
-INFO:     127.0.0.1:60977 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:14:36.198316+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "70035fe80328", "method": "GET", "path": "/api/v1/onboarding/state", "status_code": 200, "duration_ms": 22.45}
-INFO:     127.0.0.1:60977 - "GET /api/v1/onboarding/state HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:14:36.283310+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3b087cd0e8a6", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 18.79}
-INFO:     127.0.0.1:60977 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:14:36.313311+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c31e8914dd0e", "method": "GET", "path": "/api/v1/courses", "status_code": 200, "duration_ms": 12.08}
-INFO:     127.0.0.1:60977 - "GET /api/v1/courses HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:14:36.341312+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8cd971c1ae09", "method": "POST", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment", "status_code": 201, "duration_ms": 16.19}
-INFO:     127.0.0.1:60977 - "POST /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:14:36.358318+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "dc09a25c1dfa", "method": "GET", "path": "/api/v1/courses/enrollments/mine", "status_code": 200, "duration_ms": 12.56}
-INFO:     127.0.0.1:60977 - "GET /api/v1/courses/enrollments/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:14:36.382318+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c3f626049c68", "method": "GET", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d", "status_code": 200, "duration_ms": 14.23}
-INFO:     127.0.0.1:60977 - "GET /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:14:36.412314+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b8980394cdb2", "method": "POST", "path": "/api/v1/users/me/deactivate", "status_code": 200, "duration_ms": 16.53}
-INFO:     127.0.0.1:60977 - "POST /api/v1/users/me/deactivate HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:14:36.442308+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "bf125ede8e44", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 4.82}
-INFO:     127.0.0.1:60977 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:14:36.519312+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "35a77d6e-c102-46e6-9863-783a32647c70"}
-{"timestamp": "2026-10-20T18:14:36.522316+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0a48f68fff14", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 57.8}
-INFO:     127.0.0.1:60977 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.034683+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "c39dd145-6379-44e1-ad27-30ab438462de"}
-{"timestamp": "2026-10-20T18:16:21.035678+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "355e86a55ae5", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 61.61}
-INFO:     127.0.0.1:54576 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:16:21.174676+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "c39dd145-6379-44e1-ad27-30ab438462de"}
-{"timestamp": "2026-10-20T18:16:21.176675+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "025d49ff9e4c", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 53.4}
-INFO:     127.0.0.1:54576 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.234676+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "63984ed86b86", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 44.98}
-INFO:     127.0.0.1:54576 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
-{"timestamp": "2026-10-20T18:16:21.262491+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "bae1ca00806b", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 4.5}
-INFO:     127.0.0.1:54576 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.288842+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e30f6af0cb06", "method": "GET", "path": "/api/v1/onboarding/state", "status_code": 200, "duration_ms": 13.98}
-INFO:     127.0.0.1:54576 - "GET /api/v1/onboarding/state HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.376844+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ef6a238eb9eb", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 21.51}
-INFO:     127.0.0.1:54576 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.409840+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "dff628681351", "method": "GET", "path": "/api/v1/courses", "status_code": 200, "duration_ms": 13.54}
-INFO:     127.0.0.1:54576 - "GET /api/v1/courses HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.454851+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4c08305e9543", "method": "POST", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment", "status_code": 201, "duration_ms": 32.97}
-INFO:     127.0.0.1:54576 - "POST /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d/enrollment HTTP/1.1" 201 Created
-{"timestamp": "2026-10-20T18:16:21.473850+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "72fee7743ab3", "method": "GET", "path": "/api/v1/courses/enrollments/mine", "status_code": 200, "duration_ms": 12.85}
-INFO:     127.0.0.1:54576 - "GET /api/v1/courses/enrollments/mine HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.504842+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6a943f61a184", "method": "GET", "path": "/api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d", "status_code": 200, "duration_ms": 20.84}
-INFO:     127.0.0.1:54576 - "GET /api/v1/courses/542f53aa-d1a5-413d-b7e3-ac7cac97f24d HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.527846+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fb48a2069918", "method": "POST", "path": "/api/v1/users/me/deactivate", "status_code": 200, "duration_ms": 13.56}
-INFO:     127.0.0.1:54576 - "POST /api/v1/users/me/deactivate HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.558840+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "85716244a7c2", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 7.52}
-INFO:     127.0.0.1:54576 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.634851+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "c39dd145-6379-44e1-ad27-30ab438462de"}
-{"timestamp": "2026-10-20T18:16:21.635843+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7640a5e5cdb9", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 52.46}
-INFO:     127.0.0.1:54576 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
-{"timestamp": "2026-10-20T18:16:21.678723+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "eecb2a50ecce", "method": "POST", "path": "/api/v1/users/me/deactivate", "status_code": 200, "duration_ms": 9.39}
-INFO:     127.0.0.1:54576 - "POST /api/v1/users/me/deactivate HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:24:45.331989+00:00", "level": "INFO", "logger": "mahaa.app", "message": "startup", "app": "Mahaa API", "version": "0.1.0", "environment": "development"}
+{"timestamp": "2026-11-08T02:24:45.528689+00:00", "level": "INFO", "logger": "mahaa.realtime.redis", "message": "realtime fan-out is process-local (no REDIS_URL configured)"}
+{"timestamp": "2026-11-08T02:24:45.530686+00:00", "level": "INFO", "logger": "mahaa.realtime.runtime", "message": "realtime runtime started", "cross_instance": false, "max_connections": 0}
+{"timestamp": "2026-11-08T02:25:01.380397+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0d185b1c506c", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 14.88}
+INFO:     127.0.0.1:59426 - "GET /api/v1/health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:28.073955+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "dfcaa12a6b7c", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 775.08}
+INFO:     127.0.0.1:56141 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-08T02:25:53.986941+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c237821da388", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 2.26}
+INFO:     127.0.0.1:56154 - "GET /api/v1/health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.027494+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0376ff4bcf24", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 3.08}
+INFO:     127.0.0.1:56155 - "GET /api/v1/health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.271255+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "54e50a88-a85c-4ff9-9114-26dca2998e29"}
+{"timestamp": "2026-11-08T02:25:54.275259+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "f32f65f63773", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 227.34}
+INFO:     127.0.0.1:56154 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:54.298261+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "8fc86937-edc3-4aa0-bff7-f609018bb450"}
+{"timestamp": "2026-11-08T02:25:54.301780+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "f4ba5c83001b", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 227.49}
+INFO:     127.0.0.1:56155 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:54.416927+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "8598f5bf-56bb-463c-aaa7-ecae9680e9bc"}
+{"timestamp": "2026-11-08T02:25:54.420930+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8179fad6aafe", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 126.35}
+INFO:     127.0.0.1:56157 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:54.457479+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "1763217f-eea9-4807-b6b2-da34e04952d6"}
+{"timestamp": "2026-11-08T02:25:54.463477+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "42ed7d7fd2d9", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 142.18}
+INFO:     127.0.0.1:56158 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:54.545050+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4b27f33cdf71", "method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 71.34}
+INFO:     127.0.0.1:56155 - "GET /api/v1/users/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.569616+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "dfeb4dc18665", "method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 15.85}
+INFO:     127.0.0.1:56158 - "GET /api/v1/users/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.620176+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "547392a3-b4c6-42d1-8cbd-ab008b6bfb71"}
+{"timestamp": "2026-11-08T02:25:54.623176+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2e078c688b23", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 189.64}
+INFO:     127.0.0.1:56154 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:54.647181+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "9f04f2ca9ad5", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 59.99}
+INFO:     127.0.0.1:56155 - "GET /api/v1/users/lookup?query=phase21discoverablecgtoawd HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.794862+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "ac7fc96a-a8be-4015-bcd7-27f580e5e266"}
+{"timestamp": "2026-11-08T02:25:54.797865+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "cec133b4ee30", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 163.57}
+INFO:     127.0.0.1:56157 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:54.808896+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b8fb2ff0e279", "method": "GET", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 148.02}
+INFO:     127.0.0.1:56158 - "GET /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.828439+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "09a44d76a243", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 16.21}
+INFO:     127.0.0.1:56154 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.846432+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2f293497f6de", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 30.3}
+INFO:     127.0.0.1:56155 - "GET /api/v1/users/lookup?query=Phase21%20Discoverable%20cuzaj48w HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.851433+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "63cabfcc24ee", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 13.51}
+INFO:     127.0.0.1:56157 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.876971+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7ff782a0ff75", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 409, "duration_ms": 14.6}
+INFO:     127.0.0.1:56154 - "POST /api/v1/auth/signup HTTP/1.1" 409 Conflict
+{"timestamp": "2026-11-08T02:25:54.879978+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "85271e2ebc96", "method": "GET", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 24.31}
+INFO:     127.0.0.1:56158 - "GET /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.905992+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ea955fd1f2e0", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 422, "duration_ms": 15.42}
+INFO:     127.0.0.1:56157 - "POST /api/v1/auth/signup HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-08T02:25:54.933519+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8fa2514aa232", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 39.59}
+INFO:     127.0.0.1:56155 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.960548+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2f1aa9b9cbca", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 20.44}
+INFO:     127.0.0.1:56158 - "GET /api/v1/users/lookup?query=Phase21%20Discoverable%20cuzaj48w HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:54.987075+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e7b336fb8782", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 19.92}
+INFO:     127.0.0.1:56155 - "GET /api/v1/users/lookup?query=phase21discoverablecgtoawd HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.026639+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "aa7d2e9fe174", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 32.12}
+INFO:     127.0.0.1:56158 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.031643+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "54e50a88-a85c-4ff9-9114-26dca2998e29"}
+{"timestamp": "2026-11-08T02:25:55.037634+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d32b85f168f7", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 119.02}
+INFO:     127.0.0.1:56154 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.055634+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ec49471c76d8", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 9.23}
+INFO:     127.0.0.1:56157 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.059655+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a9f551c9ea65", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 25.19}
+INFO:     127.0.0.1:56155 - "GET /api/v1/users/lookup?query=MJ-MYD2IT3F HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.093188+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "93a3abbccc80", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 25.07}
+INFO:     127.0.0.1:56158 - "GET /api/v1/users/lookup?query=zzz%20nobody%20matches%20cuzaj48w HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.165752+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "227b944f4ea1", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 101.61}
+INFO:     127.0.0.1:56154 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-08T02:25:55.289389+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3688ce2fbe0c", "method": "POST", "path": "/api/v1/connections", "status_code": 201, "duration_ms": 185.79}
+INFO:     127.0.0.1:56155 - "POST /api/v1/connections HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:55.320423+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "20068e8ea9db", "method": "POST", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 20.79}
+INFO:     127.0.0.1:56158 - "POST /api/v1/connections HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.400510+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "bfeef04953ff", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 223.6}
+INFO:     127.0.0.1:56157 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-08T02:25:55.431071+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "62aeece8ac30", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 18.92}
+INFO:     127.0.0.1:56154 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.443074+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "74f0a42b30a3", "method": "GET", "path": "/api/v1/notifications", "status_code": 200, "duration_ms": 114.24}
+INFO:     127.0.0.1:56155 - "GET /api/v1/notifications HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.451072+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "50127265136e", "method": "GET", "path": "/api/v1/auth/me", "status_code": 401, "duration_ms": 4.4}
+INFO:     127.0.0.1:56157 - "GET /api/v1/auth/me HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-08T02:25:55.473103+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b1190da7a762", "method": "GET", "path": "/api/v1/profile", "status_code": 401, "duration_ms": 12.3}
+INFO:     127.0.0.1:56154 - "GET /api/v1/profile HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-08T02:25:55.537213+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4bbe9e83a2ea", "method": "POST", "path": "/api/v1/connections/5a4e7fb6-1535-436f-8938-3d2c396e9529/accept", "status_code": 200, "duration_ms": 86.85}
+INFO:     127.0.0.1:56158 - "POST /api/v1/connections/5a4e7fb6-1535-436f-8938-3d2c396e9529/accept HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.570244+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4428432f5e64", "method": "GET", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 26.23}
+INFO:     127.0.0.1:56155 - "GET /api/v1/connections?status=accepted HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.720909+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "23f73275f31c", "method": "GET", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 237.89}
+INFO:     127.0.0.1:56157 - "GET /api/v1/profile HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.748454+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7a402df9fe6a", "method": "GET", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 167.05}
+INFO:     127.0.0.1:56158 - "GET /api/v1/connections?status=accepted HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.787663+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b6a78e10de3d", "method": "POST", "path": "/api/v1/connections/5a4e7fb6-1535-436f-8938-3d2c396e9529/accept", "status_code": 200, "duration_ms": 28.95}
+INFO:     127.0.0.1:56155 - "POST /api/v1/connections/5a4e7fb6-1535-436f-8938-3d2c396e9529/accept HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.835227+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0576087e0765", "method": "GET", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 38.27}
+INFO:     127.0.0.1:56158 - "GET /api/v1/connections HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.839231+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6ad8731916a1", "method": "GET", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 95.79}
+INFO:     127.0.0.1:51861 - "GET /api/v1/profile HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:55.853224+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3e9feffda27f", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 120.69}
+INFO:     127.0.0.1:56154 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.016866+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fedc49831627", "method": "GET", "path": "/api/v1/skills/catalog", "status_code": 200, "duration_ms": 156.82}
+INFO:     127.0.0.1:56157 - "GET /api/v1/skills/catalog?limit=5&offset=0&q=react HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.119960+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "cecfeda92038", "method": "POST", "path": "/api/v1/conversations", "status_code": 201, "duration_ms": 274.16}
+INFO:     127.0.0.1:56155 - "POST /api/v1/conversations HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:56.125972+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d1d44109d4b2", "method": "POST", "path": "/api/v1/profile/skills", "status_code": 201, "duration_ms": 99.46}
+INFO:     127.0.0.1:56154 - "POST /api/v1/profile/skills HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:56.166521+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4e3a39c34081", "method": "GET", "path": "/api/v1/profile/skills", "status_code": 200, "duration_ms": 32.79}
+INFO:     127.0.0.1:56157 - "GET /api/v1/profile/skills?limit=100&offset=0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.198667+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e4ac8d59f51e", "method": "POST", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 68.4}
+INFO:     127.0.0.1:56158 - "POST /api/v1/conversations HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.213664+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4373ce8a8a80", "method": "PATCH", "path": "/api/v1/profile/skills/fc0b5fca-e69c-4d1e-b175-0c9d1ebc8cf2", "status_code": 200, "duration_ms": 37.7}
+INFO:     127.0.0.1:56154 - "PATCH /api/v1/profile/skills/fc0b5fca-e69c-4d1e-b175-0c9d1ebc8cf2 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.266212+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "08adc31e5aec", "method": "POST", "path": "/api/v1/profile/education", "status_code": 201, "duration_ms": 44.42}
+INFO:     127.0.0.1:56157 - "POST /api/v1/profile/education HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:56.270214+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "80a4c86efa8f", "method": "GET", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 65.81}
+INFO:     127.0.0.1:56155 - "GET /api/v1/conversations HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.306766+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a5195dc01586", "method": "GET", "path": "/api/v1/profile/education", "status_code": 200, "duration_ms": 31.99}
+INFO:     127.0.0.1:56154 - "GET /api/v1/profile/education?limit=100&offset=0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.311763+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4c2587fb9a77", "method": "GET", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 33.87}
+INFO:     127.0.0.1:56158 - "GET /api/v1/conversations HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.350318+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "853d208f4ae3", "method": "GET", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 31.6}
+INFO:     127.0.0.1:56155 - "GET /api/v1/conversations HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.353322+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "755f68056431", "method": "DELETE", "path": "/api/v1/profile/education/1f42b24a-0911-4096-a814-1ac38181a1cd", "status_code": 204, "duration_ms": 37.88}
+INFO:     127.0.0.1:56157 - "DELETE /api/v1/profile/education/1f42b24a-0911-4096-a814-1ac38181a1cd HTTP/1.1" 204 No Content
+{"timestamp": "2026-11-08T02:25:56.400886+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e20ace276c22", "method": "GET", "path": "/api/v1/profile/education", "status_code": 200, "duration_ms": 39.94}
+INFO:     127.0.0.1:56154 - "GET /api/v1/profile/education?limit=100&offset=0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.405884+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a69e4468e36f", "method": "GET", "path": "/api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0", "status_code": 200, "duration_ms": 48.85}
+INFO:     127.0.0.1:56158 - "GET /api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.477453+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "9606fc22c5ce", "method": "POST", "path": "/api/v1/profile/experience", "status_code": 201, "duration_ms": 67.45}
+INFO:     127.0.0.1:56157 - "POST /api/v1/profile/experience HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:56.488454+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ce5e2e9f0df1", "method": "POST", "path": "/api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0/messages", "status_code": 201, "duration_ms": 73.8}
+INFO:     127.0.0.1:56155 - "POST /api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0/messages HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:56.513992+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fe81bace52d6", "method": "GET", "path": "/api/v1/profile/experience", "status_code": 200, "duration_ms": 30.13}
+INFO:     127.0.0.1:56154 - "GET /api/v1/profile/experience?limit=100&offset=0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.542556+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fe5323ff3bee", "method": "GET", "path": "/api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0/messages", "status_code": 200, "duration_ms": 46.58}
+INFO:     127.0.0.1:56158 - "GET /api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0/messages HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.557559+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "bac0b869d12e", "method": "DELETE", "path": "/api/v1/profile/experience/958b976b-ce71-4762-8b8b-c81faabbf0a5", "status_code": 204, "duration_ms": 33.33}
+INFO:     127.0.0.1:56157 - "DELETE /api/v1/profile/experience/958b976b-ce71-4762-8b8b-c81faabbf0a5 HTTP/1.1" 204 No Content
+{"timestamp": "2026-11-08T02:25:56.581579+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6e51e0d206f9", "method": "GET", "path": "/api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0/messages", "status_code": 200, "duration_ms": 32.18}
+INFO:     127.0.0.1:56155 - "GET /api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0/messages HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.618121+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "5598b5d6b145", "method": "POST", "path": "/api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0/read", "status_code": 204, "duration_ms": 29.49}
+INFO:     127.0.0.1:56158 - "POST /api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0/read HTTP/1.1" 204 No Content
+{"timestamp": "2026-11-08T02:25:56.637129+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6046cfe52c72", "method": "POST", "path": "/api/v1/profile/projects", "status_code": 201, "duration_ms": 71.8}
+INFO:     127.0.0.1:56154 - "POST /api/v1/profile/projects HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:56.649667+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "533a21d3a280", "method": "GET", "path": "/api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0/messages", "status_code": 200, "duration_ms": 26.97}
+INFO:     127.0.0.1:56155 - "GET /api/v1/conversations/8618df41-f876-49f8-b4ec-69c48c1244d0/messages HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.670669+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0d22da5380b4", "method": "GET", "path": "/api/v1/profile/projects", "status_code": 200, "duration_ms": 25.78}
+INFO:     127.0.0.1:56157 - "GET /api/v1/profile/projects?limit=100&offset=0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.698270+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e2c0bf213521", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 21.96}
+INFO:     127.0.0.1:56154 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.718214+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8cce2081a4f8", "method": "POST", "path": "/api/v1/profile/experience", "status_code": 201, "duration_ms": 14.58}
+INFO:     127.0.0.1:56157 - "POST /api/v1/profile/experience HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:56.744944+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fe561c9fa024", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 22.8}
+INFO:     127.0.0.1:56154 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.758418+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "036f162a7521", "method": "GET", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 9.63}
+INFO:     127.0.0.1:56157 - "GET /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.777978+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "70a9a397db81", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 14.5}
+INFO:     127.0.0.1:56154 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.797396+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "69924eb72ee6", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 14.84}
+INFO:     127.0.0.1:56157 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.841369+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "054791ac2771", "method": "PUT", "path": "/api/v1/profile/preferences", "status_code": 200, "duration_ms": 39.54}
+INFO:     127.0.0.1:56154 - "PUT /api/v1/profile/preferences HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.921442+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1921071e7479", "method": "GET", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 75.97}
+INFO:     127.0.0.1:56157 - "GET /api/v1/profile HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.948965+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "afe64aa2bf55", "method": "PATCH", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 17.92}
+INFO:     127.0.0.1:56154 - "PATCH /api/v1/profile HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:56.963962+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b7abe492a8e4", "method": "DELETE", "path": "/api/v1/profile/education/00000000-0000-0000-0000-000000000000", "status_code": 404, "duration_ms": 10.88}
+INFO:     127.0.0.1:56157 - "DELETE /api/v1/profile/education/00000000-0000-0000-0000-000000000000 HTTP/1.1" 404 Not Found
+{"timestamp": "2026-11-08T02:25:57.068102+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7017046526fd", "method": "GET", "path": "/api/v1/companies/mine", "status_code": 200, "duration_ms": 99.34}
+INFO:     127.0.0.1:56154 - "GET /api/v1/companies/mine HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.192238+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "259f4776d356", "method": "POST", "path": "/api/v1/companies", "status_code": 201, "duration_ms": 117.28}
+INFO:     127.0.0.1:56157 - "POST /api/v1/companies HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:57.207785+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "06a770a686f4", "method": "GET", "path": "/api/v1/companies/mine", "status_code": 200, "duration_ms": 11.98}
+INFO:     127.0.0.1:56154 - "GET /api/v1/companies/mine HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.246783+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3dd2b7a79ab1", "method": "GET", "path": "/api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f", "status_code": 200, "duration_ms": 32.5}
+INFO:     127.0.0.1:56157 - "GET /api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.274337+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ede248f5fc31", "method": "PATCH", "path": "/api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f", "status_code": 200, "duration_ms": 23.41}
+INFO:     127.0.0.1:56154 - "PATCH /api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.298347+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1375ca42911c", "method": "GET", "path": "/api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f/members", "status_code": 200, "duration_ms": 19.64}
+INFO:     127.0.0.1:56157 - "GET /api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f/members HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.324872+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "5ac658142c31", "method": "POST", "path": "/api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f/verification-request", "status_code": 200, "duration_ms": 20.79}
+INFO:     127.0.0.1:56154 - "POST /api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f/verification-request HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.341372+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "61efc449cd77", "method": "GET", "path": "/api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f", "status_code": 200, "duration_ms": 12.8}
+INFO:     127.0.0.1:56157 - "GET /api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.353107+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c772cf22b1d9", "method": "GET", "path": "/api/v1/companies/mine", "status_code": 403, "duration_ms": 7.42}
+INFO:     127.0.0.1:56154 - "GET /api/v1/companies/mine HTTP/1.1" 403 Forbidden
+{"timestamp": "2026-11-08T02:25:57.368124+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "965dd41cdb35", "method": "GET", "path": "/api/v1/profile", "status_code": 403, "duration_ms": 9.18}
+INFO:     127.0.0.1:56157 - "GET /api/v1/profile HTTP/1.1" 403 Forbidden
+{"timestamp": "2026-11-08T02:25:57.380126+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "de74939e1eee", "method": "GET", "path": "/api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f", "status_code": 403, "duration_ms": 7.59}
+INFO:     127.0.0.1:56154 - "GET /api/v1/companies/ecbc3e71-e19a-4dfe-bc53-457bee7b4c7f HTTP/1.1" 403 Forbidden
+{"timestamp": "2026-11-08T02:25:57.446709+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a4a99e9d1e97", "method": "GET", "path": "/api/v1/institutions/mine", "status_code": 200, "duration_ms": 61.63}
+INFO:     127.0.0.1:56157 - "GET /api/v1/institutions/mine HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.542909+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a9305e4b5d89", "method": "POST", "path": "/api/v1/institutions", "status_code": 201, "duration_ms": 89.26}
+INFO:     127.0.0.1:56154 - "POST /api/v1/institutions HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:57.567220+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "27f355e0035a", "method": "GET", "path": "/api/v1/institutions/mine", "status_code": 200, "duration_ms": 20.01}
+INFO:     127.0.0.1:56157 - "GET /api/v1/institutions/mine HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.587219+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1f47ce529cce", "method": "GET", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386", "status_code": 200, "duration_ms": 15.4}
+INFO:     127.0.0.1:56154 - "GET /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.612874+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b9f293490f29", "method": "PATCH", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386", "status_code": 200, "duration_ms": 19.56}
+INFO:     127.0.0.1:56157 - "PATCH /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.662932+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7721d001d915", "method": "POST", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs", "status_code": 201, "duration_ms": 44.16}
+INFO:     127.0.0.1:56154 - "POST /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:25:57.680184+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1d29ac358699", "method": "GET", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs", "status_code": 200, "duration_ms": 13.58}
+INFO:     127.0.0.1:56157 - "GET /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.699195+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b9a10c3cbbb6", "method": "GET", "path": "/api/v1/institutions/mine", "status_code": 200, "duration_ms": 15.11}
+INFO:     127.0.0.1:56154 - "GET /api/v1/institutions/mine HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.726269+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e57587f79266", "method": "PATCH", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs/719747a8-9cd1-41d3-9ce4-0962cfb6391d", "status_code": 200, "duration_ms": 21.6}
+INFO:     127.0.0.1:56157 - "PATCH /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs/719747a8-9cd1-41d3-9ce4-0962cfb6391d HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.748950+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2987b1ff5d00", "method": "POST", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/verification-request", "status_code": 200, "duration_ms": 17.73}
+INFO:     127.0.0.1:56154 - "POST /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/verification-request HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.763510+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "733f2757093b", "method": "GET", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386", "status_code": 200, "duration_ms": 10.62}
+INFO:     127.0.0.1:56157 - "GET /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.778381+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c677d7033f9f", "method": "GET", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386", "status_code": 404, "duration_ms": 10.57}
+INFO:     127.0.0.1:56154 - "GET /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386 HTTP/1.1" 404 Not Found
+{"timestamp": "2026-11-08T02:25:57.794312+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "cbd6ebd44c28", "method": "GET", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386", "status_code": 404, "duration_ms": 11.58}
+INFO:     127.0.0.1:56157 - "GET /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386 HTTP/1.1" 404 Not Found
+{"timestamp": "2026-11-08T02:25:57.809729+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "530f83dd2700", "method": "GET", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs", "status_code": 404, "duration_ms": 10.58}
+INFO:     127.0.0.1:56154 - "GET /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs HTTP/1.1" 404 Not Found
+{"timestamp": "2026-11-08T02:25:57.827086+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "43b3f6bc1a08", "method": "POST", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs", "status_code": 404, "duration_ms": 12.36}
+INFO:     127.0.0.1:56157 - "POST /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs HTTP/1.1" 404 Not Found
+{"timestamp": "2026-11-08T02:25:57.849508+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b27147c996a7", "method": "DELETE", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs/719747a8-9cd1-41d3-9ce4-0962cfb6391d", "status_code": 204, "duration_ms": 17.4}
+INFO:     127.0.0.1:56154 - "DELETE /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs/719747a8-9cd1-41d3-9ce4-0962cfb6391d HTTP/1.1" 204 No Content
+{"timestamp": "2026-11-08T02:25:57.864175+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "da168f05803f", "method": "GET", "path": "/api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs", "status_code": 200, "duration_ms": 11.91}
+INFO:     127.0.0.1:56157 - "GET /api/v1/institutions/4314dd06-1d18-422b-a1b2-c626673ac386/programs HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.870508+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3b04a7e3bf25", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 1.74}
+INFO:     127.0.0.1:56154 - "GET /api/v1/health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.881509+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2c1c3878e5f5", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 5.85}
+INFO:     127.0.0.1:56157 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:25:57.894531+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a64117afcc5b", "method": "PATCH", "path": "/api/v1/profile", "status_code": 422, "duration_ms": 8.72}
+INFO:     127.0.0.1:56154 - "PATCH /api/v1/profile HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-08T02:26:38.923644+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "54261ec3ad1a", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 4.67}
+INFO:     127.0.0.1:51870 - "GET /api/v1/health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:38.970196+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2cfa04656a0d", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 4.34}
+INFO:     127.0.0.1:51871 - "GET /api/v1/health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:39.220466+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "d47f4ff1-47be-49c8-a6ec-1000727ae410"}
+{"timestamp": "2026-11-08T02:26:39.224475+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "544cb95e821a", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 179.88}
+INFO:     127.0.0.1:51870 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:39.255036+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "501e0d2a-b351-4338-9c72-32acceaaca9f"}
+{"timestamp": "2026-11-08T02:26:39.263052+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3ddbb3c7fe38", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 180.58}
+INFO:     127.0.0.1:51871 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:39.401762+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "3e444548-0339-4fba-ad14-ef8f89e1c59d"}
+{"timestamp": "2026-11-08T02:26:39.411745+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "f66093ea399a", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 163.44}
+INFO:     127.0.0.1:51872 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:39.420742+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "b9ba3484-6bfc-4f05-8203-ad59fc2e649c"}
+{"timestamp": "2026-11-08T02:26:39.424740+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "55adc06bec5e", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 136.61}
+INFO:     127.0.0.1:51873 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:39.457301+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "55cde9c68340", "method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 18.6}
+INFO:     127.0.0.1:51871 - "GET /api/v1/users/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:39.546907+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "bb1a7b7521d8", "method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 79.81}
+INFO:     127.0.0.1:51873 - "GET /api/v1/users/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:39.608476+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "abe5321baa95", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 39.04}
+INFO:     127.0.0.1:51871 - "GET /api/v1/users/lookup?query=phase21discoverablep8684kz HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:39.654032+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "758def8b21b8", "method": "GET", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 31.74}
+INFO:     127.0.0.1:51873 - "GET /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:39.753664+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ab3432533c4e", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 92.19}
+INFO:     127.0.0.1:51871 - "GET /api/v1/users/lookup?query=Phase21%20Discoverable%20pkbyr4ld HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:39.755655+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "b196abfc-e21e-4c69-82db-b1ca6acae648"}
+{"timestamp": "2026-11-08T02:26:39.775219+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "9c8fe7051622", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 346.73}
+INFO:     127.0.0.1:51870 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:39.826818+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1d3f7cb6cc99", "method": "GET", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 57.07}
+INFO:     127.0.0.1:51873 - "GET /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:39.885834+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "308d25d483d5", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 41.1}
+INFO:     127.0.0.1:51871 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:39.926415+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "96643aee36b0", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 31.6}
+INFO:     127.0.0.1:51873 - "GET /api/v1/users/lookup?query=Phase21%20Discoverable%20pkbyr4ld HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:39.957468+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "account created", "user_id": "46a71014-0b34-4994-9e33-22d2f3abeb59"}
+{"timestamp": "2026-11-08T02:26:39.965008+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "dd1ecc90717a", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 201, "duration_ms": 178.05}
+INFO:     127.0.0.1:51872 - "POST /api/v1/auth/signup HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:39.976010+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b77c215d11a9", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 40.64}
+INFO:     127.0.0.1:51871 - "GET /api/v1/users/lookup?query=phase21discoverablep8684kz HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.008548+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b85affb609ea", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 18.79}
+INFO:     127.0.0.1:51870 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.032572+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8873f2d107aa", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 46.7}
+INFO:     127.0.0.1:51873 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.037567+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "576f0000f8e5", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 15.78}
+INFO:     127.0.0.1:51872 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.075159+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3e972f54c6be", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 409, "duration_ms": 26.82}
+INFO:     127.0.0.1:51870 - "POST /api/v1/auth/signup HTTP/1.1" 409 Conflict
+{"timestamp": "2026-11-08T02:26:40.085160+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "97025ca9cfdb", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 43.34}
+INFO:     127.0.0.1:51871 - "GET /api/v1/users/lookup?query=MJ-BJMH9SK8 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.098180+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "90d196cb8582", "method": "POST", "path": "/api/v1/auth/signup", "status_code": 422, "duration_ms": 7.93}
+INFO:     127.0.0.1:51872 - "POST /api/v1/auth/signup HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-08T02:26:40.127723+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3ea9bb8db9ed", "method": "GET", "path": "/api/v1/users/lookup", "status_code": 200, "duration_ms": 32.8}
+INFO:     127.0.0.1:51873 - "GET /api/v1/users/lookup?query=zzz%20nobody%20matches%20pkbyr4ld HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.203319+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "09319ed4c9cb", "method": "POST", "path": "/api/v1/connections", "status_code": 201, "duration_ms": 59.98}
+INFO:     127.0.0.1:51871 - "POST /api/v1/connections HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:40.241894+00:00", "level": "INFO", "logger": "mahaa.auth", "message": "signed in", "user_id": "d47f4ff1-47be-49c8-a6ec-1000727ae410"}
+{"timestamp": "2026-11-08T02:26:40.255900+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d30567c6913e", "method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 136.93}
+INFO:     127.0.0.1:51870 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.262917+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7a515214efae", "method": "POST", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 52.86}
+INFO:     127.0.0.1:51873 - "POST /api/v1/connections HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.299483+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "f70f0d36a752", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 26.33}
+INFO:     127.0.0.1:51872 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.321494+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "223cf36f0c54", "method": "GET", "path": "/api/v1/notifications", "status_code": 200, "duration_ms": 43.95}
+INFO:     127.0.0.1:51871 - "GET /api/v1/notifications HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.392611+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "62ffc97b0ddc", "method": "POST", "path": "/api/v1/connections/f8bb9824-66aa-4df6-bbbf-72d0c25c8910/accept", "status_code": 200, "duration_ms": 63.8}
+INFO:     127.0.0.1:51873 - "POST /api/v1/connections/f8bb9824-66aa-4df6-bbbf-72d0c25c8910/accept HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.426642+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4da215e79a1c", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 116.06}
+INFO:     127.0.0.1:51870 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-08T02:26:40.436189+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "39dd086821e5", "method": "GET", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 34.07}
+INFO:     127.0.0.1:51871 - "GET /api/v1/connections?status=accepted HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.484753+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "473cee06cf4f", "method": "GET", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 39.5}
+INFO:     127.0.0.1:51873 - "GET /api/v1/connections?status=accepted HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.525775+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "29f74a4f553f", "method": "POST", "path": "/api/v1/connections/f8bb9824-66aa-4df6-bbbf-72d0c25c8910/accept", "status_code": 200, "duration_ms": 32.21}
+INFO:     127.0.0.1:51871 - "POST /api/v1/connections/f8bb9824-66aa-4df6-bbbf-72d0c25c8910/accept HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.569313+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c832e843a335", "method": "GET", "path": "/api/v1/connections", "status_code": 200, "duration_ms": 33.79}
+INFO:     127.0.0.1:51873 - "GET /api/v1/connections HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.678491+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fabfc404bb66", "method": "POST", "path": "/api/v1/conversations", "status_code": 201, "duration_ms": 94.63}
+INFO:     127.0.0.1:51871 - "POST /api/v1/conversations HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:40.727082+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "14e5b93fa873", "method": "POST", "path": "/api/v1/auth/login", "status_code": 401, "duration_ms": 284.4}
+INFO:     127.0.0.1:51872 - "POST /api/v1/auth/login HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-08T02:26:40.740076+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e0f0e0adf012", "method": "POST", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 48.68}
+INFO:     127.0.0.1:51873 - "POST /api/v1/conversations HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.776654+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d95996ade1b0", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 31.84}
+INFO:     127.0.0.1:51870 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.810200+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ae847a82d38f", "method": "GET", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 59.83}
+INFO:     127.0.0.1:51871 - "GET /api/v1/conversations HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:40.819198+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2b3ad2f64fb0", "method": "GET", "path": "/api/v1/auth/me", "status_code": 401, "duration_ms": 16.64}
+INFO:     127.0.0.1:51872 - "GET /api/v1/auth/me HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-08T02:26:40.843779+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7971ddc95e7b", "method": "GET", "path": "/api/v1/profile", "status_code": 401, "duration_ms": 6.66}
+INFO:     127.0.0.1:51870 - "GET /api/v1/profile HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-08T02:26:40.920337+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a0f4675041f1", "method": "GET", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 95.54}
+INFO:     127.0.0.1:51873 - "GET /api/v1/conversations HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.070487+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6f6c873cb0ee", "method": "GET", "path": "/api/v1/conversations", "status_code": 200, "duration_ms": 136.98}
+INFO:     127.0.0.1:51871 - "GET /api/v1/conversations HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.109075+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "14265ad2522a", "method": "GET", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 252.01}
+INFO:     127.0.0.1:51872 - "GET /api/v1/profile HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.288846+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "b44065db5427", "method": "GET", "path": "/api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88", "status_code": 200, "duration_ms": 209.42}
+INFO:     127.0.0.1:51873 - "GET /api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.380411+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fa34b1b624f4", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 251.38}
+INFO:     127.0.0.1:51870 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.421984+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "bb73b63e6a89", "method": "POST", "path": "/api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88/messages", "status_code": 201, "duration_ms": 120.02}
+INFO:     127.0.0.1:51871 - "POST /api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88/messages HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:41.435985+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c61c5052d49f", "method": "GET", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 301.25}
+INFO:     127.0.0.1:51881 - "GET /api/v1/profile HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.492547+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "314ee2a744f5", "method": "GET", "path": "/api/v1/skills/catalog", "status_code": 200, "duration_ms": 47.4}
+INFO:     127.0.0.1:51870 - "GET /api/v1/skills/catalog?limit=5&offset=0&q=react HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.523572+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d5778a9c6d9d", "method": "GET", "path": "/api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88/messages", "status_code": 200, "duration_ms": 84.58}
+INFO:     127.0.0.1:51873 - "GET /api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88/messages HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.589681+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c7a8b7ceab54", "method": "POST", "path": "/api/v1/profile/skills", "status_code": 201, "duration_ms": 73.59}
+INFO:     127.0.0.1:51872 - "POST /api/v1/profile/skills HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:41.652259+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8e43e03acdb9", "method": "GET", "path": "/api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88/messages", "status_code": 200, "duration_ms": 115.8}
+INFO:     127.0.0.1:51871 - "GET /api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88/messages HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.686288+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3c5ede86b1e4", "method": "GET", "path": "/api/v1/profile/skills", "status_code": 200, "duration_ms": 85.22}
+INFO:     127.0.0.1:51870 - "GET /api/v1/profile/skills?limit=100&offset=0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.743881+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "eee12720e594", "method": "POST", "path": "/api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88/read", "status_code": 204, "duration_ms": 76.34}
+INFO:     127.0.0.1:51873 - "POST /api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88/read HTTP/1.1" 204 No Content
+{"timestamp": "2026-11-08T02:26:41.762417+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "938e1919b744", "method": "PATCH", "path": "/api/v1/profile/skills/abbb3492-bb3e-46dc-ba81-3dc5bd3addab", "status_code": 200, "duration_ms": 59.03}
+INFO:     127.0.0.1:51872 - "PATCH /api/v1/profile/skills/abbb3492-bb3e-46dc-ba81-3dc5bd3addab HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.819988+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "64500cf02980", "method": "GET", "path": "/api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88/messages", "status_code": 200, "duration_ms": 70.27}
+INFO:     127.0.0.1:51871 - "GET /api/v1/conversations/f28476da-2e68-4a6c-ad7b-f69dec658c88/messages HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.828975+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "6a396bc90e34", "method": "POST", "path": "/api/v1/profile/education", "status_code": 201, "duration_ms": 56.73}
+INFO:     127.0.0.1:51870 - "POST /api/v1/profile/education HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:41.865573+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c310c618184e", "method": "GET", "path": "/api/v1/profile/education", "status_code": 200, "duration_ms": 26.14}
+INFO:     127.0.0.1:51872 - "GET /api/v1/profile/education?limit=100&offset=0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.911141+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "25936ed5d512", "method": "DELETE", "path": "/api/v1/profile/education/82f48c19-c3e7-4c3b-aad9-13b4f83d6204", "status_code": 204, "duration_ms": 25.52}
+INFO:     127.0.0.1:51870 - "DELETE /api/v1/profile/education/82f48c19-c3e7-4c3b-aad9-13b4f83d6204 HTTP/1.1" 204 No Content
+{"timestamp": "2026-11-08T02:26:41.943172+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "06b504249c28", "method": "GET", "path": "/api/v1/profile/education", "status_code": 200, "duration_ms": 24.64}
+INFO:     127.0.0.1:51872 - "GET /api/v1/profile/education?limit=100&offset=0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:41.990732+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ff4775670acf", "method": "POST", "path": "/api/v1/profile/experience", "status_code": 201, "duration_ms": 40.13}
+INFO:     127.0.0.1:51870 - "POST /api/v1/profile/experience HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:42.033277+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "1731b65118ac", "method": "GET", "path": "/api/v1/profile/experience", "status_code": 200, "duration_ms": 33.58}
+INFO:     127.0.0.1:51872 - "GET /api/v1/profile/experience?limit=100&offset=0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.061862+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a437aa8cfb7e", "method": "DELETE", "path": "/api/v1/profile/experience/19345b74-3b7d-4660-a09e-be9a51f91ed0", "status_code": 204, "duration_ms": 21.78}
+INFO:     127.0.0.1:51870 - "DELETE /api/v1/profile/experience/19345b74-3b7d-4660-a09e-be9a51f91ed0 HTTP/1.1" 204 No Content
+{"timestamp": "2026-11-08T02:26:42.119426+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "19c519b44cea", "method": "POST", "path": "/api/v1/profile/projects", "status_code": 201, "duration_ms": 49.09}
+INFO:     127.0.0.1:51872 - "POST /api/v1/profile/projects HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:42.188972+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "411348579f63", "method": "GET", "path": "/api/v1/profile/projects", "status_code": 200, "duration_ms": 61.9}
+INFO:     127.0.0.1:51870 - "GET /api/v1/profile/projects?limit=100&offset=0 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.261568+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "8d8f491faf9c", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 66.37}
+INFO:     127.0.0.1:51872 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.355696+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "01d85d821c48", "method": "POST", "path": "/api/v1/profile/experience", "status_code": 201, "duration_ms": 81.75}
+INFO:     127.0.0.1:51870 - "POST /api/v1/profile/experience HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:42.444695+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ce6957485103", "method": "GET", "path": "/api/v1/profile/completeness", "status_code": 200, "duration_ms": 81.95}
+INFO:     127.0.0.1:51872 - "GET /api/v1/profile/completeness HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.523710+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "94a8f9fb812e", "method": "GET", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 68.32}
+INFO:     127.0.0.1:51870 - "GET /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.580705+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "bbf45d000ef5", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 47.82}
+INFO:     127.0.0.1:51872 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.621719+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "d98cdb43f3ae", "method": "PUT", "path": "/api/v1/profile/privacy", "status_code": 200, "duration_ms": 33.26}
+INFO:     127.0.0.1:51870 - "PUT /api/v1/profile/privacy HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.663258+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "47dea9e10a0b", "method": "PUT", "path": "/api/v1/profile/preferences", "status_code": 200, "duration_ms": 34.33}
+INFO:     127.0.0.1:51872 - "PUT /api/v1/profile/preferences HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.746147+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "3796b5dcc886", "method": "GET", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 73.56}
+INFO:     127.0.0.1:51870 - "GET /api/v1/profile HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.794716+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "a3dd4577c91e", "method": "PATCH", "path": "/api/v1/profile", "status_code": 200, "duration_ms": 36.95}
+INFO:     127.0.0.1:51872 - "PATCH /api/v1/profile HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.822716+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "9ab188f53cf5", "method": "DELETE", "path": "/api/v1/profile/education/00000000-0000-0000-0000-000000000000", "status_code": 404, "duration_ms": 20.72}
+INFO:     127.0.0.1:51870 - "DELETE /api/v1/profile/education/00000000-0000-0000-0000-000000000000 HTTP/1.1" 404 Not Found
+{"timestamp": "2026-11-08T02:26:42.861281+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "9cb9c8b0c81f", "method": "GET", "path": "/api/v1/companies/mine", "status_code": 200, "duration_ms": 30.04}
+INFO:     127.0.0.1:51872 - "GET /api/v1/companies/mine HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.922847+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "9bed2f5b4e3a", "method": "POST", "path": "/api/v1/companies", "status_code": 201, "duration_ms": 49.34}
+INFO:     127.0.0.1:51870 - "POST /api/v1/companies HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:42.948865+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "375667473fac", "method": "GET", "path": "/api/v1/companies/mine", "status_code": 200, "duration_ms": 18.67}
+INFO:     127.0.0.1:51872 - "GET /api/v1/companies/mine HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:42.978413+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "32f552576f66", "method": "GET", "path": "/api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1", "status_code": 200, "duration_ms": 22.89}
+INFO:     127.0.0.1:51870 - "GET /api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.016996+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "c8c05ece1fc3", "method": "PATCH", "path": "/api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1", "status_code": 200, "duration_ms": 31.38}
+INFO:     127.0.0.1:51872 - "PATCH /api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.055542+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0fa8fd7560fd", "method": "GET", "path": "/api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1/members", "status_code": 200, "duration_ms": 30.51}
+INFO:     127.0.0.1:51870 - "GET /api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1/members HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.102567+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ca219d59c4db", "method": "POST", "path": "/api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1/verification-request", "status_code": 200, "duration_ms": 39.62}
+INFO:     127.0.0.1:51872 - "POST /api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1/verification-request HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.140127+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "752ffb613e4e", "method": "GET", "path": "/api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1", "status_code": 200, "duration_ms": 30.32}
+INFO:     127.0.0.1:51870 - "GET /api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.166703+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2264fb9c234a", "method": "GET", "path": "/api/v1/companies/mine", "status_code": 403, "duration_ms": 16.88}
+INFO:     127.0.0.1:51872 - "GET /api/v1/companies/mine HTTP/1.1" 403 Forbidden
+{"timestamp": "2026-11-08T02:26:43.187698+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "7268950d31cb", "method": "GET", "path": "/api/v1/profile", "status_code": 403, "duration_ms": 13.64}
+INFO:     127.0.0.1:51870 - "GET /api/v1/profile HTTP/1.1" 403 Forbidden
+{"timestamp": "2026-11-08T02:26:43.208725+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "95acb68b7920", "method": "GET", "path": "/api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1", "status_code": 403, "duration_ms": 14.81}
+INFO:     127.0.0.1:51872 - "GET /api/v1/companies/a39c8770-30ef-4632-85b6-d5a5746214f1 HTTP/1.1" 403 Forbidden
+{"timestamp": "2026-11-08T02:26:43.236271+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "16ed33b9e1c9", "method": "GET", "path": "/api/v1/institutions/mine", "status_code": 200, "duration_ms": 18.55}
+INFO:     127.0.0.1:51870 - "GET /api/v1/institutions/mine HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.303846+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "98eabf7cd1fe", "method": "POST", "path": "/api/v1/institutions", "status_code": 201, "duration_ms": 59.24}
+INFO:     127.0.0.1:51872 - "POST /api/v1/institutions HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:43.336427+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "90ce8391d526", "method": "GET", "path": "/api/v1/institutions/mine", "status_code": 200, "duration_ms": 26.04}
+INFO:     127.0.0.1:51870 - "GET /api/v1/institutions/mine HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.369421+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "851ae64ccb2d", "method": "GET", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503", "status_code": 200, "duration_ms": 23.82}
+INFO:     127.0.0.1:51872 - "GET /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.412997+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "59345b77d535", "method": "PATCH", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503", "status_code": 200, "duration_ms": 36.34}
+INFO:     127.0.0.1:51870 - "PATCH /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.456612+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "feff929d2f19", "method": "POST", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs", "status_code": 201, "duration_ms": 34.13}
+INFO:     127.0.0.1:51872 - "POST /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs HTTP/1.1" 201 Created
+{"timestamp": "2026-11-08T02:26:43.488194+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e9fce13809a7", "method": "GET", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs", "status_code": 200, "duration_ms": 24.48}
+INFO:     127.0.0.1:51870 - "GET /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.520190+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "df5762d1feda", "method": "GET", "path": "/api/v1/institutions/mine", "status_code": 200, "duration_ms": 26.12}
+INFO:     127.0.0.1:51872 - "GET /api/v1/institutions/mine HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.615339+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "4a5757cbc546", "method": "PATCH", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs/2523f953-2a78-4e29-a77a-aa2c8097d931", "status_code": 200, "duration_ms": 85.21}
+INFO:     127.0.0.1:51870 - "PATCH /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs/2523f953-2a78-4e29-a77a-aa2c8097d931 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.658929+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "abece1971812", "method": "POST", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/verification-request", "status_code": 200, "duration_ms": 35.9}
+INFO:     127.0.0.1:51872 - "POST /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/verification-request HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.695496+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "369bce01fe4a", "method": "GET", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503", "status_code": 200, "duration_ms": 28.57}
+INFO:     127.0.0.1:51870 - "GET /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503 HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:43.819079+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "ebb95c47d3f9", "method": "GET", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503", "status_code": 404, "duration_ms": 113.46}
+INFO:     127.0.0.1:51872 - "GET /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503 HTTP/1.1" 404 Not Found
+{"timestamp": "2026-11-08T02:26:43.891684+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "fadc22c310a2", "method": "GET", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503", "status_code": 404, "duration_ms": 65.27}
+INFO:     127.0.0.1:51870 - "GET /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503 HTTP/1.1" 404 Not Found
+{"timestamp": "2026-11-08T02:26:43.938224+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "72698377d212", "method": "GET", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs", "status_code": 404, "duration_ms": 37.75}
+INFO:     127.0.0.1:51872 - "GET /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs HTTP/1.1" 404 Not Found
+{"timestamp": "2026-11-08T02:26:43.971806+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "26ab7efcf8a8", "method": "POST", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs", "status_code": 404, "duration_ms": 25.54}
+INFO:     127.0.0.1:51870 - "POST /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs HTTP/1.1" 404 Not Found
+{"timestamp": "2026-11-08T02:26:44.004831+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "0242dd402c14", "method": "DELETE", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs/2523f953-2a78-4e29-a77a-aa2c8097d931", "status_code": 204, "duration_ms": 26.74}
+INFO:     127.0.0.1:51872 - "DELETE /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs/2523f953-2a78-4e29-a77a-aa2c8097d931 HTTP/1.1" 204 No Content
+{"timestamp": "2026-11-08T02:26:44.030384+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "e00e525d5411", "method": "GET", "path": "/api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs", "status_code": 200, "duration_ms": 20.42}
+INFO:     127.0.0.1:51870 - "GET /api/v1/institutions/a3e1723c-4a27-40b5-9e18-568407da1503/programs HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:44.040377+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "db05257a71a3", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 2.77}
+INFO:     127.0.0.1:51872 - "GET /api/v1/health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:44.057401+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "f3ff527afa5b", "method": "GET", "path": "/api/v1/auth/me", "status_code": 200, "duration_ms": 10.7}
+INFO:     127.0.0.1:51870 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+{"timestamp": "2026-11-08T02:26:44.080983+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "98a4600ec20c", "method": "PATCH", "path": "/api/v1/profile", "status_code": 422, "duration_ms": 15.65}
+INFO:     127.0.0.1:51872 - "PATCH /api/v1/profile HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-08T03:30:15.261573+00:00", "level": "INFO", "logger": "mahaa.app", "message": "request", "request_id": "2eacc050e70d", "method": "GET", "path": "/api/v1/health", "status_code": 200, "duration_ms": 141.8}
+INFO:     127.0.0.1:56429 - "GET /api/v1/health HTTP/1.1" 200 OK

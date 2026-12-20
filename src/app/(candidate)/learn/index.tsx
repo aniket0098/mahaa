@@ -227,23 +227,22 @@ export default function LecturesHomeScreen() {
       queryFn: () => fetchCourse(courseId),
       staleTime: 60_000,
     })),
-    combine: (results) => results.map((r) => r.data),
   });
 
-  const details = detailsQueries.data ?? [];
+  const details = detailsQueries.map((r) => r.data ?? null);
   const items = buildLectureFeed(courses, details);
   const view = hubFeedView({
     coursesHasData: coursesQuery.data != null,
     coursesLoading: coursesQuery.isLoading,
     coursesError: coursesQuery.error,
-    detailsPending: detailsQueries.length - details.filter(Boolean).length,
+    detailsPending: detailsQueries.filter((r) => !r.data && !r.error && r.isFetching).length,
     detailsFailed: detailsQueries.filter((r) => r.isError).length,
     detailError: detailsQueries.find((r) => r.error)?.error ?? null,
     items,
   });
 
-  const featured = (view.kind === 'ready' && view.featured) || items[0] ?? null;
-  const recommended = pickRecommendedLectures(items, RECOMMENDED_LIMIT);
+  const featured = ((view.kind === 'ready' && view.featured) || items[0]) ?? null;
+  const recommended = pickRecommendedLectures(items, 6);
   const topics: TopicChip[] = topicsFromCourses(courses);
 
   const catalog = useMemo(() => {
@@ -265,7 +264,7 @@ export default function LecturesHomeScreen() {
 
   const refetchEverything = useCallback(() => {
     void coursesQuery.refetch();
-    void detailsQueries[0]?.refetch?.();
+    void detailsQueries.forEach((q) => void q.refetch());
   }, [coursesQuery, detailsQueries]);
 
   const hasAnything =

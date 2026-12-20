@@ -175,6 +175,48 @@ class Settings(BaseSettings):
             self.livekit_url and self.livekit_api_key and self.livekit_api_secret
         )
 
+    # --- video storage -------------------------------------------------------
+    #: Where self-hosted lecture videos are stored. ``local`` writes chunks and
+    #: finished objects to a directory on this machine (dev builds and the
+    #: USB-tethered physical phone); ``s3`` uses an S3-compatible bucket for
+    #: durable production storage. Flipping this to ``s3`` plus the S3_* values
+    #: below moves production to object storage with no application change.
+    video_storage_kind: str = Field(default="local")
+    #: Directory for the local backend. Defaults to ./video_storage next to the
+    #: backend; fine for a dev box, not durable across ephemeral redeploys.
+    video_storage_dir: str = Field(default="video_storage")
+    #: Maximum bytes for one self-hosted lecture video. One gigabyte. The same
+    #: constant is enforced by the client picker, the upload service, every
+    #: chunk, and the finalize check.
+    video_max_bytes: int = Field(default=1_073_741_824, ge=1)
+    #: Bytes per upload chunk. Fewer, larger chunks for throughput; smaller
+    #: chunks resume more cheaply after an interruption.
+    video_chunk_size: int = Field(default=8 * 1024 * 1024, ge=256 * 1024)
+    #: Whether ffmpeg is present to generate thumbnails / transcode. False means
+    #: videos play from their uploaded source via range streaming and the UI
+    #: never claims an auto-generated thumbnail or HLS exists.
+    video_processing_enabled: bool = Field(default=False)
+    #: Short expiry (seconds) for signed lecture-streaming URLs.
+    video_stream_url_ttl_seconds: int = Field(default=900, ge=60, le=86400)
+
+    # --- s3-compatible object storage (production) --------------------------
+    #: Empty means S3 is not configured and the local backend is used instead.
+    s3_bucket: str = ""
+    #: Endpoint for S3-compatible storage (e.g. Cloudflare R2, MinIO). Empty uses AWS.
+    s3_endpoint: str = ""
+    s3_region: str = "us-east-1"
+    #: Read only inside the storage service, never returned to the client.
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
+
+    @property
+    def video_storage_configured(self) -> bool:
+        if self.video_storage_kind == "local":
+            return True
+        return bool(
+            self.s3_bucket and self.s3_access_key_id and self.s3_secret_access_key
+        )
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"

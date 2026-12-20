@@ -30,6 +30,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
+    admin_lectures,
     auth,
     calls,
     companies,
@@ -37,6 +38,9 @@ from app.api.v1.endpoints import (
     courses,
     health,
     institutions,
+    lectures,
+    lecture_engagement,
+    lecture_media,
     media,
     messaging,
     notifications,
@@ -46,8 +50,9 @@ from app.api.v1.endpoints import (
     profile,
     skills,
     stories,
+    uploads,
     users,
-    saved,  # Phase 14 — saved items
+    saved,
 )
 from app.api.v1.ws import router as ws_router
 
@@ -55,6 +60,8 @@ api_router = APIRouter()
 api_router.include_router(health.router)
 api_router.include_router(saved.router)
 api_router.include_router(ws_router)
+api_router.include_router(uploads.router)
+api_router.include_router(lecture_media.router)
 api_router.include_router(auth.router)
 api_router.include_router(users.router)
 api_router.include_router(profile.router)
@@ -85,4 +92,6 @@ api_router.include_router(calls.router)
 # because courses reference ``media_assets`` (thumbnail and lecture media
 # pointers), so the table's router is declared first; order is declaration
 # order only, as everywhere else in this file.
-api_router.include_router(courses.router)
+api_router.include_router(lectures.router)
+api_router.include_router(admin_lectures.router)
+api_router.include_router(lecture_engagement.router)

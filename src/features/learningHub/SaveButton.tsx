@@ -54,12 +54,9 @@ export function SaveButton({
     if (optimistic) {
       const id = savedItemId;
       if (!id) return;
-      void onUnsave(id).catch(() => {
-        // Rollback on failure
-        setOptimistic(true);
-      });
+      void onUnsave(id);
     } else {
-      void onSave(resourceType, resourceId).catch(() => setOptimistic(false));
+      void onSave(resourceType, resourceId);
     }
   }, [optimistic, isPending, savedItemId, resourceType, resourceId, onSave, onUnsave]);
 

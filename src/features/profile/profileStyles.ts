@@ -372,11 +372,15 @@ export const styles = StyleSheet.create({
 
   /* ------------------------------ gallery ----------------------------- */
   gallery: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
   },
   galleryCard: {
     gap: spacing.sm,
     width: 220,
+    maxHeight: 280,
+    flexShrink: 1,
     ...elevation.sm,
   },
   galleryThumb: {
@@ -392,6 +396,7 @@ export const styles = StyleSheet.create({
   },
   galleryBody: {
     gap: 2,
+    flexShrink: 1,
   },
   galleryTitle: {
     color: colors.colorTextPrimary,

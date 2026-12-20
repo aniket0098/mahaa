@@ -168,3 +168,6 @@ venv/
 # Device/UI verification dumps under docs/
 /docs/p22_*
 /docs/phase26-evidence/
+/*.keystore
+signing.properties
+local.properties

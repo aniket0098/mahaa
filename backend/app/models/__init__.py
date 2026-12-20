@@ -64,6 +64,7 @@ from app.models.enums import (
 )
 from app.models.experience import Experience
 from app.models.learning import Course, CourseLecture, CourseSection, Enrollment, LectureProgress
+from app.models.learning import LectureComment, LectureLike, LectureUpload, LectureView
 from app.models.media import STORAGE_KIND_DATABASE, MediaAsset
 from app.models.learning import SavedItem
 from app.models.messaging import Conversation, ConversationMember, Message
@@ -115,6 +116,10 @@ __all__ = [
     "LectureKind",
     "LectureProgress",
     "LectureStatus",
+    "LectureUpload",
+    "LectureLike",
+    "LectureComment",
+    "LectureView",
     "Message",
     "MediaAsset",
     "MediaKind",

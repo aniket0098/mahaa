@@ -15,6 +15,7 @@ import { CourseCard } from '@/components/ui/CourseCard';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { StageScreen } from '@/features/stages/StageScreen';
+import * as WebBrowser from 'expo-web-browser';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 
@@ -144,7 +145,7 @@ export default function HubCoursesScreen() {
       {screenTitle}
       {courses.length > 0 && (
         <View style={styles.hero}>
-          <AppIcon name={{ ios: 'book.fill', android: 'school' }} size={32} color={colors.colorPrimary} style={styles.heroIcon} />
+          <View style={styles.heroIconWrap}><AppIcon name={{ ios: 'book.fill', android: 'school' }} size={32} color={colors.colorPrimary} /></View>
           <View style={styles.heroContent}>
             <AppText variant="h3" tone="primary" weight="semibold" numberOfLines={2} style={styles.heroTitle}>
               {courses[0].title}
@@ -157,7 +158,7 @@ export default function HubCoursesScreen() {
             {courses[0].is_free ? (
               <AppText variant="caption" tone="success">Free</AppText>
             ) : courses[0].price !== null && (
-              <AppText variant="caption" tone="neutral">${courses[0].price}</AppText>
+              <AppText variant="caption" tone="secondary">${courses[0].price}</AppText>
             )}
             <Pressable onPress={() => router.push('/course/' + courses[0].id as never)} style={styles.heroButton}>
               <AppText variant="body" tone="primary">Start Learning</AppText>
@@ -186,7 +187,7 @@ export default function HubCoursesScreen() {
               </Pressable>
             </View>
           )}
-        </FlatList>
+        />
       </View>
       <View style={styles.searchWrap}>
         <View style={styles.searchContainer}>
@@ -263,7 +264,7 @@ export default function HubCoursesScreen() {
               accessibilityLabel={cat}
               accessibilityState={{ selected: category === cat }}
             >
-              <AppText variant="caption" weight={category === cat ? 'semibold' : 'regular'} tone={category === cat ? 'accent' : 'secondary'>{cat}</AppText>
+              <AppText variant="caption" weight={category === cat ? 'semibold' : 'regular'} tone={category === cat ? 'accent' : 'secondary'}>{cat}</AppText>
             </Pressable>
           ))}
         </View>
@@ -312,7 +313,10 @@ export default function HubCoursesScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.colorBgPage },
-  header: { paddingHorizontal: spacing.pagePadding, paddingTop: spacing.pagePadding, paddingBottom: spacing.sm },\n  pageHeader: { paddingHorizontal: spacing.pagePadding, paddingBottom: spacing.sm },\n  pageSubtitle: { fontSize: typography.fontSizeSmall, color: colors.colorTextSecondary, marginTop: spacing.xs },\n  searchWrap: { paddingHorizontal: spacing.pagePadding, marginBottom: spacing.sm },\n
+  header: { paddingHorizontal: spacing.pagePadding, paddingTop: spacing.pagePadding, paddingBottom: spacing.sm },
+  pageHeader: { paddingHorizontal: spacing.pagePadding, paddingBottom: spacing.sm },
+  pageSubtitle: { fontSize: typography.fontSizeSmall, color: colors.colorTextSecondary, marginTop: spacing.xs },
+  searchWrap: { paddingHorizontal: spacing.pagePadding, marginBottom: spacing.sm },
   searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.colorBgSurface, borderColor: colors.colorBorder, borderWidth: 1, borderRadius: radius.control, paddingHorizontal: spacing.sm, gap: spacing.sm, minHeight: layout.inputHeight },
   searchInput: { flex: 1, color: colors.colorTextPrimary, fontSize: typography.fontSizeBody },
   clearButton: { padding: spacing.xs },
@@ -332,5 +336,16 @@ const styles = StyleSheet.create({
   empty: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: spacing.pagePadding, gap: spacing.sm, paddingVertical: spacing.xl },
   emptyBody: { textAlign: 'center' },
   errorWrap: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.pagePadding },
-  myLearningWrap: { paddingHorizontal: spacing.pagePadding, paddingVertical: spacing.md },\n  externalPaths: { paddingHorizontal: spacing.pagePadding, marginBottom: spacing.md },\n  sectionTitle: { marginBottom: spacing.sm, marginHorizontal: spacing.pagePadding },\n  externalPathList: { flexWrap: 'wrap', gap: spacing.sm },\n  externalPathCard: { padding: spacing.md, backgroundColor: colors.colorBgSurface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.colorBorder, minWidth: 150, flex: 1 },\n  externalPathLink: { marginTop: spacing.sm, color: colors.colorPrimary },\n  hero: { paddingHorizontal: spacing.pagePadding, marginBottom: spacing.md, flexDirection: 'row', alignItems: 'center' },\n  heroIcon: { marginRight: spacing.md },\n  heroContent: { gap: spacing.xs },\n  heroTitle: { flex: 1 },\n  heroSubject: { fontSize: typography.fontSizeSmall, color: colors.colorTextSecondary },\n  heroButton: { marginTop: spacing.sm },\n,
+  myLearningWrap: { paddingHorizontal: spacing.pagePadding, paddingVertical: spacing.md },
+  externalPaths: { paddingHorizontal: spacing.pagePadding, marginBottom: spacing.md },
+  externalPathList: { flexWrap: 'wrap', gap: spacing.sm },
+  externalPathCard: { padding: spacing.md, backgroundColor: colors.colorBgSurface, borderRadius: radius.control, borderWidth: 1, borderColor: colors.colorBorder, minWidth: 150, flex: 1 },
+  externalPathLink: { marginTop: spacing.sm, color: colors.colorPrimary },
+  hero: { paddingHorizontal: spacing.pagePadding, marginBottom: spacing.md, flexDirection: 'row', alignItems: 'center' },
+  heroIconWrap: { marginRight: spacing.md },
+  heroIcon: { marginRight: spacing.md },
+  heroContent: { gap: spacing.xs },
+  heroTitle: { flex: 1 },
+  heroSubject: { fontSize: typography.fontSizeSmall, color: colors.colorTextSecondary },
+  heroButton: { marginTop: spacing.sm },
 });

@@ -1,0 +1,9 @@
+﻿alembic
+App
+tests
+.dockerignore
+Dockerfile
+pyproject.toml
+requirements-dev.txt
+requirements.txt
+verify_imports.py

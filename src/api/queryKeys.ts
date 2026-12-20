@@ -67,8 +67,6 @@ export const queryKeys = {
   mediaLimits: ['media', 'limits'] as const,
   /** The caller's own uploaded media (GET /media/mine). */
   myUploads: ['media', 'mine'] as const,
-  /** The caller's own saved items (GET /saved, POST /saved, DELETE /saved/{id}). */
-  saved: ['saved'] as const,
   opportunities: (filter?: Record<string, unknown>) => ['opportunities', filter ?? {}] as const,
   opportunity: (opportunityId: string) => ['opportunities', opportunityId] as const,
 

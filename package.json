@@ -5,6 +5,7 @@
   "private": true,
   "dependencies": {
     "@tanstack/react-query": "^5.104.0",
+    "eas-cli": "^27.7.2",
     "expo": "~57.0.25",
     "expo-build-properties": "~57.0.22",
     "expo-clipboard": "~57.0.2",

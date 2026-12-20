@@ -8,7 +8,7 @@
  * described as verified.
  */
 
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
@@ -53,15 +53,13 @@ export function AchievementsSection({
         />
       ) : (
         <>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.gallery}
+          <View
+            style={styles.gallery}
             accessibilityLabel="Certificates and achievements">
             {entries.map((entry) => (
               <GalleryCard key={entry.id} entry={entry} onOpenLink={onOpenLink} />
             ))}
-          </ScrollView>
+          </View>
           <View>
             <Button
               label={achievements.length > 0 ? 'Manage achievements' : 'Add an achievement'}
@@ -102,21 +100,21 @@ function GalleryCard({
         />
       </View>
       <View style={styles.galleryBody}>
-        <AppText style={styles.galleryTitle} numberOfLines={2}>
+        <AppText style={styles.galleryTitle} numberOfLines={2} ellipsizeMode="tail">
           {entry.title}
         </AppText>
         {entry.issuer ? (
-          <AppText style={styles.galleryIssuer} numberOfLines={1}>
+          <AppText style={styles.galleryIssuer} numberOfLines={1} ellipsizeMode="tail">
             {entry.issuer}
           </AppText>
         ) : null}
         {entry.date ? (
-          <AppText style={styles.galleryDate} numberOfLines={1}>
+          <AppText style={styles.galleryDate} numberOfLines={1} ellipsizeMode="tail">
             {entry.date}
           </AppText>
         ) : null}
         {entry.detail ? (
-          <AppText style={styles.galleryDate} numberOfLines={2}>
+          <AppText style={styles.galleryDate} numberOfLines={2} ellipsizeMode="tail">
             {entry.detail}
           </AppText>
         ) : null}

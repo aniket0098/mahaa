@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.errors import ApiError, ErrorCode, error_detail
 from app.models import MediaAsset, User
 from app.models.enums import MediaKind
@@ -57,9 +58,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 # --- limits: the single authority --------------------------------------------
 
-#: §11.5: "Images: PNG/JPEG/WebP, max 10 MB." The same ceiling covers video,
-#: which §11.4 treats as the larger of the two ("the document ceiling, which is
-#: lower than the video one" — so video's is this one).
+#: §11.5: "Images: PNG/JPEG/WebP, max 10 MB."
 MAX_BYTES = 10 * 1024 * 1024
 
 #: §11.5: "Documents: PDF only, private, owner-only, lower ceiling than video."
@@ -107,8 +106,13 @@ def limits() -> MediaLimits:
     Every field is read from a constant in this module, so the number a client
     reads to pre-flight a picker is by construction the number the upload path
     enforces. Publishing a hand-copied second list is how those two would drift.
+
+    Video is the exception to "one constant": its ceiling comes from runtime
+    configuration (``video_max_bytes``) because a 1 GB video must never share the
+    10 MB image ceiling, and because the limit is deployment-specific.
     """
 
+    settings = get_settings()
     return MediaLimits(
         max_bytes=MAX_BYTES,
         max_items_per_post=MAX_ITEMS_PER_POST,
@@ -116,9 +120,27 @@ def limits() -> MediaLimits:
         image_mime_types=list(IMAGE_MIME_TYPES),
         video_mime_types=list(VIDEO_MIME_TYPES),
         document_mime_types=list(DOCUMENT_MIME_TYPES),
+        video_max_bytes=settings.video_max_bytes,
         max_document_bytes=MAX_DOCUMENT_BYTES,
+        video_chunk_bytes=settings.video_chunk_size,
         video_duration_enforced=VIDEO_DURATION_ENFORCED,
     )
+
+
+def _max_bytes_for(kind: MediaKind) -> int:
+    """Ceiling for one upload of the given kind.
+
+    Images and documents use the module constants; video uses the configured
+    ``video_max_bytes`` so a 1 GB lecture can be accepted while images stay at
+    10 MB. Read from settings on every call (cached at boot), so a deploy-time
+    limit change takes effect without a client release.
+    """
+
+    if kind is MediaKind.DOCUMENT:
+        return MAX_DOCUMENT_BYTES
+    if kind is MediaKind.VIDEO:
+        return get_settings().video_max_bytes
+    return MAX_BYTES
 
 
 def _allowed_mime_types(kind: MediaKind) -> tuple[str, ...]:
@@ -127,12 +149,6 @@ def _allowed_mime_types(kind: MediaKind) -> tuple[str, ...]:
         MediaKind.VIDEO: VIDEO_MIME_TYPES,
         MediaKind.DOCUMENT: DOCUMENT_MIME_TYPES,
     }[kind]
-
-
-def _max_bytes_for(kind: MediaKind) -> int:
-    """Documents get their own, lower ceiling (§11.4/§11.5)."""
-
-    return MAX_DOCUMENT_BYTES if kind is MediaKind.DOCUMENT else MAX_BYTES
 
 
 # --- sniffing ----------------------------------------------------------------

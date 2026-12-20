@@ -266,17 +266,17 @@ export default function LecturePlayerScreen() {
           onRetry={() => {
             setResolveError(null);
             setIsResolving(true);
-            const servedAt = lecture.media_id ? `/api/v1/media/${lecture.media_id}` : null;
-            if (!servedAt) {
+            if (!lecture?.media_id) {
               setIsResolving(false);
               return;
             }
+            const servedAt = `/api/v1/media/${lecture.media_id}`;
             resolveLectureVideoUri(servedAt)
-              .then((uri) => {
+              .then((uri: string) => {
                 setVideoUri(uri);
                 setIsResolving(false);
               })
-              .catch((err) => {
+              .catch((err: unknown) => {
                 setVideoUri(null);
                 setResolveError(err instanceof Error ? err : new Error(String(err)));
                 setIsResolving(false);

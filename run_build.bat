@@ -1,0 +1,6 @@
+@echo off
+cd C:\mahaa
+echo Starting Metro server...
+timeout /t 2 >nul
+echo Building Android app...
+npx expo run:android --device

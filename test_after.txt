@@ -1,0 +1,141 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.8, pytest-8.4.2, pluggy-1.6.0 -- C:\mahaa\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: c:\mahaa\services\learn-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 25 items
+
+services\learn-service\tests\test_auth.py::test_jwt_token_creation PASSED [  4%]
+services\learn-service\tests\test_auth.py::test_token_validation PASSED  [  8%]
+services\learn-service\tests\test_auth.py::test_invalid_token PASSED     [ 12%]
+services\learn-service\tests\test_basic.py::test_config PASSED           [ 16%]
+services\learn-service\tests\test_basic.py::test_error_codes PASSED      [ 20%]
+services\learn-service\tests\test_basic.py::test_jwt PASSED              [ 24%]
+services\learn-service\tests\test_config.py::test_python_version PASSED  [ 28%]
+services\learn-service\tests\test_config.py::test_project_structure PASSED [ 32%]
+services\learn-service\tests\test_config.py::test_requirements_file PASSED [ 36%]
+services\learn-service\tests\test_courses.py::test_course_schemas_import PASSED [ 40%]
+services\learn-service\tests\test_courses.py::test_course_models PASSED  [ 44%]
+services\learn-service\tests\test_courses.py::test_enrollment_logic PASSED [ 48%]
+services\learn-service\tests\test_engagement.py::test_engagement_schemas PASSED [ 52%]
+services\learn-service\tests\test_engagement.py::test_like_unlike_idempotency PASSED [ 56%]
+services\learn-service\tests\test_engagement.py::test_comment_ownership PASSED [ 60%]
+services\learn-service\tests\test_health.py::test_health_endpoint PASSED [ 64%]
+services\learn-service\tests\test_health.py::test_readiness_endpoint PASSED [ 68%]
+services\learn-service\tests\test_media.py::test_media_schemas PASSED    [ 72%]
+services\learn-service\tests\test_media.py::test_media_logic PASSED      [ 76%]
+services\learn-service\tests\test_models.py::test_all_12_models_import PASSED [ 80%]
+services\learn-service\tests\test_models.py::test_model_has_required_fields PASSED [ 84%]
+services\learn-service\tests\test_ownership.py::test_ownership_enforcement PASSED [ 88%]
+services\learn-service\tests\test_ownership.py::test_course_access_permissions PASSED [ 92%]
+services\learn-service\tests\test_upload.py::test_upload_schemas PASSED  [ 96%]
+services\learn-service\tests\test_upload.py::test_upload_logic PASSED    [100%]
+
+============================== warnings summary ===============================
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:14: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CourseOut(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:33: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CourseDetailOut(CourseOut):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:41: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CourseSectionOut(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:51: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CourseLectureOut(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:64: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CourseOutCollection(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:74: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CourseSearchFilters(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:94: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CourseCreate(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:122: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CourseUpdate(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:141: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class SectionCreate(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:150: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class SectionUpdate(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:159: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class LectureCreate(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:186: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class LectureUpdate(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:207: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class FastApiPage(BaseModel, Generic[T]):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:217: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class FastApiCoursePaginated(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:227: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class EnrolledCourseOut(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:248: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CourseEnrollmentStateOut(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:257: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class MyCourseOut(BaseModel):
+
+tests/test_courses.py::test_course_schemas_import
+  C:\mahaa\services\learn-service\app\schemas\courses.py:277: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class MyCourseDetailOut(MyCourseOut):
+
+tests/test_engagement.py::test_engagement_schemas
+  C:\mahaa\services\learn-service\app\schemas\lectures.py:16: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class LectureProgressOut(BaseModel):
+
+tests/test_engagement.py::test_engagement_schemas
+  C:\mahaa\services\learn-service\app\schemas\lectures.py:32: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class LectureViewOut(BaseModel):
+
+tests/test_engagement.py::test_engagement_schemas
+  C:\mahaa\services\learn-service\app\schemas\lectures.py:48: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class LectureLikeOut(BaseModel):
+
+tests/test_engagement.py::test_engagement_schemas
+  C:\mahaa\services\learn-service\app\schemas\lectures.py:62: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class LectureCommentOut(BaseModel):
+
+tests/test_engagement.py::test_engagement_schemas
+  C:\mahaa\services\learn-service\app\schemas\lectures.py:75: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class LectureCommentThreadOut(BaseModel):
+
+tests/test_engagement.py::test_engagement_schemas
+  C:\mahaa\services\learn-service\app\schemas\lectures.py:99: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class LectureListParams(BaseModel):
+
+tests/test_engagement.py::test_engagement_schemas
+  C:\mahaa\services\learn-service\app\schemas\lectures.py:110: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class LectureOut(BaseModel):
+
+tests/test_media.py::test_media_schemas
+  C:\mahaa\services\learn-service\app\schemas\media.py:29: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class MediaRead(BaseModel):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 25 passed, 26 warnings in 5.09s =======================

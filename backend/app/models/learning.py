@@ -47,6 +47,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     DateTime,
@@ -60,9 +61,10 @@ from sqlalchemy import (
     Text,
     text,
 )
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+from app.db.base import Base, CreatedAtMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.models.enums import (
     CourseStatus,
     CourseVisibility,
@@ -295,6 +297,32 @@ class CourseLecture(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         server_default=LectureStatus.DRAFT,
     )
 
+    # --- unified source fields (Phase 27) -----------------------------------
+    #: How the lecture's media is sourced. ``self_hosted`` is a MAHAJOB-hosted
+    #: video (media_id), ``youtube`` and ``external_embed`` are third-party
+    #: embeds (external_url). Nullable so existing lectures keep validating.
+    source_type: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    #: Provider name, e.g. ``youtube`` or ``vimeo``. Nullable for self-hosted.
+    provider: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    #: Provider's own id for the video, e.g. a YouTube video id. Nullable.
+    provider_video_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    #: Processing lifecycle of a self-hosted video. ``ready`` is the gate for
+    #: publication; anything else hides the lecture from candidates.
+    processing_status: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    #: Lecture language, e.g. ``en`` or ``hi``. Mirrors course.language but can
+    #: differ per lecture.
+    language: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    #: Difficulty, e.g. ``beginner`` / ``intermediate`` / ``advanced``.
+    difficulty: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    #: Free-form topic tags.
+    tags: Mapped[list[str] | None] = mapped_column(
+        postgresql.ARRAY(String(40)), nullable=True
+    )
+    #: Optional custom thumbnail, distinct from the course thumbnail.
+    thumbnail_media_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("media_assets.id", ondelete="SET NULL"), nullable=True
+    )
+
     section: Mapped[CourseSection] = relationship(foreign_keys=[section_id])
 
 
@@ -424,3 +452,136 @@ class SavedItem(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
 
     user: Mapped['User'] = relationship(foreign_keys=[user_id])  # noqa: F821
+
+
+class LectureUpload(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """One resumable, chunked upload session for a self-hosted lecture video.
+
+    Chunks are streamed to the configured storage backend (local or S3) and
+    this row records the session's size, status and the final storage key. The
+    status gate is what keeps an incomplete video from ever being published.
+    """
+
+    __tablename__ = "lecture_uploads"
+    __table_args__ = (
+        Index("ix_lecture_uploads_owner_id", "owner_id"),
+        Index("ix_lecture_uploads_status", "status"),
+        Index("ix_lecture_uploads_lecture_id", "lecture_id"),
+        {
+            "comment": (
+                "One resumable video upload session; chunks live in storage, "
+                "not in this row."
+            )
+        },
+    )
+
+    owner_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    lecture_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("course_lectures.id", ondelete="SET NULL"), nullable=True
+    )
+    original_filename: Mapped[str] = mapped_column(String(300), nullable=False)
+    mime_type: Mapped[str] = mapped_column(String(100), nullable=False)
+    total_size: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    storage_key: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(40), nullable=False, server_default="pending_upload"
+    )
+    checksum: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+
+    owner: Mapped["User"] = relationship(foreign_keys=[owner_id])  # noqa: F821
+    lecture: Mapped["CourseLecture | None"] = relationship(  # noqa: F821
+        foreign_keys=[lecture_id]
+    )
+
+
+class LectureLike(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
+    """One like on one lecture by one user. Unique per (user, lecture)."""
+
+    __tablename__ = "lecture_likes"
+    __table_args__ = (
+        Index("ix_lecture_likes_lecture_id", "lecture_id"),
+        {
+            "comment": "One like per (user, lecture); idempotent like/unlike.",
+        },
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    lecture_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("course_lectures.id", ondelete="CASCADE"), nullable=False
+    )
+
+    user: Mapped["User"] = relationship(foreign_keys=[user_id])  # noqa: F821
+    lecture: Mapped["CourseLecture"] = relationship(foreign_keys=[lecture_id])
+
+
+class LectureComment(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """One comment on a lecture, optionally a reply to another comment."""
+
+    __tablename__ = "lecture_comments"
+    __table_args__ = (
+        Index("ix_lecture_comments_lecture_id", "lecture_id", "created_at"),
+        Index("ix_lecture_comments_parent_id", "parent_id"),
+        {
+            "comment": (
+                "Threaded lecture comments; a removed comment keeps its replies "
+                "but shows a placeholder body."
+            )
+        },
+    )
+
+    lecture_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("course_lectures.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("lecture_comments.id", ondelete="CASCADE"), nullable=True
+    )
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    is_removed: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+
+    user: Mapped["User"] = relationship(foreign_keys=[user_id])  # noqa: F821
+    lecture: Mapped["CourseLecture"] = relationship(foreign_keys=[lecture_id])
+    parent: Mapped["LectureComment | None"] = relationship(  # noqa: F821
+        foreign_keys=[parent_id],
+        remote_side="LectureComment.id",
+    )
+
+
+class LectureView(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
+    """One student's watch anchor on a lecture: last position and completion."""
+
+    __tablename__ = "lecture_views"
+    __table_args__ = (
+        Index("ix_lecture_views_lecture_id", "lecture_id"),
+        {
+            "comment": "One watch row per (user, lecture); upserted on progress.",
+        },
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    lecture_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("course_lectures.id", ondelete="CASCADE"), nullable=False
+    )
+    position_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    completed: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    watched_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    user: Mapped["User"] = relationship(foreign_keys=[user_id])  # noqa: F821
+    lecture: Mapped["CourseLecture"] = relationship(foreign_keys=[lecture_id])

@@ -35,7 +35,8 @@ class MediaLimits(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    #: Ceiling for an image or a video (§11.5: images "max 10 MB").
+    #: Ceiling for an image upload (§11.5: images "max 10 MB"). Videos have
+    #: their own, much larger ceiling in ``video_max_bytes``.
     max_bytes: int = Field(gt=0)
     #: How many assets one post may carry. A posts concern, published here
     #: because §11.4 names it as one of the fields the client already reads.
@@ -44,11 +45,16 @@ class MediaLimits(BaseModel):
     max_body_chars: int = Field(gt=0)
     image_mime_types: list[str]
     video_mime_types: list[str]
+    #: Ceiling for one self-hosted lecture video. One gigabyte by default;
+    #: enforced by the picker, every chunk, and finalize, not just this doc.
+    video_max_bytes: int = Field(gt=0)
     #: §11.5: "Documents: PDF only, private, owner-only".
     document_mime_types: list[str]
     #: Lower than ``max_bytes`` — §11.4 calls this out as its own field for a
     #: reason: a resume is not a video.
     max_document_bytes: int = Field(gt=0)
+    #: Chunk size in bytes the client should use when resuming a video upload.
+    video_chunk_bytes: int = Field(gt=0)
     #: §11.4: an honest signal, not a limitation to hide. False because there is
     #: no decoder, so the UI does not claim it enforces a duration. It becomes
     #: true in the phase that adds one, with no client release.

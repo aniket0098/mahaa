@@ -122,3 +122,30 @@ def decode_access_token(token: str, settings: Settings | None = None) -> dict[st
         # internal reason out of any chained traceback that might be rendered,
         # while the server log still gets the real cause.
         raise TokenError("token rejected") from None
+def create_stream_token(
+    media_id: str,
+    actor: uuid.UUID | str,
+    ttl_seconds: int,
+    settings: Settings | None = None,
+) -> str:
+    """Mint a short-lived JWT that scopes a streamer to one media object.
+
+    Placed here rather than in a route so the caller does not have to rebuild
+    the claim shape; it mirrors :func:`create_access_token` and signs with the
+    same secret/issuer/audience that the access token uses.
+    """
+
+    settings = settings or get_settings()
+    now = datetime.now(UTC)
+    payload = {
+        "sub": media_id,
+        "type": "stream",
+        "jti": uuid.uuid4().hex,
+        "actor": str(actor),
+        "iat": int(now.timestamp()),
+        "exp": int((now + timedelta(seconds=ttl_seconds)).timestamp()),
+        "iss": settings.jwt_issuer,
+        "aud": settings.jwt_audience,
+    }
+    return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+

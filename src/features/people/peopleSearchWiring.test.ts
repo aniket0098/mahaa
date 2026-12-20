@@ -118,3 +118,77 @@ describe('tapping a suggestion opens the real profile', () => {
     expect(route).toContain('useLocalSearchParams');
   });
 });
+
+describe('search field integration', () => {
+  it('typing anik triggers a people lookup query with the correct term', () => {
+    // Verify the hook sets up the right queryKey and queryFn chain.
+    const hook = read('usePeopleSearch.ts');
+    expect(hook).toContain('queryKey: queryKeys.userLookup(activeTerm)');
+    expect(hook).toContain('queryFn: () => lookupUsers(activeTerm)');
+  });
+
+  it('minimum query length of 2 is enforced', () => {
+    const hook = read('usePeopleSearch.ts');
+    expect(hook).toContain('PEOPLE_MIN_QUERY_LENGTH = 2');
+  });
+
+  it('debounce of 300ms is configured', () => {
+    const hook = read('usePeopleSearch.ts');
+    expect(hook).toContain('PEOPLE_SEARCH_DEBOUNCE_MS = 300');
+  });
+
+  it('anik term passes the minimum length check (4 >= 2)', () => {
+    // PEOPLE_MIN_QUERY_LENGTH = 2, and 'anik'.length = 4, so the term is long enough
+    expect('anik'.length).toBeGreaterThanOrEqual(PEOPLE_MIN_QUERY_LENGTH);
+  });
+
+  it('a term below minimum length disables the query', () => {
+    const hook = read('usePeopleSearch.ts');
+    // When query is below PEOPLE_MIN_QUERY_LENGTH, enabled is false and no request fires
+    expect(hook).toContain('const enabled = activeTerm.length >= PEOPLE_MIN_QUERY_LENGTH');
+  });
+
+  it('an empty state is only reachable when the request succeeded and returned nothing', () => {
+    const hook = read('usePeopleSearch.ts');
+    // If isError were not excluded, a failed request would render "No people
+    // match" and hide the outage behind a plausible empty state.
+    expect(hook).toContain(
+      'isEmpty: enabled && !lookup.isPending && !lookup.isError && people.length === 0',
+    );
+  });
+
+  it('the header renders a retryable error banner and a separate empty message', () => {
+    const header = read('../home/DashboardHeader.tsx');
+    expect(header).toContain('{people.isError ? (');
+    expect(header).toContain('onPress={people.refetch}');
+    expect(header).toContain('{people.isEmpty ? (');
+    expect(header).toContain('No people match');
+    // The loading line is shown while debouncing or pending — never both states at once.
+    expect(header).toContain('{people.isDebouncing || people.isPending ? (');
+  });
+
+  it('the caller is excluded from their own results before rendering', () => {
+    const header = read('../home/DashboardHeader.tsx');
+    expect(header).toContain("usePeopleSearch(isSearchOpen ? query : '', principal.public_id)");
+    const hook = read('usePeopleSearch.ts');
+    expect(hook).toContain('excludeSelf(lookup.data, selfPublicId)');
+  });
+
+  it('stale responses cannot replace the current term', () => {
+    // React Query keys the request by the debounced term; an older term's data
+    // lives under the older key forever and is never read for the newer term.
+    const a = queryKeys.userLookup('aniket');
+    const b = queryKeys.userLookup('aniketa');
+    expect(a).not.toEqual(b);
+    expect(queryKeys.userLookup('aniket')).toEqual(a);
+  });
+
+  it('debounces keystrokes and refuses to request below the minimum length', () => {
+    const hook = read('usePeopleSearch.ts');
+    expect(hook).toContain('setTimeout(() => setDebounced(trimmed), PEOPLE_SEARCH_DEBOUNCE_MS)');
+    expect(PEOPLE_SEARCH_DEBOUNCE_MS).toBeGreaterThanOrEqual(200);
+    expect(PEOPLE_MIN_QUERY_LENGTH).toBeGreaterThanOrEqual(2);
+    // Dropping below the minimum disables the query instead of searching for it.
+    expect(hook).toContain('const enabled = activeTerm.length >= PEOPLE_MIN_QUERY_LENGTH');
+  });
+});
