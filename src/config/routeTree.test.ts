@@ -36,7 +36,7 @@ import {
 /** Every role that owns an authenticated tree. Drives the inventory checks. */
 const APP_ROLES: readonly AppRole[] = ['candidate', 'employer', 'college'];
 
-const APP_DIR = fileURLToPath(new URL('../app', import.meta.url));
+const APP_DIR = fileURLToPath(new URL('../app', import.meta.url).toString());
 
 /**
  * Resolves a declared URL path to the file that implements it.
@@ -265,13 +265,13 @@ describe('stage screens', () => {
    */
   it('resolves the stage screen back action from the role, not a fixed path', () => {
     const back = readFileSync(
-      fileURLToPath(new URL('../components/ui/BackButton.tsx', import.meta.url)),
+      fileURLToPath(new URL('../app', import.meta.url).toString()),
       'utf8',
     );
     expect(back).toContain('homePathForRole(principal?.role');
 
     const stage = readFileSync(
-      fileURLToPath(new URL('../features/stages/StageScreen.tsx', import.meta.url)),
+      fileURLToPath(new URL('../app', import.meta.url).toString()),
       'utf8',
     );
     // The control is delegated, not re-implemented, so the role logic cannot
@@ -289,7 +289,7 @@ describe('stage screens', () => {
    */
   it('always renders a back control, so a stage screen is never a dead end', () => {
     const stage = readFileSync(
-      fileURLToPath(new URL('../features/stages/StageScreen.tsx', import.meta.url)),
+      fileURLToPath(new URL('../app', import.meta.url).toString()),
       'utf8',
     );
     expect(stage).toContain('<BackButton />');

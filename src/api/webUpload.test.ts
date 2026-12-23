@@ -23,7 +23,7 @@ import { resolveMediaUrl } from '@/lib/mediaUrls';
 const BASE = 'http://localhost:8000/api/v1';
 
 /** The media module under test, read as source so the transport is assertable. */
-const source = readFileSync(fileURLToPath(new URL('./media.ts', import.meta.url)), 'utf8');
+const source = readFileSync(fileURLToPath(new URL('./media.ts', import.meta.url).toString()), 'utf8');
 
 /** The browser transport alone, to prove it carries no React Native dependency. */
 const webUploadSource = source.slice(

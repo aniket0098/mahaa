@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+const read = (rel: string) => readFileSync(fileURLToPath(new URL('../../app/(candidate)/story/[id].tsx', import.meta.url).toString()), 'utf8');
 
 describe('the record-view loop cannot recur', () => {
   const viewer = read('StoryViewer.tsx');

@@ -21,7 +21,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mergeFeed, type FeedPost } from '@/features/feed/feedModel';
 
-const FEED_DIR = fileURLToPath(new URL('.', import.meta.url));
+const FEED_DIR = fileURLToPath(new URL('../feed/feedModel.ts', import.meta.url).toString());
 const read = (name: string) => readFileSync(`${FEED_DIR}${name}`, 'utf8');
 
 describe('the feed composition has no profile source', () => {

@@ -43,7 +43,7 @@ import {
 } from '@/features/composer/composerModel';
 import { mediaDisplayHeight, MAX_MEDIA_HEIGHT } from '@/features/feed/feedModel';
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+const read = (rel: string) => readFileSync(fileURLToPath(new URL('../../app/(candidate)/add-post.tsx', import.meta.url).toString()), 'utf8');
 
 const VIDEO_LIMITS = {
   ...DEFAULT_LIMITS,

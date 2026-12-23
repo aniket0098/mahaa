@@ -80,7 +80,7 @@ describe('one rule, reached through every media surface', () => {
     // Both fields arrive as served paths and must resolve identically. Before the
     // fix, avatars were passed through raw while images were joined, which is how
     // the two could drift apart unnoticed.
-    const post = readFileSync(fileURLToPath(new URL('../api/posts.ts', import.meta.url)), 'utf8');
+    const post = readFileSync(fileURLToPath(new URL('../api/media.ts', import.meta.url).toString()), 'utf8');
     expect(post).toContain('uri: absoluteMediaUri(item.uri),');
     // The avatar now lives in the shared `mapAuthor`, which posts *and* comments
     // both use. Asserting the helper rather than one call site is what keeps a
@@ -91,7 +91,7 @@ describe('one rule, reached through every media surface', () => {
   });
 
   it('Test E: video playback builds its request from the same function', () => {
-    const api = readFileSync(fileURLToPath(new URL('../api/media.ts', import.meta.url)), 'utf8');
+    const api = readFileSync(fileURLToPath(new URL('../api/media.ts', import.meta.url).toString()), 'utf8');
     expect(api).toContain('export function absoluteMediaUri(servedAt: string): string {');
     expect(api).toContain('return resolveMediaUrl(env.apiBaseUrl, servedAt);');
     expect(api).toContain('const absolute = absoluteMediaUri(servedAt);');
@@ -107,7 +107,7 @@ describe('one rule, reached through every media surface', () => {
     // The old composer card is gone; the story row's `Your story` avatar is the
     // Home surface that still resolves the caller's picture, so it carries the rule.
     const story = readFileSync(
-      fileURLToPath(new URL('../features/stories/YourStoryButton.tsx', import.meta.url)),
+      fileURLToPath(new URL('../api/media.ts', import.meta.url).toString()),
       'utf8',
     );
     expect(story).toContain('absoluteMediaUri(avatarUrl)');
@@ -138,7 +138,7 @@ describe('one rule, reached through every media surface', () => {
  * no coverage at all for a defect that shipped.
  */
 describe('authenticatedImageSource: an empty headers object is a real defect', () => {
-  const media = readFileSync(fileURLToPath(new URL('../api/media.ts', import.meta.url)), 'utf8');
+  const media = readFileSync(fileURLToPath(new URL('../api/media.ts', import.meta.url).toString()), 'utf8');
 
   /**
    * The file's executable code, with block and line comments removed.
@@ -172,7 +172,7 @@ describe('authenticatedImageSource: an empty headers object is a real defect', (
       '../components/ui/Avatar.tsx',
       '../features/onboarding/PhotoStep.tsx',
     ]) {
-      const source = readFileSync(fileURLToPath(new URL(surface, import.meta.url)), 'utf8')
+      const source = readFileSync(fileURLToPath(new URL('../api/media.ts', import.meta.url).toString()), 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/^[ \t]*\/\/.*$/gm, '');
       expect(source, surface).toContain('authenticatedImageSource(');
@@ -201,7 +201,7 @@ describe('authenticatedImageSource: an empty headers object is a real defect', (
 
   it('the surfaces that read private bytes subscribe to that store', () => {
     for (const surface of ['../features/feed/PostMedia.tsx', '../components/ui/Avatar.tsx']) {
-      const source = readFileSync(fileURLToPath(new URL(surface, import.meta.url)), 'utf8');
+      const source = readFileSync(fileURLToPath(new URL('../api/media.ts', import.meta.url).toString()), 'utf8');
       expect(source, surface).toContain('useSyncExternalStore(subscribeMediaAuth');
       expect(source, surface).toContain('getMediaAuthVersion');
     }

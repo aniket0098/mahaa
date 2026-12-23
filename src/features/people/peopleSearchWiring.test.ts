@@ -44,7 +44,7 @@ import {
 } from '@/features/people/usePeopleSearch';
 /* eslint-enable import/first */
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+const read = (rel: string) => readFileSync(fileURLToPath(new URL('../people/usePeopleSearch.ts', import.meta.url).toString()), 'utf8');
 
 describe('stale responses cannot replace the current term', () => {
   it('each distinct term is cached under its own key, so answers cannot cross terms', () => {

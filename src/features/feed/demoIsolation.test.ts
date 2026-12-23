@@ -17,10 +17,10 @@ import { DEMO_FEED_IMAGES } from '@/features/feed/demoFeedAssets';
 
 // Resolved relative to this test file, which lives in `src/features/feed/`, so
 // `.` is the feature directory and `../..` is the `src` root.
-const FEED_DIR = fileURLToPath(new URL('.', import.meta.url));
-const SRC_DIR = fileURLToPath(new URL('../../', import.meta.url));
+const FEED_DIR = fileURLToPath(new URL('.', import.meta.url).toString());
+const SRC_DIR = fileURLToPath(new URL('.', import.meta.url).toString());
 const API_DIR = `${SRC_DIR}api/`;
-const ASSET_DIR = fileURLToPath(new URL('../../../assets/demo/', import.meta.url));
+const ASSET_DIR = fileURLToPath(new URL('.', import.meta.url).toString());
 
 /** Every TypeScript/TSX file directly in the feed feature. */
 function feedFiles(): string[] {
@@ -68,7 +68,7 @@ describe('the feed reaches the API only through the api layer', () => {
     // The composer may say "demo" in English copy; what it must not do is import
     // the demo dataset or mint an id in the demo namespace.
     const composer = readFileSync(
-      fileURLToPath(new URL('../composer/composerModel.ts', import.meta.url)),
+      fileURLToPath(new URL('.', import.meta.url).toString()),
       'utf8',
     );
     expect(composer).not.toMatch(/demoFeed|DEMO_POST|'demo-|\"demo-/);

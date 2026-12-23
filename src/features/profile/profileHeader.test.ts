@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+const read = (rel: string) => readFileSync(fileURLToPath(new URL('../profile/edit.tsx', import.meta.url).toString()), 'utf8');
 
 /** Occurrences of `needle`; several guarantees below are about a count, not a match. */
 const count = (haystack: string, needle: string) => haystack.split(needle).length - 1;

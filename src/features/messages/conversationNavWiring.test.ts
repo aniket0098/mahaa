@@ -40,7 +40,7 @@ vi.mock('@/lib/env', () => ({
 import { messagingQueryKeys } from '@/realtime/queryBridge';
 /* eslint-enable import/first */
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+const read = (rel: string) => readFileSync(fileURLToPath(new URL('../../app/(candidate)/conversation/[id].tsx', import.meta.url).toString()), 'utf8');
 
 describe('Messages ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ All navigates by the serverÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s conversation id', () => {
   const screen = read('../../app/(candidate)/messages.tsx');

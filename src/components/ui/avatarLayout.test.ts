@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-const source = readFileSync(fileURLToPath(new URL('./Avatar.tsx', import.meta.url)), 'utf8');
+const source = readFileSync(fileURLToPath(new URL('./Avatar.tsx', import.meta.url).toString()), 'utf8');
 // The declaration, not the prose around it: this file explains the shorthand in a
 // long comment, and a comment mentioning `flex: 0` is not the bug.
 const baseStyle = source

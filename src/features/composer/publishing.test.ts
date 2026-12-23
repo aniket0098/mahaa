@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const screen = readFileSync(
-  fileURLToPath(new URL('../../app/(candidate)/add-post.tsx', import.meta.url)),
+  fileURLToPath(new URL('../../app/(candidate)/add-post.tsx', import.meta.url).toString()),
   'utf8',
 );
 
@@ -67,7 +67,7 @@ describe('publishing a post', () => {
 
 describe('publishing a story', () => {
   const storyScreen = readFileSync(
-    fileURLToPath(new URL('../../app/(candidate)/add-story.tsx', import.meta.url)),
+    fileURLToPath(new URL('../../app/(candidate)/add-story.tsx', import.meta.url).toString()),
     'utf8',
   );
 

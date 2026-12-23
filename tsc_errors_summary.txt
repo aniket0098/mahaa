@@ -1,0 +1,118 @@
+﻿
+
+Line : src/api/webUpload.test.ts(26,43): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/components/ui/avatarLayout.test.ts(22,43): error TS2345: Argument of type 'URL' is not assignable to parameter 
+       of type 'string | URL'.
+
+Line : src/config/buildEnv.test.ts(25,32): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/config/buildEnv.test.ts(26,35): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/config/routeTree.test.ts(39,31): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/config/routeTree.test.ts(268,21): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/config/routeTree.test.ts(274,21): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/config/routeTree.test.ts(292,21): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/features/composer/composerSafeArea.test.ts(16,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/composer/publishing.test.ts(23,17): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/composer/publishing.test.ts(70,19): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/composer/video.test.ts(46,58): error TS2345: Argument of type 'URL' is not assignable to parameter of 
+       type 'string | URL'.
+
+Line : src/features/conversation/conversationSafeArea.test.ts(28,58): error TS2345: Argument of type 'URL' is not 
+       assignable to parameter of type 'string | URL'.
+
+Line : src/features/feed/demoIsolation.test.ts(20,32): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/feed/demoIsolation.test.ts(21,31): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/feed/demoIsolation.test.ts(23,33): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/feed/demoIsolation.test.ts(71,21): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/feed/feedAutoplayWiring.test.ts(20,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/feed/feedIsolation.test.ts(24,32): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/feed/postDelete.test.ts(91,58): error TS2345: Argument of type 'URL' is not assignable to parameter 
+       of type 'string | URL'.
+
+Line : src/features/home/homeCreatePost.test.ts(17,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/learn/courseDetailWiring.test.ts(31,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/learn/lectureWiring.test.ts(27,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/learn/myLearningWiring.test.ts(25,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/messages/attachmentWiring.test.ts(27,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/messages/conversationNavWiring.test.ts(43,58): error TS2345: Argument of type 'URL' is not assignable 
+       to parameter of type 'string | URL'.
+
+Line : src/features/messages/copyMessageWiring.test.ts(21,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/notifications/acceptanceWiring.test.ts(18,58): error TS2345: Argument of type 'URL' is not assignable 
+       to parameter of type 'string | URL'.
+
+Line : src/features/notifications/messageIsolation.test.ts(13,58): error TS2345: Argument of type 'URL' is not assignable 
+       to parameter of type 'string | URL'.
+
+Line : src/features/people/peopleSearchWiring.test.ts(47,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/profile/profileHeader.test.ts(26,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/features/stories/storyViewerWiring.test.ts(18,58): error TS2345: Argument of type 'URL' is not assignable to 
+       parameter of type 'string | URL'.
+
+Line : src/lib/mediaUrls.test.ts(83,45): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/lib/mediaUrls.test.ts(94,44): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/lib/mediaUrls.test.ts(110,21): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/lib/mediaUrls.test.ts(141,44): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/lib/mediaUrls.test.ts(175,49): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+Line : src/lib/mediaUrls.test.ts(204,49): error TS2345: Argument of type 'URL' is not assignable to parameter of type 
+       'string | URL'.
+
+
+

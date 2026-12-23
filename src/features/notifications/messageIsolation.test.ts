@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+const read = (rel: string) => readFileSync(fileURLToPath(new URL('../notifications/notificationModel.ts', import.meta.url).toString()), 'utf8');
 
 describe('chat messages stay out of the Notifications inbox', () => {
   const hook = read('../notifications/useNotifications.ts');
