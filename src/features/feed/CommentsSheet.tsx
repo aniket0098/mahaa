@@ -15,6 +15,7 @@
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -163,7 +164,14 @@ export function CommentsSheet({ post, visible, onClose }: CommentsSheetProps) {
                 </View>
               ) : (
                 comments.comments.map((comment) => (
-                  <CommentRow key={comment.id} comment={comment} />
+                  <CommentRow
+                    key={comment.id}
+                    comment={comment}
+                    isAuthor={comment.author.isSelf}
+                    canEditDelete={!comments.isDemo && comments.status === 'ready'}
+                    onEdit={(commentId, newBody) => comments.editComment(commentId, newBody)}
+                    onDelete={(commentId) => comments.deleteComment(commentId)}
+                  />
                 ))
               )}
             </ScrollView>
@@ -236,12 +244,61 @@ export function CommentsSheet({ post, visible, onClose }: CommentsSheetProps) {
  * One comment row: avatar, author name + handle, timestamp, then the text.
  *
  * The avatar is the author's real profile picture, with an initials fallback.
- * Long comment text wraps and never breaks the layout. The author name and
- * avatar are not tappable here because this app has no other-user profile route
- * for comments — only the signed-in reader's own profile is reachable.
+ * Long comment text wraps and never breaks the layout. Only the comment author
+ * sees Edit and Delete buttons; those are gated by `isAuthor` passed from the
+ * sheet (which reads `author.isSelf` from the server, never from anything the
+ * client sends). Edit replaces the text with an inline editor; Delete opens an
+ * alert confirmation before calling the API.
  */
-function CommentRow({ comment }: { comment: FeedComment }) {
+function CommentRow({
+  comment,
+  isAuthor,
+  canEditDelete,
+  onEdit,
+  onDelete,
+}: {
+  comment: FeedComment;
+  isAuthor: boolean;
+  canEditDelete: boolean;
+  onEdit: (commentId: string, currentBody: string) => void;
+  onDelete: (commentId: string) => void;
+}) {
   const pending = 'pending' in comment && comment.pending === true;
+  const [editing, setEditing] = useState(false);
+  const [editText, setEditText] = useState(comment.body);
+
+  const handleEditPress = useCallback(() => {
+    if (!isAuthor || !canEditDelete || pending) return;
+    setEditText(comment.body);
+    setEditing(true);
+  }, [isAuthor, canEditDelete, pending, comment.body]);
+
+  const handleSavePress = useCallback(() => {
+    if (!editText.trim()) return;
+    setEditing(false);
+    onEdit(comment.id, editText);
+  }, [editText, comment.id, onEdit]);
+
+  const handleCancelPress = useCallback(() => {
+    setEditText(comment.body);
+    setEditing(false);
+  }, [comment.body]);
+
+  const handleDeletePress = useCallback(() => {
+    if (!isAuthor || !canEditDelete || pending) return;
+    Alert.alert(
+      'Delete comment',
+      'This comment will be removed for everyone. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => void onDelete(comment.id),
+        },
+      ],
+    );
+  }, [isAuthor, canEditDelete, pending, comment.id, onDelete]);
 
   return (
     <View
@@ -263,14 +320,82 @@ function CommentRow({ comment }: { comment: FeedComment }) {
           <AppText variant="caption" tone="tertiary">
             {pending ? 'Sending…' : formatFeedTime(comment.createdAt)}
           </AppText>
+          {isAuthor && canEditDelete && !pending ? (
+            <View style={styles.commentActions}>
+              {editing ? (
+                <>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Cancel edit"
+                    onPress={handleCancelPress}
+                    hitSlop={8}
+                    style={styles.commentActionButton}>
+                    <AppText variant="small" tone="tertiary">
+                      Cancel
+                    </AppText>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Save edit"
+                    onPress={handleSavePress}
+                    hitSlop={8}
+                    style={styles.commentActionButton}>
+                    <AppText variant="small" weight="semibold" tone="primary">
+                      Save
+                    </AppText>
+                  </Pressable>
+                </>
+              ) : (
+                <>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Edit comment"
+                    onPress={handleEditPress}
+                    hitSlop={8}
+                    style={styles.commentActionButton}>
+                    <AppText variant="small" tone="primary">
+                      Edit
+                    </AppText>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Delete comment"
+                    onPress={handleDeletePress}
+                    hitSlop={8}
+                    style={styles.commentActionButtonDanger}>
+                    <AppText variant="small" tone="danger">
+                      Delete
+                    </AppText>
+                  </Pressable>
+                </>
+              )}
+            </View>
+          ) : null}
         </View>
 
-        <AppText
-          variant="small"
-          style={[styles.commentText, pending && styles.commentPendingText]}
-          numberOfLines={0}>
-          {comment.body}
-        </AppText>
+        {editing ? (
+          <TextInput
+            value={editText}
+            onChangeText={setEditText}
+            placeholder="Write a comment…"
+            placeholderTextColor={colors.colorTextDisabled}
+            multiline
+            scrollEnabled
+            returnKeyType="default"
+            accessibilityLabel="Edit your comment"
+            style={[styles.commentInput, styles.commentEditInput]}
+            maxLength={MAX_COMMENT_CHARS}
+            testID={`feed-comment-edit-${comment.id}`}
+            autoFocus
+          />
+        ) : (
+          <AppText
+            variant="small"
+            style={[styles.commentText, pending && styles.commentPendingText]}
+            numberOfLines={0}>
+            {comment.body}
+          </AppText>
+        )}
       </View>
     </View>
   );

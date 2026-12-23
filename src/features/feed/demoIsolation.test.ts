@@ -56,7 +56,7 @@ describe('the feed reaches the API only through the api layer', () => {
     // Only real routes. A path that is not in the backend's router is a 404.
     for (const call of source.match(/apiClient\.\w+<[^>]*>\(`?([^`',)]+)/g) ?? []) {
       expect(call, `unexpected request target: ${call}`).toMatch(
-        /`?\/posts(\/\$\{\w+\})?`?/,
+        /`?\/posts(\/\$\{\w+\})*(\/comments\/\$\{\w+\})?`?/,
       );
     }
   });

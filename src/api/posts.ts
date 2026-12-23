@@ -285,6 +285,17 @@ export async function deleteComment(
 }
 
 /**
+ * `PATCH /posts/{id}/comments/{commentId}` — edit the caller's own comment only.
+ */
+export async function editComment(
+  postId: string,
+  commentId: string,
+  body: string,
+): Promise<FeedComment> {
+  return mapComment(await apiClient.patch<WireComment>(`/posts/${postId}/comments/${commentId}`, { body }));
+}
+
+/**
  * One author projection, shared by a post and by a comment.
  *
  * **Both render an avatar and a name, so both read the same identity.** One

@@ -23,7 +23,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiError } from '@/api/errors';
-import { createComment, fetchComments } from '@/api/posts';
+import { createComment, deleteComment, editComment, fetchComments } from '@/api/posts';
 import { queryKeys } from '@/api/queryKeys';
 import { isDemoPostId } from '@/features/feed/demoFeedPosts';
 import {
@@ -44,17 +44,25 @@ export interface PostCommentsState {
   /** The server's message when a create failed, else null. */
   problem: string | null;
   isSending: boolean;
+  /** True when the send button is enabled. */
   canSend: boolean;
+  /** Send a new comment (fire-and-forget; errors surface via `problem`). */
   send: (body: string) => void;
   /** Async variant that resolves when the create settles, so callers can clear
    *  drafts only on success. Rejected errors are surfaced via `problem`. */
   sendAsync: (body: string) => Promise<void>;
+  /** Clear the create-failure message. */
   dismissProblem: () => void;
   /** Force a re-read of GET /posts/{id}/comments — used by pull-to-refresh. */
   refresh: () => void;
+  /** Delete an existing comment (server-owned). Only the author may do this. */
+  deleteComment: (commentId: string) => void;
+  /** Edit an existing comment (server-owned). Only the author may do this. */
+  editComment: (commentId: string, newBody: string) => void;
   /** True when this post is development demo content with no server behind it. */
   isDemo: boolean;
 }
+  
 
 /** Longest comment the API will accept; mirrors `MAX_COMMENT_CHARS` server-side. */
 export const MAX_COMMENT_CHARS = 2000;
@@ -168,12 +176,51 @@ export function usePostComments(postId: string): PostCommentsState {
     },
     [create],
   );
+// --- delete / edit mutations ---
+  const deleteMutation = useMutation({
+    mutationFn: async (commentId: string) => {
+      await deleteComment(postId, commentId);
+    },
+    onError: (error: unknown) => {
+      setProblem(
+        error instanceof ApiError
+          ? error.message
+          : 'Your comment could not be deleted. Check your connection and try again.',
+      );
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: key }),
+  });
+
+
+  const editMutation = useMutation<FeedComment, Error, { commentId: string; body: string }>({
+    mutationFn: async ({ commentId, body }: { commentId: string; body: string }) => {
+      return editComment(postId, commentId, body);
+    },
+    onError: (error: unknown) => {
+      setProblem(
+        error instanceof ApiError
+          ? error.message
+          : 'Your comment could not be edited. Check your connection and try again.',
+      );
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: key }),
+  });
+
+  const handleDeleteComment = useCallback((commentId: string) => {
+    if (isDemo) return;
+    deleteMutation.mutate(commentId);
+  }, [deleteMutation, isDemo]);
+
+  const handleEditComment = useCallback((commentId: string, newBody: string) => {
+    if (isDemo) return;
+    editMutation.mutate({ commentId, body: newBody });
+  }, [editMutation, isDemo]);
 
   const dismissProblem = useCallback(() => setProblem(null), []);
 
-  return useMemo(
+  return useMemo<PostCommentsState>(
     () => ({
-      comments: query.data ?? [],
+      comments: (query.data ?? []) as readonly FeedComment[],
       status: query.isPending ? 'loading' : query.isError ? 'error' : 'ready',
       errorMessage: query.error instanceof Error ? query.error.message : null,
       problem,
@@ -182,9 +229,11 @@ export function usePostComments(postId: string): PostCommentsState {
       send,
       sendAsync,
       dismissProblem,
-      refresh: query.refetch,
+      refresh: () => void query.refetch(),
+      deleteComment: handleDeleteComment,
+      editComment: handleEditComment,
       isDemo,
     }),
-    [query.data, query.isPending, query.isError, query.error, problem, create.isPending, send, sendAsync, dismissProblem, query.refetch, isDemo],
+    [query, problem, create.isPending, send, sendAsync, dismissProblem, handleDeleteComment, handleEditComment, isDemo],
   );
 }

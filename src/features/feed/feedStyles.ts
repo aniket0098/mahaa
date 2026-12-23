@@ -382,6 +382,41 @@ export const styles = StyleSheet.create({
 
   /** A pending comment row is dimmed because it is not on the server yet. */
   commentRowPending: { opacity: 0.6 },
+  commentActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+  },
+  commentActionButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 32,
+    minWidth: 56,
+    paddingHorizontal: spacing.sm,
+  },
+  commentActionButtonDanger: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 32,
+    minWidth: 56,
+    paddingHorizontal: spacing.sm,
+  },
+  commentEditInput: {
+    borderColor: colors.colorBorder,
+    borderRadius: radius.control,
+    borderWidth: 1,
+    color: colors.colorTextPrimary,
+    flex: 1,
+    flexShrink: 1,
+    maxHeight: 120,
+    minHeight: 48,
+    minWidth: 0,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    textAlignVertical: 'top',
+    marginTop: spacing.xs,
+  },
   /** Comment text wraps across lines and never breaks the layout. `numberOfLines`
    * of 0 means unlimited — long comments expand naturally. */
   commentText: { color: colors.colorTextPrimary },
