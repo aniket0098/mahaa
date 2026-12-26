@@ -70,6 +70,10 @@ export const queryKeys = {
   opportunities: (filter?: Record<string, unknown>) => ['opportunities', filter ?? {}] as const,
   opportunity: (opportunityId: string) => ['opportunities', opportunityId] as const,
 
+  /** The caller's own applications. */
+  applications: () => ['applications'] as const,
+  application: (applicationId: string) => ['applications', applicationId] as const,
+
   /** The Learning Hub catalogue. Published courses only — the server decides
    * what is public, and an empty result is a real empty list, never sample data.
    */

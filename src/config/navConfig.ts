@@ -185,7 +185,7 @@ export const EMPLOYER_TABS: readonly TabDefinition[] = [
     path: '/employer/applicants',
     label: 'Applicants',
     icon: { ios: 'person.2.fill', android: 'group' },
-    implemented: false,
+    implemented: true,
   },
   {
     name: 'more',
@@ -291,9 +291,9 @@ export const CANDIDATE_DETAIL_ROUTES: readonly DetailRoute[] = [
    * client could invent. Carries no tab bar, exactly like the conversation.
    */
   { path: '/call/[id]', title: 'Call', implemented: true },
-  { path: '/applications', title: 'Applications', implemented: false },
+  { path: '/applications', title: 'Applications', implemented: true },
   { path: '/community', title: 'Community', implemented: false },
-  { path: '/saved', title: 'Saved', implemented: false },
+  { path: '/saved', title: 'Saved', implemented: true },
   /**
    * Message-section destinations. The Message screen's Connections and
    * Companies tabs push here rather than widening the bottom bar, so each is a
@@ -328,7 +328,7 @@ export const CANDIDATE_DETAIL_ROUTES: readonly DetailRoute[] = [
 export const EMPLOYER_DETAIL_ROUTES: readonly DetailRoute[] = [
   { path: '/employer/jobs/new', title: 'Post a job', implemented: false },
   { path: '/employer/jobs/[id]', title: 'Manage job', implemented: false },
-  { path: '/employer/applicants/[id]', title: 'Applicant details', implemented: false },
+  { path: '/employer/applicants/[id]', title: 'Applicant details', implemented: true },
   { path: '/employer/messages', title: 'Messages', implemented: false },
   { path: '/employer/notifications', title: 'Notifications', implemented: false },
   { path: '/employer/settings', title: 'Settings', implemented: true },

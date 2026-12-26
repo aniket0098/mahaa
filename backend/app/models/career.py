@@ -20,6 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, UUIDPrimaryKeyMixin
+from app.models.application import Application
 from app.models.enums import (
     CompanyMemberRole,
     CompanyMemberStatus,
@@ -271,6 +272,9 @@ class Opportunity(UUIDPrimaryKeyMixin, Base):
     company: Mapped[Company] = relationship(back_populates="opportunities")
     requirements: Mapped[list["OpportunityRequirement"]] = relationship(
         back_populates="opportunity", cascade="all, delete-orphan"
+    )
+    applications: Mapped[list["Application"]] = relationship(
+        back_populates="opportunity", lazy="select"
     )
 
 

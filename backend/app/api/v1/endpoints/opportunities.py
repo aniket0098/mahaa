@@ -58,6 +58,7 @@ def list_opportunities(
     """
     return svc.list_opportunities(
         db,
+        principal=principal,
         opportunity_type=type_,
         work_mode=work_mode,
         q=q,
@@ -68,11 +69,15 @@ def list_opportunities(
 
 @router.get("/{opportunity_id}", response_model=OpportunityOut)
 def read_opportunity(
-    opportunity_id: OpportunityPath, db: DbSession, principal: CurrentUser
+    opportunity_id: OpportunityPath,
+    db: DbSession,
+    principal: CurrentUser,
 ) -> OpportunityOut:
     """``GET /opportunities/{id}`` — detail incl. ``requirements[]`` and ``company``.
 
     A draft, a non-public posting and an unknown id all answer 404, so the route
     cannot be used to confirm a restricted posting exists.
     """
-    return svc.get_opportunity(db, parse_id(opportunity_id, "opportunity"))
+    return svc.get_opportunity(
+        db, parse_id(opportunity_id, "opportunity"), principal=principal
+    )

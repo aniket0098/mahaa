@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from app.db.base import Base
 from app.models.achievements import Achievement
+from app.models.application import Application, ApplicationHistory, Interview
 from app.models.calls import Call
 from app.models.career import (
     Company,
@@ -49,6 +50,7 @@ from app.models.enums import (
     OpportunityStatus,
     OpportunityType,
     OpportunityVisibility,
+    ApplicationStatus,
     PostCategory,
     PostKind,
     ProfileVisibility,
@@ -85,6 +87,10 @@ __all__ = [
     "Base",
     "Achievement",
     "AchievementCategory",
+    "Application",
+    "ApplicationHistory",
+    "ApplicationStatus",
+    "Interview",
     "Certification",
     "Company",
     "CompanyMember",

@@ -163,6 +163,13 @@ class NotificationType(StrEnum):
     #: Always available — no domain dependency (§13.1). ``actor_id`` is null on
     #: one of these, which is the only way to reach §13.2's "not shown" state.
     SYSTEM = "system"
+    #: Phase 36C application lifecycle notifications.
+    APPLICATION_SUBMITTED = "application_submitted"
+    APPLICATION_WITHDRAWN = "application_withdrawn"
+    APPLICATION_SHORTLISTED = "application_shortlisted"
+    APPLICATION_INTERVIEW = "application_interview"
+    APPLICATION_SELECTED = "application_selected"
+    APPLICATION_REJECTED = "application_rejected"
 
 
 class MediaKind(StrEnum):
@@ -542,3 +549,24 @@ class EnrollmentStatus(StrEnum):
     ACTIVE = "active"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
+
+
+class ApplicationStatus(StrEnum):
+    """``applications.status`` — the application lifecycle.
+
+    Controlled lifecycle enforced server-side:
+
+    ``submitted → under_review → shortlisted → interview → selected`` (happy path)
+    ``submitted → rejected`` (early rejection)
+    ``any → withdrawn`` (candidate withdraws, any non-terminal state)
+
+    ``withdrawn`` and ``rejected`` and ``selected`` are terminal.
+    """
+
+    SUBMITTED = "submitted"
+    UNDER_REVIEW = "under_review"
+    SHORTLISTED = "shortlisted"
+    INTERVIEW = "interview"
+    SELECTED = "selected"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"

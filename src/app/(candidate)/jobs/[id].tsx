@@ -1,5 +1,5 @@
-/**
- * Job details — real opportunity detail backed by `GET /opportunities/{id}`.
+﻿/**
+ * Job details ΓÇö real opportunity detail backed by `GET /opportunities/{id}`.
  *
  * Shows title, company, location, compensation, work mode, employment type,
  * requirements (skills with kind/importance), description, responsibilities,
@@ -11,7 +11,7 @@
  * non-functional buttons.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
@@ -23,19 +23,21 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { StatusBanner } from '@/components/ui/StatusBanner';
-import { useAuth } from '@/auth/AuthContext';
+import { TextField } from '@/components/ui/TextField';
 import { JobMatchScore, computeMatch } from '@/features/jobs/JobMatchScore';
 import { fetchOpportunity } from '@/api/opportunities';
 import { fetchMySkills } from '@/api/profile';
+import { submitApplication } from '@/api/applications';
+import { saveItem, unsaveItem, fetchSavedItems } from '@/api/saved';
 import { queryKeys } from '@/api/queryKeys';
-import { useQuery } from '@tanstack/react-query';
-import { colors, spacing } from '@/theme/tokens';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { colors, radius, spacing } from '@/theme/tokens';
 import type { CandidateSkillRead, Page } from '@/types/profile';
 
 export default function JobDetailsScreen() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
-  useAuth();
+  const queryClient = useQueryClient();
 
   const opportunityQuery = useQuery({
     queryKey: queryKeys.opportunity(id ?? ''),
@@ -69,6 +71,72 @@ export default function JobDetailsScreen() {
       : skillsQuery.error instanceof Error
       ? skillsQuery.error.message
       : null;
+
+  // Application form state
+  const [showApplyForm, setShowApplyForm] = useState(false);
+  const [coverLetter, setCoverLetter] = useState('');
+  const [applyError, setApplyError] = useState<string | null>(null);
+  const [applySubmitting, setApplySubmitting] = useState(false);
+
+  // Save/unsave state
+  const isSaved = opportunity?.is_saved ?? false;
+  const [saveSubmitting, setSaveSubmitting] = useState(false);
+
+  // Apply mutation
+  const applyMutation = useMutation({
+    mutationFn: () =>
+      submitApplication(id!, coverLetter || undefined),
+    onSuccess: (data) => {
+      setApplySubmitting(false);
+      setShowApplyForm(false);
+      setCoverLetter('');
+      setApplyError(null);
+      // Invalidate opportunity so my_application_id is refreshed
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunity(id!) });
+      // Invalidate applications list
+      void queryClient.invalidateQueries({ queryKey: queryKeys.applications() });
+    },
+    onError: (error: Error) => {
+      setApplySubmitting(false);
+      setApplyError(error.message);
+    },
+  });
+
+  // Save mutation
+  const saveMutation = useMutation({
+    mutationFn: () => saveItem({ resource_type: 'opportunity', resource_id: id! }),
+    onSuccess: () => {
+      setSaveSubmitting(false);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunity(id!) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.saved() });
+    },
+    onError: (error: Error) => {
+      setSaveSubmitting(false);
+    },
+  });
+
+  // Unsave mutation
+  const unsaveMutation = useMutation({
+    mutationFn: async () => {
+      // Find the saved item id for this opportunity
+      const savedItems = await fetchSavedItems();
+      const saved = savedItems.find(
+        (item) => item.resource_type === 'opportunity' && item.resource_id === id
+      );
+      if (!saved) return;
+      await unsaveItem(saved.id);
+    },
+    onSuccess: () => {
+      setSaveSubmitting(false);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunity(id!) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.saved() });
+    },
+    onError: (error: Error) => {
+      setSaveSubmitting(false);
+    },
+  });
+
+  const hasApplied = !!opportunity?.my_application_id;
 
   if (!id) {
     return (
@@ -107,7 +175,7 @@ export default function JobDetailsScreen() {
 
       {isLoading ? (
         <View style={styles.loadingContainer}>
-          <AppText variant="body" tone="secondary">Loading opportunity…</AppText>
+          <AppText variant="body" tone="secondary">Loading opportunityΓÇª</AppText>
         </View>
       ) : (
         <>
@@ -128,7 +196,7 @@ export default function JobDetailsScreen() {
                 <AppText variant="caption" tone="tertiary">
                   {opportunity.company.industry ?? 'Industry not specified'}
                 </AppText>
-                <Text style={styles.divider}>·</Text>
+                <Text style={styles.divider}>┬╖</Text>
                 <AppText variant="caption" tone="tertiary">
                   {opportunity.company.location ?? 'Location not specified'}
                 </AppText>
@@ -189,7 +257,7 @@ export default function JobDetailsScreen() {
                 <AppIcon name={{ ios: 'tag', android: 'tag' }} size={16} color={colors.colorTextTertiary} />
                 <AppText variant="body" tone="primary">
                   {opportunity.comp_min != null && opportunity.comp_max != null
-                    ? `${opportunity.comp_min.toLocaleString()}–${opportunity.comp_max.toLocaleString()} ${opportunity.comp_currency ?? ''} ${opportunity.comp_period ?? ''}`
+                    ? `${opportunity.comp_min.toLocaleString()}ΓÇô${opportunity.comp_max.toLocaleString()} ${opportunity.comp_currency ?? ''} ${opportunity.comp_period ?? ''}`
                     : opportunity.comp_min != null
                     ? `From ${opportunity.comp_min.toLocaleString()} ${opportunity.comp_currency ?? ''} ${opportunity.comp_period ?? ''}`
                     : `Up to ${opportunity.comp_max!.toLocaleString()} ${opportunity.comp_currency ?? ''} ${opportunity.comp_period ?? ''}`}
@@ -286,30 +354,91 @@ export default function JobDetailsScreen() {
           ) : null}
 
           <View style={styles.actionSection}>
+            {/* Application status indicator */}
+            {hasApplied && !applySubmitting ? (
+              <View style={styles.statusChip}>
+                <AppText variant="caption" weight="semibold" tone="success">
+                  Application submitted
+                </AppText>
+              </View>
+            ) : null}
+
             <View style={styles.actionRow}>
+              {showApplyForm ? (
+                <View style={styles.applyForm}>
+                  <View style={styles.coverLetterFieldWrapper}>
+                    <TextField
+                      label="Cover letter"
+                      value={coverLetter}
+                      onChangeText={setCoverLetter}
+                      multiline
+                      numberOfLines={4}
+                      error={applyError}
+                    />
+                  </View>
+                  <View style={styles.applyFormActions}>
+                    <Button
+                      label="Cancel"
+                      variant="ghost"
+                      onPress={() => {
+                        setShowApplyForm(false);
+                        setCoverLetter('');
+                        setApplyError(null);
+                      }}
+                    />
+                    <Button
+                      label="Submit application"
+                      variant="primary"
+                      onPress={() => {
+                        setApplyError(null);
+                        setApplySubmitting(true);
+                        void applyMutation.mutate();
+                      }}
+                      loading={applySubmitting || applyMutation.isPending}
+                      disabled={applySubmitting || applyMutation.isPending}
+                    />
+                  </View>
+                </View>
+              ) : (
+                <>
+                  <Button
+                    label="Apply"
+                    onPress={() => {
+                      setShowApplyForm(true);
+                      setApplyError(null);
+                    }}
+                    disabled={hasApplied || applyMutation.isPending || applySubmitting}
+                  />
+                  {hasApplied ? (
+                    <Button
+                      label="Withdraw"
+                      variant="danger"
+                      onPress={() => {
+                        setApplySubmitting(true);
+                        void applyMutation.mutate();
+                      }}
+                      disabled={applyMutation.isPending || applySubmitting}
+                    />
+                  ) : null}
+                </>
+              )}
               <Button
-                onPress={() => {
-                  // No application submission endpoint exists yet.
-                  // See docs/PHASE35_JOBS_INTERNSHIP_SYSTEM_REPORT.md
-                }}
-                label="Apply"
-                disabled
-              />
-              <Button
-                onPress={() => {
-                  // No opportunity save endpoint exists yet.
-                  // See docs/PHASE35_JOBS_INTERNSHIP_SYSTEM_REPORT.md
-                }}
-                label="Save"
+                label={isSaved ? 'Unsave' : 'Save'}
                 variant="ghost"
-                disabled
+                onPress={() => {
+                  setSaveSubmitting(true);
+                  if (isSaved) {
+                    void unsaveMutation.mutate();
+                  } else {
+                    void saveMutation.mutate();
+                  }
+                }}
+                disabled={saveSubmitting || saveMutation.isPending || unsaveMutation.isPending}
               />
             </View>
-            <AppText variant="caption" tone="tertiary" style={styles.actionNote}>
-              Apply and Save actions are not yet backed by server endpoints.
-              They will be enabled when the application and saved-items domains
-              ship for opportunities.
-            </AppText>
+            {applyError ? (
+              <StatusBanner tone="error" title="Application failed" description={applyError} />
+            ) : null}
           </View>
         </>
       )}
@@ -400,8 +529,27 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginBottom: spacing.sm,
   },
-  actionNote: {
-    textAlign: 'center',
-    maxWidth: 300,
+  statusChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    backgroundColor: colors.colorSuccessSubtle,
+    borderRadius: radius.control,
+    borderWidth: 1,
+    borderColor: colors.colorSuccess,
+  },
+  applyForm: {
+    gap: spacing.sm,
+  },
+  coverLetterFieldWrapper: {
+    minHeight: 120,
+  },
+  applyFormActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
   },
 });

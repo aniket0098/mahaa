@@ -27,16 +27,16 @@ def _not_found() -> ApiError:
 
 
 def save(session: Session, user: User, resource_type: str, resource_id: str) -> SavedItemOut:
-    """Save a course or lecture for the candidate.
+    """Save a course, lecture, or opportunity for the candidate.
 
     If already saved, the existing row is returned (idempotent).
     """
     # Validate resource_type
-    if resource_type not in ("course", "lecture"):
+    if resource_type not in ("course", "lecture", "opportunity"):
         raise ApiError(
             status_code=422,
             code=ErrorCode.VALIDATION_ERROR,
-            message="resource_type must be 'course' or 'lecture'",
+            message="resource_type must be 'course', 'lecture', or 'opportunity'",
         )
 
     resource_uuid = uuid.UUID(resource_id) if resource_id else None

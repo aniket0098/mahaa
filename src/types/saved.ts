@@ -7,7 +7,7 @@ renamed:
 * Mirrors the model returned by ``GET /saved`` and the request of ``POST /saved``.
 */
 
-export type SavedItemType = 'course' | 'lecture'
+export type SavedItemType = 'course' | 'lecture' | 'opportunity'
 
 export interface SavedItem {
   id: string

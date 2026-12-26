@@ -53,6 +53,7 @@ from app.api.v1.endpoints import (
     uploads,
     users,
     saved,
+    applications,
 )
 from app.api.v1.ws import router as ws_router
 
@@ -64,6 +65,7 @@ api_router.include_router(uploads.router)
 api_router.include_router(lecture_media.router)
 api_router.include_router(auth.router)
 api_router.include_router(users.router)
+api_router.include_router(applications.router)
 api_router.include_router(profile.router)
 api_router.include_router(connections.router)
 api_router.include_router(messaging.router)

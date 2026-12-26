@@ -83,7 +83,8 @@ class OpportunityRequirementOut(BaseModel):
 class OpportunityOut(BaseModel):
     """``Opportunity`` — §12.1's list item and detail body.
 
-    ``is_saved`` and ``my_application_id`` are **absent**, per the module docstring.
+    ``is_saved`` and ``my_application_id`` are populated from the candidate's
+    application/saved state when available.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -112,6 +113,8 @@ class OpportunityOut(BaseModel):
     company: CompanySnapshot
     requirements: list[OpportunityRequirementOut]
     published_at: datetime | None
+    is_saved: bool | None = None
+    my_application_id: str | None = None
 
 
 #: Re-exported so `endpoints/companies.py` needs one import for the company vocabulary.

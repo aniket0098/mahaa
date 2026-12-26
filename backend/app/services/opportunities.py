@@ -9,10 +9,10 @@ candidates in V1" and states there is no per-viewer ACL, so the gate is
 ``CurrentUser`` rather than ``CandidateUser`` — the same reasoning ``endpoints/
 stories.py`` gives for adding no role gate.
 
-**``is_saved`` and ``my_application_id`` are omitted, not null.** Both belong to
-applications and saved-postings, which §12.1 marks [F]. Sending ``null`` would imply
-the server has an answer; the client's type has both as optional and nullable, so
-omission is the honest shape and is what the schema does.
+**``is_saved`` and ``my_application_id`` are populated** from the candidate's
+saved items and applications when the caller is authenticated. They are optional
+and nullable on the client type, so omission (``null``) is the honest shape when
+not applicable.
 """
 
 from __future__ import annotations
@@ -24,7 +24,14 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError, ErrorCode
-from app.models import Company, Opportunity, OpportunityRequirement, Skill
+from app.models import (
+    Company,
+    Opportunity,
+    OpportunityRequirement,
+    SavedItem,
+    Skill,
+    User,
+)
 from app.models.enums import OpportunityStatus, OpportunityVisibility
 from app.schemas.common import FastApiPage, build_fastapi_page
 from app.schemas.opportunities import (
@@ -100,6 +107,8 @@ def _to_out(
     opportunity: Opportunity,
     company: Company,
     requirements: list[OpportunityRequirementOut],
+    is_saved: bool | None = None,
+    my_application_id: str | None = None,
 ) -> OpportunityOut:
     """``OpportunityOut`` — the list item and the detail body are the same shape."""
     return OpportunityOut(
@@ -137,6 +146,8 @@ def _to_out(
         ),
         requirements=requirements,
         published_at=opportunity.published_at,
+        is_saved=is_saved,
+        my_application_id=my_application_id,
     )
 
 
@@ -166,9 +177,43 @@ def _requirements_for(
     return grouped
 
 
+def _saved_opportunity_ids(
+    session: Session, user_id: uuid.UUID, opportunity_ids: list[uuid.UUID]
+) -> set[uuid.UUID]:
+    """The set of opportunity ids the caller has saved."""
+    if not opportunity_ids:
+        return set()
+    rows = session.execute(
+        select(SavedItem.resource_id).where(
+            SavedItem.user_id == user_id,
+            SavedItem.resource_type == "opportunity",
+            SavedItem.resource_id.in_(opportunity_ids),
+        )
+    ).all()
+    return {row[0] for row in rows}
+
+
+def _my_application_ids(
+    session: Session, user_id: uuid.UUID, opportunity_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, uuid.UUID]:
+    """Map of opportunity_id -> application_id for the caller's applications."""
+    if not opportunity_ids:
+        return {}
+    from app.models import Application
+
+    rows = session.execute(
+        select(Application.opportunity_id, Application.id).where(
+            Application.applicant_id == user_id,
+            Application.opportunity_id.in_(opportunity_ids),
+        )
+    ).all()
+    return {row[0]: row[1] for row in rows}
+
+
 def list_opportunities(
     session: Session,
     *,
+    principal: User | None = None,
     opportunity_type: str | None = None,
     work_mode: str | None = None,
     q: str | None = None,
@@ -214,15 +259,38 @@ def list_opportunities(
         }
 
     requirements = _requirements_for(session, [row.id for row in rows])
-    items = [
-        _to_out(row, companies[row.company_id], requirements.get(row.id, []))
-        for row in rows
-        if row.company_id in companies
-    ]
+
+    # Populate is_saved and my_application_id when caller is authenticated.
+    is_saved_map: set[uuid.UUID] = set()
+    my_app_map: dict[uuid.UUID, uuid.UUID] = {}
+    if principal is not None:
+        opportunity_ids = [row.id for row in rows]
+        is_saved_map = _saved_opportunity_ids(session, principal.id, opportunity_ids)
+        my_app_map = _my_application_ids(session, principal.id, opportunity_ids)
+
+    items = []
+    for row in rows:
+        if row.company_id not in companies:
+            continue
+        items.append(
+            _to_out(
+                row,
+                companies[row.company_id],
+                requirements.get(row.id, []),
+                is_saved=row.id in is_saved_map,
+                my_application_id=(
+                    str(my_app_map[row.id]) if row.id in my_app_map else None
+                ),
+            )
+        )
     return build_fastapi_page(items, int(total or 0), page, page_size)
 
 
-def get_opportunity(session: Session, opportunity_id: uuid.UUID) -> OpportunityOut:
+def get_opportunity(
+    session: Session,
+    opportunity_id: uuid.UUID,
+    principal: User | None = None,
+) -> OpportunityOut:
     """``GET /opportunities/{id}`` — the same visibility rules as the list.
 
     A draft, a non-public posting and an id that does not exist all answer **404**:
@@ -238,4 +306,34 @@ def get_opportunity(session: Session, opportunity_id: uuid.UUID) -> OpportunityO
         # ever disappears, rather than a 500 from building the projection.
         raise _not_found() from None
     requirements = _requirements_for(session, [opportunity.id]).get(opportunity.id, [])
-    return _to_out(opportunity, company, requirements)
+
+    is_saved = None
+    my_application_id = None
+    if principal is not None:
+        saved = session.scalar(
+            select(SavedItem).where(
+                SavedItem.user_id == principal.id,
+                SavedItem.resource_type == "opportunity",
+                SavedItem.resource_id == opportunity_id,
+            )
+        )
+        if saved is not None:
+            is_saved = True
+        from app.models import Application
+
+        app = session.scalar(
+            select(Application).where(
+                Application.applicant_id == principal.id,
+                Application.opportunity_id == opportunity_id,
+            )
+        )
+        if app is not None:
+            my_application_id = str(app.id)
+
+    return _to_out(
+        opportunity,
+        company,
+        requirements,
+        is_saved=is_saved,
+        my_application_id=my_application_id,
+    )
