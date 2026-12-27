@@ -22,37 +22,49 @@
  * honest "This is you" instead of a self-Connect button.
  */
 
+import { useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as WebBrowser from 'expo-web-browser';
 
-import { ApiError } from '@/api/errors';
-import { listConnections } from '@/api/connections';
-import { openConversation } from '@/api/messages';
-import { queryKeys } from '@/api/queryKeys';
 import { fetchPublicProfile } from '@/api/users';
-import { useAuth } from '@/auth/AuthContext';
-import { AppText } from '@/components/ui/AppText';
-import { Avatar } from '@/components/ui/Avatar';
+import { listConnections } from '@/api/connections';
+import { queryKeys } from '@/api/queryKeys';
 import { BackButton } from '@/components/ui/BackButton';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { Screen } from '@/components/ui/Screen';
-import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBanner } from '@/components/ui/StatusBanner';
-import { PersonConnectionAction } from '@/features/people/PersonConnectionAction';
-import { spacing } from '@/theme/tokens';
+import { useAuth } from '@/auth/AuthContext';
+import { colors, spacing } from '@/theme/tokens';
+import type { PublicProfile } from '@/types/onboarding';
+import { PublicProfileHeader } from '@/features/profile/PublicProfileHeader';
+import {
+  AboutSection,
+  AchievementsSection,
+  CertificationsSection,
+  EducationSection,
+  ExperienceSection,
+  LinksSection,
+  ProjectsSection,
+  SkillsSection,
+} from '@/features/profile/PublicProfileSections';
+import { usePersonConnection } from '@/features/people/usePersonConnection';
 
 export default function PublicProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { principal } = useAuth();
   const selfPublicId = principal?.public_id ?? null;
   const publicId = typeof id === 'string' && id.length > 0 ? id : null;
 
-  const profile = useQuery({
+  const profile = useQuery<PublicProfile>({
     queryKey: queryKeys.publicProfile(publicId ?? ''),
-    queryFn: () => fetchPublicProfile(publicId as string),
+    queryFn: () => {
+      if (!publicId) return Promise.reject(new Error('No publicId provided'));
+      return fetchPublicProfile(publicId);
+    },
     enabled: publicId !== null,
     retry: false,
   });
@@ -68,197 +80,189 @@ export default function PublicProfileScreen() {
     retry: false,
   });
 
+  const connection = usePersonConnection(publicId, selfPublicId);
+
   const connected =
     (connections.data ?? []).some(
       (row) => row.user?.public_id === publicId && row.status === 'accepted',
     );
 
+  const handleShare = useCallback(() => {
+    const target = profile.data;
+    if (!target) return;
+    const url = `https://mahajob.com/@${target.username ?? target.public_id}`;
+    void WebBrowser.openBrowserAsync(url);
+  }, [profile.data]);
+
+  const data = profile.data;
+  const isOwner = data?.is_owner ?? false;
+
   // A missing id is a broken link, not a loading state.
   if (!publicId) {
     return (
-      <Screen testID="public-profile-screen">
+      <View style={styles.page}>
         <BackButton />
         <StatusBanner
           title="Profile not found"
           description="This link is missing a valid person. Go back and try again."
         />
-      </Screen>
+      </View>
     );
   }
 
-  return (
-    <Screen testID="public-profile-screen">
-      <BackButton />
-
-      {profile.isPending ? (
-        <View style={styles.stack}>
-          <Card style={styles.card}>
-            <Skeleton height={96} width={96} radius={48} />
-            <Skeleton height={22} width="60%" />
-            <Skeleton height={16} width="40%" />
-          </Card>
-          <SkeletonCard lines={3} />
-        </View>
-      ) : null}
-
-      {profile.isError ? (
+  if (profile.isError) {
+    return (
+      <View style={styles.page}>
+        <BackButton />
         <StatusBanner
           title="Couldn't load this profile"
-          description={
-            profile.error instanceof Error ? profile.error.message : 'This person is unavailable.'
-          }
+          description={profile.error instanceof Error ? profile.error.message : 'This person is unavailable.'}
           onRetry={() => void profile.refetch()}
         />
-      ) : null}
-
-      {profile.data ? (
-        <View style={styles.stack}>
-          <Card style={styles.card}>
-            <Avatar name={profile.data.name} src={profile.data.avatar_url} size={96} />
-            <AppText variant="h3" weight="bold" style={styles.centered}>
-              {profile.data.name}
-            </AppText>
-            <AppText variant="small" tone="tertiary" style={styles.centered}>
-              {`@${profile.data.username}`}
-            </AppText>
-            {profile.data.designation ? (
-              <AppText variant="small" tone="secondary" style={styles.centered}>
-                {profile.data.designation}
-              </AppText>
-            ) : null}
-            {profile.data.headline ? (
-              <AppText variant="body" tone="secondary" style={styles.centered}>
-                {profile.data.headline}
-              </AppText>
-            ) : null}
-            {profile.data.location ? (
-              <AppText variant="caption" tone="tertiary" style={styles.centered}>
-                {profile.data.location}
-              </AppText>
-            ) : null}
-
-            {/* One shared action for this relationship — identical to Home's. */}
-            <PersonConnectionAction publicId={publicId} selfPublicId={selfPublicId} />
-
-            {/*
-              Message this person. Shown only when the relationship allows one:
-              a conversation can only be opened between two connected people, so
-              a non-connected viewer gets connect-first guidance instead of a
-              button that would 403. The server's conversation id is the only
-              thing navigated to — never this person's user id.
-            */}
-            {profile.data && !profile.data.is_owner ? (
-              <ProfileMessageAction
-                profileUserId={profile.data.user_id}
-                profileName={profile.data.name}
-                connected={connected}
-              />
-            ) : null}
-          </Card>
-
-          {profile.data.summary ? (
-            <Card style={styles.card}>
-              <AppText variant="label" uppercase tone="tertiary">
-                About
-              </AppText>
-              <AppText variant="body" tone="secondary">
-                {profile.data.summary}
-              </AppText>
-            </Card>
-          ) : null}
-
-          {profile.data.skill_count && profile.data.skill_count > 0 ? (
-            <Card style={styles.card}>
-              <AppText variant="label" uppercase tone="tertiary">
-                Skills
-              </AppText>
-              <AppText variant="body" tone="secondary">
-                {`${profile.data.skill_count} skill${profile.data.skill_count === 1 ? '' : 's'}`}
-              </AppText>
-            </Card>
-          ) : null}
-        </View>
-      ) : null}
-    </Screen>
-  );
-}
-
-/**
- * Message this person — the supported start-conversation flow from a profile.
- *
- * `POST /conversations {user_id}` opens the thread or hands back the one that
- * already exists (201/200); it refuses with 403 when the pair is not
- * connected, so a non-connected viewer gets connect-first guidance instead of
- * a button that can only fail. Navigation uses only the server's conversation
- * id — never this person's user id.
- */
-function ProfileMessageAction({
-  profileUserId,
-  profileName,
-  connected,
-}: {
-  profileUserId: string;
-  profileName: string;
-  connected: boolean;
-}) {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-
-  const open = useMutation({
-    mutationFn: () => openConversation(profileUserId),
-    onSuccess: (conversation) => {
-      setError(null);
-      router.push(`/conversation/${conversation.id}` as never);
-    },
-    onError: (err: unknown) => {
-      setError(
-        err instanceof ApiError ? err.message : "Couldn't open a conversation. Try again.",
-      );
-    },
-  });
-
-  if (!connected) {
-    return (
-      <AppText variant="caption" tone="tertiary" style={styles.centered}>
-        Connect with {profileName} to start messaging.
-      </AppText>
+      </View>
     );
   }
 
+  if (!data) {
+    return (
+      <View style={styles.page}>
+        <BackButton />
+        <View style={styles.loading}>
+          <Skeleton width={120} height={120} style={styles.skeletonAvatar} />
+          <Skeleton width={100} height={30} style={styles.skeletonName} />
+          <Skeleton width={200} height={20} style={styles.skeletonText} />
+        </View>
+      </View>
+    );
+  }
+
+  const sections = (data as unknown as { sections?: Record<string, unknown[]> }).sections;
+
   return (
-    <View style={styles.messageAction}>
-      <Button
-        label="Message"
-        variant="secondary"
-        fullWidth
-        loading={open.isPending}
-        disabled={open.isPending}
-        accessibilityHint={`Opens a conversation with ${profileName}`}
-        onPress={() => {
-          if (!open.isPending) open.mutate();
-        }}
-      />
-      {error ? (
-        <StatusBanner title="Couldn't open this conversation" description={error} />
-      ) : null}
-    </View>
+    <ScrollView
+      contentContainerStyle={{
+        paddingBottom: insets.bottom + spacing.xxl,
+        paddingTop: insets.top,
+      }}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled">
+      <View style={styles.page}>
+        <BackButton />
+
+        <PublicProfileHeader
+          profile={data}
+          isOwner={isOwner}
+          primaryActionLabel={
+            isOwner
+              ? null
+              : connection.kind === 'send'
+                ? 'Connect'
+                : connection.kind === 'cancel'
+                  ? 'Withdraw request'
+                  : connection.kind === 'respond'
+                    ? 'Accept'
+                    : connection.kind === 'none' && connection.state === 'connected'
+                      ? 'Connected'
+                      : null
+          }
+          primaryActionBusy={connection.isBusy}
+          onPrimaryAction={
+            isOwner
+              ? null
+              : (connection.send ?? connection.cancel ?? connection.accept ?? null)
+          }
+          onMessage={connected ? () => router.push('/conversations' as never) : null}
+          onShare={handleShare}
+          onEdit={isOwner ? () => router.push('/profile/edit' as never) : null}
+          onMore={() => undefined}
+        />
+
+        <View style={styles.container}>
+          <AboutSection summary={data.summary ?? null} error={null} />
+
+          {sections?.education ? (
+            <EducationSection items={sections.education as any} error={null} />
+          ) : null}
+          {sections?.experience ? (
+            <ExperienceSection items={sections.experience as any} error={null} />
+          ) : null}
+          {sections?.skills ? (
+            <SkillsSection items={sections.skills as any} error={null} />
+          ) : null}
+          {sections?.projects ? (
+            <ProjectsSection items={sections.projects as any} error={null} />
+          ) : null}
+          {sections?.certifications ? (
+            <CertificationsSection items={sections.certifications as any} error={null} />
+          ) : null}
+          {sections?.achievements ? (
+            <AchievementsSection items={sections.achievements as any} error={null} />
+          ) : null}
+          {sections?.links ? (
+            <LinksSection items={sections.links as any} error={null} />
+          ) : null}
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  stack: {
-    gap: spacing.lg,
-    marginTop: spacing.md,
-  },
-  card: {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const styles = {
+  page: {
+    backgroundColor: colors.colorBgPage,
+  } as const,
+  container: {
+    paddingHorizontal: spacing.pagePadding,
+  } as const,
+  loading: {
+    flex: 1,
+    justifyContent: 'center',
     alignItems: 'center',
-    gap: spacing.sm,
-  },
-  centered: {
-    textAlign: 'center',
-  },
-  messageAction: {
-    alignSelf: 'stretch',
-    gap: spacing.sm,
-  },
-});
+    padding: spacing.xxl,
+    backgroundColor: colors.colorBgSurface,
+  } as const,
+  skeletonAvatar: {
+    width: 120,
+    height: 120,
+    backgroundColor: colors.colorBgMuted,
+    borderRadius: 999,
+  } as const,
+  skeletonName: {
+    width: 100,
+    height: 30,
+    backgroundColor: colors.colorBgMuted,
+    marginVertical: spacing.sm,
+  } as const,
+  skeletonText: {
+    width: 200,
+    height: 20,
+    backgroundColor: colors.colorBgMuted,
+    marginVertical: spacing.xs,
+  } as const,
+};
