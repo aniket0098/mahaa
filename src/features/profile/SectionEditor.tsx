@@ -29,18 +29,19 @@ import { StatusBanner } from '@/components/ui/StatusBanner';
 import { colors, spacing } from '@/theme/tokens';
 import type { Page } from '@/types/profile';
 
-export interface SectionApi<TRecord, TCreate> {
+export interface SectionApi<TRecord, TCreate, TUpdate = any> {
   list: (limit?: number, offset?: number) => Promise<Page<TRecord>>;
   create: (body: TCreate) => Promise<TRecord>;
+  update: (id: string, body: TUpdate) => Promise<TRecord>;
   remove: (id: string) => Promise<void>;
 }
 
-export interface SectionEditorProps<TRecord, TCreate> {
+export interface SectionEditorProps<TRecord, TCreate, TUpdate = Partial<TCreate>> {
   testID: string;
   title: string;
   description: string;
   emptyMessage: string;
-  api: SectionApi<TRecord, TCreate>;
+  api: SectionApi<TRecord, TCreate, TUpdate>;
   queryKey: readonly unknown[];
   /** Renders one record. `onRemove` starts the delete confirmation for it. */
   render: (item: TRecord) => ReactNode;
@@ -49,9 +50,15 @@ export interface SectionEditorProps<TRecord, TCreate> {
     submit: (body: TCreate) => void;
     saving: boolean;
   }) => ReactNode;
+  /** Optional inline edit form. `submit` is disabled while the mutation is in flight. */
+  editForm?: (args: {
+    item: TRecord;
+    submit: (body: TUpdate) => void;
+    saving: boolean;
+  }) => ReactNode;
 }
 
-export function SectionEditor<TRecord extends { id: string }, TCreate>({
+export function SectionEditor<TRecord extends { id: string }, TCreate, TUpdate = Partial<TCreate>>({
   testID,
   title,
   description,
@@ -60,9 +67,12 @@ export function SectionEditor<TRecord extends { id: string }, TCreate>({
   queryKey,
   render,
   form,
-}: SectionEditorProps<TRecord, TCreate>) {
+  editForm,
+}: SectionEditorProps<TRecord, TCreate, TUpdate>) {
   const queryClient = useQueryClient();
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const list = useQuery({ queryKey, queryFn: () => api.list(100, 0) });
 
@@ -76,12 +86,22 @@ export function SectionEditor<TRecord extends { id: string }, TCreate>({
     mutationFn: (body: TCreate) => api.create(body),
     onSuccess: invalidate,
   });
+  const update = useMutation({
+    mutationFn: ({ id, body }: { id: string; body: TUpdate }) => api.update(id, body),
+    onSuccess: () => {
+      setUpdatingId(null);
+      invalidate();
+    },
+    onError: () => setUpdatingId(null),
+  });
   const remove = useMutation({
     mutationFn: (id: string) => api.remove(id),
     onSuccess: invalidate,
   });
 
-  const error = create.error ?? remove.error;
+  const error = create.error ?? update.error ?? remove.error;
+
+  const isUpdating = (id: string) => updatingId === id && update.isPending;
 
   return (
     <Screen testID={testID}>
@@ -122,30 +142,79 @@ export function SectionEditor<TRecord extends { id: string }, TCreate>({
         ) : list.data ? (
           list.data.items.map((item) => {
             const isConfirming = confirmingId === item.id;
+            const isEditing = editingId === item.id;
+            const updating = isUpdating(item.id);
             return (
               <Card key={item.id} style={styles.card}>
-                {render(item)}
-                {isConfirming ? (
-                  <View style={styles.confirm}>
-                    <AppText variant="caption" tone="secondary">
-                      Delete this entry? This cannot be undone.
+                {isEditing && editForm ? (
+                  <View style={styles.card}>
+                    <AppText variant="body" tone="secondary">
+                      Editing {item.id}
                     </AppText>
-                    <View style={styles.confirmActions}>
-                      <Button label="Cancel" variant="ghost" onPress={() => setConfirmingId(null)} />
+                    {editForm({
+                      item,
+                      submit: (body) => {
+                        setUpdatingId(item.id);
+                        update.mutate({ id: item.id, body });
+                      },
+                      saving: updating,
+                    })}
+                    <View style={styles.editActions}>
                       <Button
-                        label="Delete"
-                        variant="danger"
-                        loading={remove.isPending}
-                        onPress={() => remove.mutate(item.id)}
+                        label="Cancel"
+                        variant="ghost"
+                        onPress={() => setEditingId(null)}
+                      />
+                      <Button
+                        label="Save"
+                        loading={updating}
+                        onPress={() => {
+                          // Submit is handled by the edit form's own submit handler.
+                        }}
+                        disabled={updating}
                       />
                     </View>
                   </View>
                 ) : (
-                  <Button
-                    label="Remove"
-                    variant="ghost"
-                    onPress={() => setConfirmingId(item.id)}
-                  />
+                  <>
+                    {render(item)}
+                    <View style={styles.itemActions}>
+                      <Button
+                        label="Edit"
+                        variant="secondary"
+                        onPress={() => {
+                          setEditingId(item.id);
+                          setConfirmingId(null);
+                        }}
+                      />
+                      {isConfirming ? (
+                        <View style={styles.confirm}>
+                          <AppText variant="caption" tone="secondary">
+                            Delete this entry? This cannot be undone.
+                          </AppText>
+                          <View style={styles.confirmActions}>
+                            <Button
+                              label="Cancel"
+                              variant="ghost"
+                              onPress={() => setConfirmingId(null)}
+                            />
+                            <Button
+                              label="Delete"
+                              variant="danger"
+                              loading={remove.isPending}
+                              onPress={() => remove.mutate(item.id)}
+                            />
+                          </View>
+                        </View>
+                      ) : (
+                        <Button
+                          label="Remove"
+                          variant="ghost"
+                          onPress={() => setConfirmingId(item.id)}
+                        />
+                      )}
+                    </View>
+                  </>
                 )}
               </Card>
             );
@@ -164,6 +233,16 @@ export function SectionEditor<TRecord extends { id: string }, TCreate>({
 const styles = StyleSheet.create({
   stack: { gap: spacing.lg },
   card: { gap: spacing.md },
+  itemActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  editActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
   confirm: {
     borderTopColor: colors.colorBorder,
     borderTopWidth: StyleSheet.hairlineWidth,

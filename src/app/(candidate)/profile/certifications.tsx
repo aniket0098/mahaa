@@ -19,14 +19,14 @@ import { TextField } from '@/components/ui/TextField';
 import { SectionEditor } from '@/features/profile/SectionEditor';
 import { credentialDate } from '@/features/profile/profileModel';
 import { styles } from '@/features/profile/profileStyles';
-import type { CertificationCreate, CertificationRead } from '@/types/profile';
+import type { CertificationCreate, CertificationRead, CertificationUpdate } from '@/types/profile';
 
 /** `YYYY-MM-DD`, the only shape `date` accepts. */
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export default function CertificationsScreen() {
   return (
-    <SectionEditor<CertificationRead, CertificationCreate>
+    <SectionEditor<CertificationRead, CertificationCreate, CertificationUpdate>
       testID="certifications-screen"
       title="Certificates"
       description="Credentials you have earned, with the body that issued each one."
@@ -49,6 +49,7 @@ export default function CertificationsScreen() {
         </View>
       )}
       form={({ submit, saving }) => <CertificationForm submit={submit} saving={saving} />}
+      editForm={({ item, submit, saving }) => <CertificationEditForm item={item} submit={submit} saving={saving} />}
     />
   );
 }
@@ -128,6 +129,95 @@ function CertificationForm({
           setIssuedOn('');
           setCredentialId('');
           setVerificationUrl('');
+        }}
+      />
+    </View>
+  );
+}
+
+function CertificationEditForm({
+  item,
+  submit,
+  saving,
+}: {
+  item: CertificationRead;
+  submit: (body: CertificationUpdate) => void;
+  saving: boolean;
+}) {
+  const [title, setTitle] = useState(item.title);
+  const [issuer, setIssuer] = useState(item.issuer);
+  const [issuedOn, setIssuedOn] = useState(item.issued_on ?? '');
+  const [expiresOn, setExpiresOn] = useState(item.expires_on ?? '');
+  const [credentialId, setCredentialId] = useState(item.credential_id ?? '');
+  const [verificationUrl, setVerificationUrl] = useState(item.verification_url ?? '');
+
+  const issuedOk = issuedOn.trim() === '' || ISO_DATE.test(issuedOn.trim());
+  const expiresOk = expiresOn.trim() === '' || ISO_DATE.test(expiresOn.trim());
+  const urlOk = verificationUrl.trim() === '' || /^https?:\/\//i.test(verificationUrl.trim());
+  const canSubmit =
+    title.trim().length > 0 && issuer.trim().length > 0 && issuedOk && expiresOk && urlOk && !saving;
+
+  return (
+    <View style={styles.form}>
+      <TextField
+        label="Certificate"
+        value={title}
+        onChangeText={setTitle}
+        placeholder="Cloud Fundamentals"
+        required
+      />
+      <TextField
+        label="Issued by"
+        value={issuer}
+        onChangeText={setIssuer}
+        placeholder="Example Institute"
+        required
+      />
+      <TextField
+        label="Issued on"
+        value={issuedOn}
+        onChangeText={setIssuedOn}
+        placeholder="2026-02-10"
+        helper="YYYY-MM-DD"
+        error={issuedOk ? null : 'Use the YYYY-MM-DD format.'}
+      />
+      <TextField
+        label="Expires on"
+        value={expiresOn}
+        onChangeText={setExpiresOn}
+        placeholder="2027-02-10"
+        helper="YYYY-MM-DD"
+        error={expiresOk ? null : 'Use the YYYY-MM-DD format.'}
+      />
+      <TextField
+        label="Credential ID"
+        value={credentialId}
+        onChangeText={setCredentialId}
+        placeholder="ABC-1234"
+      />
+      <TextField
+        label="Verification link"
+        value={verificationUrl}
+        onChangeText={setVerificationUrl}
+        placeholder="https://example.com/verify/abc"
+        autoCapitalize="none"
+        keyboardType="url"
+        error={urlOk ? null : 'The link must start with http:// or https://.'}
+      />
+      <Button
+        label="Save changes"
+        fullWidth
+        loading={saving}
+        disabled={!canSubmit}
+        onPress={() => {
+          submit({
+            title: title.trim() || null,
+            issuer: issuer.trim() || null,
+            issued_on: issuedOn.trim() || null,
+            expires_on: expiresOn.trim() || null,
+            credential_id: credentialId.trim() || null,
+            verification_url: verificationUrl.trim() || null,
+          });
         }}
       />
     </View>

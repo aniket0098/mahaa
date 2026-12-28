@@ -38,7 +38,6 @@ import { TextField } from '@/components/ui/TextField';
 import { journeyChips } from '@/features/profile/profileModel';
 import { styles } from '@/features/profile/profileStyles';
 import type { IdentityRead } from '@/types/profile';
-import type { Principal } from '@/types/auth';
 
 /** `app.schemas.profile.ProfileIdentityUpdate` bounds, mirrored on the client. */
 const HEADLINE_MAX = 200;
@@ -132,6 +131,15 @@ function EditProfileForm({ identity }: { identity: IdentityRead }) {
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+      // Invalidate every cache that can render this person's name or avatar so
+      // previously published posts, comments, connections, and the public
+      // profile all pick up the change instead of showing stale data.
+      await queryClient.invalidateQueries({ queryKey: queryKeys.me });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.postsRoot });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.myPosts });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.publicProfile(identity.public_id) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.connectionsRoot });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.avatarDependent });
     },
   });
 
@@ -144,6 +152,14 @@ function EditProfileForm({ identity }: { identity: IdentityRead }) {
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.me });
       await queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+      // Invalidate every cache that can render this person's name or avatar so
+      // previously published posts, comments, connections, and the public
+      // profile all pick up the change instead of showing stale data.
+      await queryClient.invalidateQueries({ queryKey: queryKeys.postsRoot });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.myPosts });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.publicProfile(identity.public_id) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.connectionsRoot });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.avatarDependent });
       // Update the AuthContext principal so the new name appears immediately
       // everywhere the principal is rendered (dashboard header, etc.).
       if (principal) {

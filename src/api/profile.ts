@@ -15,15 +15,19 @@ import { apiClient } from '@/api/client';
 import type {
   AchievementCreate,
   AchievementRead,
+  AchievementUpdate,
   CandidateSkillCreate,
   CandidateSkillRead,
   CertificationCreate,
   CertificationRead,
+  CertificationUpdate,
   Completeness,
   EducationCreate,
   EducationRead,
+  EducationUpdate,
   ExperienceCreate,
   ExperienceRead,
+  ExperienceUpdate,
   Page,
   PreferencesRead,
   PreferencesUpdate,
@@ -33,6 +37,7 @@ import type {
   ProfileIdentityUpdate,
   ProjectCreate,
   ProjectRead,
+  ProjectUpdate,
   SkillCatalogItem,
   IdentityRead,
 } from '@/types/profile';
@@ -150,9 +155,13 @@ function sectionApi<TRead, TCreate, TUpdate = Partial<TCreate>>(path: string) {
   };
 }
 
-export const educationApi = sectionApi<EducationRead, EducationCreate>('education');
-export const experienceApi = sectionApi<ExperienceRead, ExperienceCreate>('experience');
-export const projectsApi = sectionApi<ProjectRead, ProjectCreate>('projects');
+export const educationApi = sectionApi<EducationRead, EducationCreate, EducationUpdate>(
+  'education',
+);
+export const experienceApi = sectionApi<ExperienceRead, ExperienceCreate, ExperienceUpdate>(
+  'experience',
+);
+export const projectsApi = sectionApi<ProjectRead, ProjectCreate, ProjectUpdate>('projects');
 
 /**
  * Certificates and achievements follow the same server contract as the three
@@ -161,7 +170,9 @@ export const projectsApi = sectionApi<ProjectRead, ProjectCreate>('projects');
  * profile screen straight off the aggregate; these exist for the section screens
  * that write them.
  */
-export const certificationsApi = sectionApi<CertificationRead, CertificationCreate>(
+export const certificationsApi = sectionApi<CertificationRead, CertificationCreate, CertificationUpdate>(
   'certifications',
 );
-export const achievementsApi = sectionApi<AchievementRead, AchievementCreate>('achievements');
+export const achievementsApi = sectionApi<AchievementRead, AchievementCreate, AchievementUpdate>(
+  'achievements',
+);

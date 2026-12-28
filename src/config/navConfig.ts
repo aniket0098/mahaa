@@ -323,6 +323,10 @@ export const CANDIDATE_DETAIL_ROUTES: readonly DetailRoute[] = [
   { path: '/profile/edit', title: 'Edit profile', implemented: true },
   { path: '/notifications', title: 'Notifications', implemented: true },
   { path: '/settings', title: 'Settings', implemented: true },
+  { path: '/settings/password', title: 'Change password', implemented: true },
+  { path: '/settings/email', title: 'Email', implemented: true },
+  { path: '/settings/phone', title: 'Phone', implemented: true },
+  { path: '/settings/account', title: 'Account', implemented: true },
 ];
 
 export const EMPLOYER_DETAIL_ROUTES: readonly DetailRoute[] = [

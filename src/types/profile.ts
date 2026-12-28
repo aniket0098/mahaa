@@ -260,6 +260,19 @@ export type EducationLevel =
   | 'doctorate'
   | 'other';
 
+/** `app.schemas.profile.EducationUpdate` — `PATCH /profile/education/{id}`. */
+export interface EducationUpdate {
+  institution?: string | null;
+  degree?: string | null;
+  field_of_study?: string | null;
+  level?: EducationLevel | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  current?: boolean | null;
+  grade?: string | null;
+  description?: string | null;
+}
+
 /** `app.schemas.profile.ExperienceCreate` — `POST /profile/experience`. */
 export interface ExperienceCreate {
   title: string;
@@ -274,6 +287,18 @@ export interface ExperienceCreate {
 
 export type WorkMode = 'remote' | 'hybrid' | 'onsite';
 
+/** `app.schemas.profile.ExperienceUpdate` — `PATCH /profile/experience/{id}`. */
+export interface ExperienceUpdate {
+  title?: string | null;
+  company_name?: string | null;
+  location?: string | null;
+  work_mode?: WorkMode | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  current?: boolean | null;
+  description?: string | null;
+}
+
 /** `app.schemas.profile.ProjectCreate` — `POST /profile/projects`. */
 export interface ProjectCreate {
   title: string;
@@ -284,6 +309,18 @@ export interface ProjectCreate {
   source_url?: string | null;
   live_url?: string | null;
   skill_ids?: string[];
+}
+
+/** `app.schemas.profile.ProjectUpdate` — `PATCH /profile/projects/{id}`. */
+export interface ProjectUpdate {
+  title?: string | null;
+  description?: string | null;
+  role?: string | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  source_url?: string | null;
+  live_url?: string | null;
+  skill_ids?: string[] | null;
 }
 
 /** `app.schemas.profile.PrivacyUpdate` — `PUT /profile/privacy` (full state). */

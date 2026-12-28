@@ -10,6 +10,7 @@
  * and a destructive action that cannot complete is worse than an honest absence.
  */
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { StyleSheet, View } from 'react-native';
 
@@ -38,6 +39,7 @@ const VISIBILITIES: readonly { value: ProfileVisibility; label: string; hint: st
 
 export default function CandidateSettingsScreen() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { logout } = useAuth();
 
   const privacy = useQuery({ queryKey: queryKeys.privacy, queryFn: fetchPrivacy });
@@ -113,6 +115,47 @@ export default function CandidateSettingsScreen() {
             }
           />
         ) : null}
+
+        <SectionHeader title="Security" />
+        <Button
+          label="Change password"
+          fullWidth
+          variant="secondary"
+          onPress={() => {
+            void router.push('/settings/password' as never);
+          }}
+          accessibilityHint="Change your account password. Your current password is required."
+        />
+        <Button
+          label="Email"
+          fullWidth
+          variant="secondary"
+          onPress={() => {
+            void router.push('/settings/email' as never);
+          }}
+          accessibilityHint="Change your email address. Your current password is required."
+        />
+        <Button
+          label="Phone"
+          fullWidth
+          variant="secondary"
+          onPress={() => {
+            void router.push('/settings/phone' as never);
+          }}
+          accessibilityHint="Change your phone number."
+        />
+
+        <SectionHeader title="Account" />
+        <Button
+          label="Account"
+          fullWidth
+          variant="secondary"
+          onPress={() => {
+            void router.push('/settings/account' as never);
+          }}
+          accessibilityHint="Deactivate or delete your account."
+        />
+
         <Button label="Sign out" variant="ghost" fullWidth onPress={() => void logout()} />
       </View>
     </Screen>
