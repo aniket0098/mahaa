@@ -618,8 +618,30 @@ describe('applyRealtimeEvent — notification.created', () => {
     vi.spyOn(queryClient, 'getQueryData');
   });
 
-  it('refreshes the inbox and the unread count, and nothing else', () => {
+  it('refreshes the inbox, the unread count, and the connection rows it changed', () => {
+    // The fixture is a `connection_request`. The same event that adds a row to
+    // the inbox is the only realtime signal the caller's relationship rows
+    // changed, so `['connections']` is refreshed with them — otherwise an
+    // incoming request would reach the bell but not the list it belongs to
+    // until the next focus (Stage 38B §11).
     expect(applyRealtimeEvent(notificationEvent())).toBe(true);
+    expect(invalidatedKeys()).toEqual([
+      ['notifications'],
+      ['notifications', 'unread-count'],
+      ['connections'],
+    ]);
+  });
+
+  it('refreshes connections for an accepted request too', () => {
+    // An accept flips the sender's pill to Connected, which also lives under
+    // `['connections']`.
+    expect(applyRealtimeEvent(notificationEvent({ type: 'connection_accepted' }))).toBe(true);
+    expect(invalidatedKeys()).toContainEqual(['connections']);
+  });
+
+  it('leaves connections alone for a notification that is not about one', () => {
+    // A non-connection event must not refetch the relationship list.
+    expect(applyRealtimeEvent(notificationEvent({ type: 'system' }))).toBe(true);
     expect(invalidatedKeys()).toEqual([
       ['notifications'],
       ['notifications', 'unread-count'],
@@ -636,7 +658,7 @@ describe('applyRealtimeEvent — notification.created', () => {
   it('touches no messaging key, so message and notification stay separate', () => {
     applyRealtimeEvent(notificationEvent());
     for (const key of invalidatedKeys()) {
-      expect(key[0]).toBe('notifications');
+      expect(key[0]).not.toBe('conversations');
     }
   });
 
@@ -658,8 +680,9 @@ describe('applyRealtimeEvent — notification.created', () => {
     applyRealtimeEvent(notificationEvent());
     applyRealtimeEvent(notificationEvent());
     // Invalidation is idempotent and the socket already deduplicated by
-    // event_id; neither layer is the other's safety net.
-    expect(queryClient.invalidateQueries).toHaveBeenCalledTimes(4);
+    // event_id; neither layer is the other's safety net. Three keys per
+    // delivery (inbox, count, connections), so six for two.
+    expect(queryClient.invalidateQueries).toHaveBeenCalledTimes(6);
   });
 });
 

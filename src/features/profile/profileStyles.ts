@@ -66,6 +66,25 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
+  /** The uploaded cover fills the cover band exactly, behind the avatar. */
+  coverImage: {
+    height: COVER_HEIGHT,
+    width: '100%',
+  },
+  /** The cover edit control, anchored to the top-right of the cover band. */
+  coverEdit: {
+    alignItems: 'center',
+    backgroundColor: colors.colorOverlay,
+    borderRadius: radius.control,
+    borderWidth: 1,
+    borderColor: colors.colorBorderStrong,
+    height: 32,
+    justifyContent: 'center',
+    position: 'absolute',
+    right: spacing.md,
+    top: spacing.md,
+    width: 32,
+  },
 
   /* ------------------------------ header ------------------------------ */
   headerBlock: {

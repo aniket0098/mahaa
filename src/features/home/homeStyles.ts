@@ -21,7 +21,7 @@
 
 import { StyleSheet } from 'react-native';
 
-import { colors, elevation, radius, spacing, typography } from '@/theme/tokens';
+import { colors, elevation, layout, radius, spacing, typography } from '@/theme/tokens';
 
 /** Section rhythm: `.section` gap plus a little more air between sections. */
 export const SECTION_GAP = spacing.xxl; // --space-2xl (32)
@@ -246,6 +246,18 @@ export const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   searchHint: { paddingHorizontal: spacing.sm, paddingTop: spacing.xs },
+  /** Header row above the recent-search list: the label and a Clear action. */
+  recentHead: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.sm,
+    paddingTop: spacing.xs,
+  },
+  /** The term inside a recent-search row; takes the free space so it truncates. */
+  recentTerm: { flex: 1, minWidth: 0 },
+  /** The recent-search Clear affordance — a text control at the 44px floor. */
+  recentClear: { minHeight: layout.touchTargetSecondary, textAlignVertical: 'center' },
 
   /* -------------------------------- stories -------------------------------- */
   storyRow: { flexDirection: 'row', gap: spacing.md }, // --space-md on mobile

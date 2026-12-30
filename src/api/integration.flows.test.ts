@@ -153,6 +153,10 @@ describe.skipIf(!reachable)('Phase 21 Flow A — people search on the live backe
         allow_messages: before.allow_messages,
         show_email: before.show_email,
         show_phone: before.show_phone,
+        read_receipts_enabled: before.read_receipts_enabled,
+        presence_visible: before.presence_visible,
+        typing_visible: before.typing_visible,
+        last_seen_visible: before.last_seen_visible,
       }),
     );
 
@@ -175,6 +179,10 @@ describe.skipIf(!reachable)('Phase 21 Flow A — people search on the live backe
         allow_messages: before.allow_messages,
         show_email: before.show_email,
         show_phone: before.show_phone,
+        read_receipts_enabled: before.read_receipts_enabled,
+        presence_visible: before.presence_visible,
+        typing_visible: before.typing_visible,
+        last_seen_visible: before.last_seen_visible,
       }),
     );
   });

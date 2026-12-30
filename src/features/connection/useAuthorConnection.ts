@@ -32,6 +32,7 @@ import { listConnections, sendConnectionRequest } from '@/api/connections';
 import { ApiError } from '@/api/errors';
 import { queryKeys } from '@/api/queryKeys';
 import { fetchPublicProfile } from '@/api/users';
+import { invalidateConnections } from '@/features/connection/connectionCache';
 import {
   deriveConnectionState,
   type AuthorConnectionState,
@@ -81,8 +82,9 @@ export function useAuthorConnection(publicId: string | null): AuthorConnection {
     onSuccess: () => {
       setSentAt(Date.now());
       // Every connections query refetches, so this card and the Connections
-      // screen agree on the new row without a second source of truth.
-      void queryClient.invalidateQueries({ queryKey: queryKeys.connectionsRoot });
+      // screen agree on the new row without a second source of truth. A send
+      // notifies the *other* person, so the reader's own inbox does not move.
+      invalidateConnections(queryClient);
     },
   });
 

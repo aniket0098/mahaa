@@ -41,6 +41,8 @@ from app.models import (
     ProfilePreferences,
     Project,
     User,
+    UserAward,
+    UserLanguage,
     UserSkill,
 )
 from app.schemas.profile import Completeness, CompletenessSection
@@ -66,6 +68,8 @@ class ProfileCounts:
     projects: int = 0
     certifications: int = 0
     achievements: int = 0
+    awards: int = 0
+    languages: int = 0
     links: int = 0
     skills: int = 0
     has_headline: bool = False
@@ -98,6 +102,8 @@ def collect_counts(session: Session, user_id) -> ProfileCounts:
         projects=count(Project),
         certifications=count(Certification),
         achievements=count(Achievement),
+        awards=count(UserAward),
+        languages=count(UserLanguage),
         links=count(ProfileLink),
         skills=count(UserSkill),
         has_headline=bool(profile and (profile.headline or "").strip()),
@@ -120,14 +126,14 @@ def calculate(counts: ProfileCounts) -> Completeness:
         CompletenessSection(
             key="basics",
             label="Basic profile",
-            weight=25,
+            weight=20,
             # Partial credit inside the section: a headline alone is worth
             # something, so filling the basics one field at a time visibly moves
             # the number instead of jumping from 0 to 25 on the last field.
             earned=(
-                (9 if counts.has_headline else 0)
-                + (8 if counts.has_summary else 0)
-                + (8 if counts.has_location else 0)
+                (8 if counts.has_headline else 0)
+                + (6 if counts.has_summary else 0)
+                + (6 if counts.has_location else 0)
             ),
             complete=counts.has_headline and counts.has_summary and counts.has_location,
             hint="Add a headline, a short summary, and your location.",
@@ -180,8 +186,25 @@ def calculate(counts: ProfileCounts) -> Completeness:
             complete=counts.certifications > 0,
             hint="Add a certificate you hold.",
         ),
+        CompletenessSection(
+            key="awards",
+            label="Awards",
+            weight=3,
+            earned=3 if counts.awards else 0,
+            complete=counts.awards > 0,
+            hint="Add an award or honour you received.",
+        ),
+        CompletenessSection(
+            key="languages",
+            label="Languages",
+            weight=2,
+            earned=2 if counts.languages else 0,
+            complete=counts.languages > 0,
+            hint="Add a language you speak.",
+        ),
     ]
 
+    # Weights sum to exactly 100, so the percent is a simple share of earned.
     earned_total = sum(section.earned for section in sections)
     weight_total = sum(section.weight for section in sections)
     return Completeness(

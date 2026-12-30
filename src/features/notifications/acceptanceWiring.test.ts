@@ -15,7 +15,16 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL('../../app/(candidate)/notifications.tsx', import.meta.url).toString()), 'utf8');
+/**
+ * Read a source file relative to this test's directory.
+ *
+ * `rel` is honoured — this used to be hard-coded to `notifications.tsx`, which
+ * made every assertion about `useNotifications.ts` compare the *screen* against
+ * itself and fail. Group 1 below passed only by coincidence (it targets the
+ * screen), which is exactly how a broken helper hides.
+ */
+const read = (rel: string) =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url).toString()), 'utf8');
 
 describe('Accept only exists when the server names a connection to resolve', () => {
   const screen = read('../../app/(candidate)/notifications.tsx');
@@ -52,14 +61,16 @@ describe('acceptance sends the real mutation, once, and reconciles from the serv
   });
 
   it('success refreshes notifications, badge, connections AND the messaging inbox', () => {
-    // All four, together, from one helper: the bell, this inbox, the
-    // Connections screen and Messages → All must all re-read the same truth.
+    // All four families, together, from one shared helper — the bell, this inbox,
+    // the Connections screen and Messages → All must all re-read the same truth.
+    // The hook delegates rather than listing a subset itself, so the four key
+    // families are pinned where the helper lives
+    // (`features/connection/connectionCache.test.ts`) and the delegation is
+    // pinned here. A subset would be how one screen tells the truth while three
+    // keep a lie.
     expect(hook).toContain('function useInvalidateNotifications()');
-    expect(hook).toMatch(/invalidateQueries\(\{ queryKey: notificationQueryKeys\.list \}\)/);
-    expect(hook).toMatch(/invalidateQueries\(\{ queryKey: notificationQueryKeys\.unreadCount \}\)/);
-    expect(hook).toMatch(/invalidateQueries\(\{ queryKey: queryKeys\.connectionsRoot \}\)/);
-    expect(hook).toMatch(
-      /invalidateQueries\(\{ queryKey: messagingQueryKeys\.conversations \}\)/,
+    expect(hook).toContain(
+      'invalidateConnections(queryClient, { notifications: true, messaging: true })',
     );
     // Nothing is optimistically removed: the row leaves through the refetch.
     expect(hook).not.toContain('onMutate');

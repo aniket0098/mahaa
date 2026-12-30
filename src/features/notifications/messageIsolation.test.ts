@@ -10,7 +10,14 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL('../notifications/notificationModel.ts', import.meta.url).toString()), 'utf8');
+/**
+ * Read a source file relative to this test's directory.
+ *
+ * `rel` is honoured — this used to be hard-coded to `notificationModel.ts`,
+ * which made the hook and screen assertions compare the *model* against itself.
+ */
+const read = (rel: string) =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url).toString()), 'utf8');
 
 describe('chat messages stay out of the Notifications inbox', () => {
   const hook = read('../notifications/useNotifications.ts');

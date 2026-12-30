@@ -49,7 +49,12 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuthorConnection } from '@/features/connection/useAuthorConnection';
-import { deleteStory } from '@/api/stories';
+import {
+  archiveStory,
+  deleteStory,
+  fetchStoryViewers,
+  type StoryViewer as StoryViewerRecord,
+} from '@/api/stories';
 import { queryKeys } from '@/api/queryKeys';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 import type { FastApiPage, Story, StoryItem } from '@/types/story';
@@ -105,6 +110,12 @@ export function StoryViewer({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [archiving, setArchiving] = useState(false);
+  const [archiveError, setArchiveError] = useState<string | null>(null);
+  const [viewersOpen, setViewersOpen] = useState(false);
+  const [viewersLoading, setViewersLoading] = useState(false);
+  const [viewersError, setViewersError] = useState<string | null>(null);
+  const [viewers, setViewers] = useState<readonly StoryViewerRecord[]>([]);
   const closingRef = useRef(false);
   const startCloseRef = useRef<() => void>(() => undefined);
   const queryClient = useQueryClient();
@@ -329,10 +340,50 @@ export function StoryViewer({
       setDeleting(false);
     }
   }, [deleting, queryClient]);
+
+  const handleArchiveStory = useCallback(async () => {
+    const story = storyRef.current;
+    if (!story || archiving) return;
+    setArchiving(true);
+    setArchiveError(null);
+    try {
+      await archiveStory(story.id);
+      setMenuOpen(false);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.stories });
+    } catch (error) {
+      setArchiveError(
+        error instanceof Error ? error.message : 'The story could not be archived.',
+      );
+    } finally {
+      setArchiving(false);
+    }
+  }, [archiving, queryClient]);
+
+  const handleOpenViewers = useCallback(async () => {
+    const story = storyRef.current;
+    if (!story || viewersLoading) return;
+    setMenuOpen(false);
+    setViewersOpen(true);
+    setViewersLoading(true);
+    setViewersError(null);
+    try {
+      setViewers(await fetchStoryViewers(story.id));
+    } catch (error) {
+      setViewersError(
+        error instanceof Error ? error.message : 'The viewer list could not be loaded.',
+      );
+    } finally {
+      setViewersLoading(false);
+    }
+  }, [viewersLoading]);
   // Android hardware Back takes the SAME animated path as the X button —
   // never a bare pop that would strand the old player underneath.
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (viewersOpen) {
+        setViewersOpen(false);
+        return true;
+      }
       if (menuOpen) {
         setMenuOpen(false);
         setConfirmingDelete(false);
@@ -342,7 +393,7 @@ export function StoryViewer({
       return true;
     });
     return () => subscription.remove();
-  }, [menuOpen]);
+  }, [menuOpen, viewersOpen]);
   const handleClose = useCallback(() => {
     startCloseRef.current();
   }, []);
@@ -458,7 +509,15 @@ export function StoryViewer({
         style={styles.topScrim}
         pointerEvents="box-none">
         {/* One segment per story in THIS group — never one bar for all. */}
-        <View style={styles.progressRow} accessibilityRole="progressbar">
+        <View
+          style={styles.progressRow}
+          accessibilityRole="progressbar"
+          accessibilityValue={{
+            min: 0,
+            max: group.stories.length,
+            now: position.storyIndex + 1,
+            text: `Story ${position.storyIndex + 1} of ${group.stories.length}, ${Math.round(progress * 100)} percent`,
+          }}>
           {group.stories.map((story, index) => (
             <View
               key={story.id}
@@ -520,6 +579,7 @@ export function StoryViewer({
             <Pressable
               style={[styles.connectPill, connection.state !== 'none' && styles.connectPillActive]}
               onPress={connection.send}
+              hitSlop={8}
               disabled={connection.isSending}
               accessibilityRole="button"
               accessibilityState={{ disabled: connection.isSending }}
@@ -702,6 +762,44 @@ export function StoryViewer({
                 <Text style={styles.menuTitle}>Story options</Text>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel="View who viewed this story"
+                  onPress={() => void handleOpenViewers()}
+                  style={styles.menuAction}
+                  testID="story-viewers">
+                  <AppIcon
+                    name={{ ios: 'person.2', android: 'group' }}
+                    size={18}
+                    color={colors.colorTextSecondary}
+                  />
+                  <View style={styles.menuActionText}>
+                    <Text style={styles.menuActionLabel}>View viewers</Text>
+                    <Text style={styles.menuActionHint}>Only the story owner can see this list</Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Archive this story"
+                  onPress={() => void handleArchiveStory()}
+                  disabled={archiving}
+                  style={styles.menuAction}
+                  testID="story-archive">
+                  <AppIcon
+                    name={{ ios: 'archivebox', android: 'inventory_2' }}
+                    size={18}
+                    color={colors.colorTextSecondary}
+                  />
+                  <View style={styles.menuActionText}>
+                    <Text style={styles.menuActionLabel}>{archiving ? 'Archiving...' : 'Archive'}</Text>
+                    <Text style={styles.menuActionHint}>Hide it from the public active tray</Text>
+                  </View>
+                </Pressable>
+                {archiveError ? (
+                  <Text style={styles.menuError} testID="story-archive-error">
+                    {archiveError}
+                  </Text>
+                ) : null}
+                <Pressable
+                  accessibilityRole="button"
                   accessibilityLabel="Delete this story. Removes it from the platform permanently."
                   onPress={() => setConfirmingDelete(true)}
                   style={[styles.menuAction, styles.menuActionDanger]}
@@ -735,6 +833,58 @@ export function StoryViewer({
                 </Pressable>
               </View>
             )}
+          </Pressable>
+        </Pressable>
+      </Modal>
+      <Modal
+        visible={viewersOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setViewersOpen(false)}
+        statusBarTranslucent
+        testID="story-viewers-dialog">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close story viewers"
+          onPress={() => setViewersOpen(false)}
+          style={styles.menuBackdrop}>
+          <Pressable
+            onPress={() => undefined}
+            style={[styles.menuCard, { paddingBottom: insets.bottom + spacing.cardPadding }]}>
+            <View style={styles.menuBody}>
+              <Text style={styles.menuTitle}>Viewed by</Text>
+              {viewersLoading ? (
+                <Text style={styles.menuText}>Loading viewers...</Text>
+              ) : viewersError ? (
+                <Text style={styles.menuError} testID="story-viewers-error">{viewersError}</Text>
+              ) : viewers.length === 0 ? (
+                <Text style={styles.menuText}>No other viewers yet.</Text>
+              ) : (
+                viewers.map((viewer) => (
+                  <View key={viewer.publicId} style={styles.menuRow}>
+                    <Avatar src={viewer.avatarUrl} name={viewer.name} size={40} />
+                    <View style={styles.menuActionText}>
+                      <Text style={styles.menuActionLabel}>{viewer.name}</Text>
+                      <Text style={styles.menuActionHint}>
+                        {formatStoryRelativeTime(viewer.viewedAt)}
+                      </Text>
+                    </View>
+                  </View>
+                ))
+              )}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close viewer list"
+                onPress={() => setViewersOpen(false)}
+                style={[styles.menuAction, styles.menuActionCentered]}>
+                <AppIcon
+                  name={{ ios: 'xmark', android: 'close' }}
+                  size={18}
+                  color={colors.colorTextSecondary}
+                />
+                <Text style={styles.menuActionLabel}>Close</Text>
+              </Pressable>
+            </View>
           </Pressable>
         </Pressable>
       </Modal>
@@ -882,9 +1032,9 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSizeCaption,
     opacity: 0.85,
   },
-  /** Connect: 32 high + 8 vertical hitSlop ≈ 48 — the inline touch floor. */
+  /** Connect: 44px primary/inline target with compact visual chrome. */
   connectPill: {
-    minHeight: 32,
+    minHeight: 44,
     paddingHorizontal: spacing.md,
     borderRadius: radius.full,
     borderWidth: 1,

@@ -12,7 +12,9 @@
  */
 
 import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
 
+import { absoluteMediaUri, authenticatedImageSource } from '@/api/media';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
@@ -26,6 +28,14 @@ export interface PublicProfileHeaderProps {
   primaryActionLabel: string | null;
   primaryActionBusy: boolean;
   onPrimaryAction: (() => void) | null;
+  /**
+   * An optional second viewer action, shown under the primary one. It exists for
+   * exactly one case: an **incoming** request, where the primary action is Accept
+   * and the counterpart is Decline. A screen that only needs one action leaves
+   * these unset and the layout is unchanged.
+   */
+  secondaryActionLabel?: string | null;
+  onSecondaryAction?: (() => void) | null;
   onMessage: (() => void) | null;
   onShare: () => void;
   onEdit: (() => void) | null;
@@ -41,12 +51,14 @@ export function PublicProfileHeader({
   primaryActionLabel,
   primaryActionBusy,
   onPrimaryAction,
+  secondaryActionLabel = null,
+  onSecondaryAction = null,
   onMessage,
   onShare,
   onEdit,
   onMore,
 }: PublicProfileHeaderProps) {
-  const { name, headline, designation, summary, location, role } = profile;
+  const { name, headline, designation, summary, location } = profile;
 
   const metaLines = [
     [designation, institution(profile)].filter(Boolean).join(' — '),
@@ -56,7 +68,17 @@ export function PublicProfileHeader({
   return (
     <View style={styles.root}>
       <View style={styles.cover}>
-        <AppText style={styles.coverLabel}>MahaJob</AppText>
+        {profile.cover_url ? (
+          <Image
+            source={authenticatedImageSource(absoluteMediaUri(profile.cover_url))}
+            style={styles.coverImage}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            accessibilityLabel="Cover image"
+          />
+        ) : (
+          <AppText style={styles.coverLabel}>MahaJob</AppText>
+        )}
       </View>
 
       <View style={styles.body}>
@@ -128,6 +150,18 @@ export function PublicProfileHeader({
                   accessibilityHint={`${primaryActionLabel} this person`}
                 />
               ) : null}
+              {secondaryActionLabel && onSecondaryAction ? (
+                <Button
+                  label={secondaryActionLabel}
+                  variant="ghost"
+                  fullWidth
+                  // Disabled while the primary action is in flight too, so the two
+                  // cannot both fire against the same request.
+                  disabled={primaryActionBusy}
+                  onPress={onSecondaryAction}
+                  accessibilityHint={`${secondaryActionLabel} this request`}
+                />
+              ) : null}
               {onMessage ? (
                 <Button
                   label="Message"
@@ -176,6 +210,10 @@ const styles = {
     borderBottomRightRadius: radius.card,
     justifyContent: 'center',
     alignItems: 'center',
+  } as const,
+  coverImage: {
+    height: COVER_HEIGHT,
+    width: '100%',
   } as const,
   coverLabel: {
     color: colors.colorTextOnPrimary,

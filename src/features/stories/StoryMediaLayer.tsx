@@ -394,7 +394,10 @@ function StoryStaticLayer({ story, paused, onProgress, onComplete }: StoryMediaL
     if (imageFailed) {
       return (
         <ErrorOverlay
-          onPress={() => setAttempt((current) => current + 1)}
+          onPress={() => {
+            setImageFailed(false);
+            setAttempt((current) => current + 1);
+          }}
           testID="story-image-error"
           message="Unable to play this story"
         />

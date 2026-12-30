@@ -52,10 +52,6 @@ export interface CommunityFeedProps {
    * `contentOffset` viewport uses.
    */
   originOffset?: number;
-  /** Status of the page's own profile request, shown while the feed warms up. */
-  status: 'loading' | 'error' | 'ready';
-  errorMessage?: string | null;
-  onRetry?: () => void;
   /** Opens an author's public profile. Keyed by public_id. */
   onOpenProfile: (publicId: string) => void;
   /** Opens the caller's own profile. */
@@ -65,9 +61,6 @@ export interface CommunityFeedProps {
 
 export function CommunityFeed({
   originOffset = 0,
-  status,
-  errorMessage,
-  onRetry,
   onOpenProfile,
   onOpenOwnProfile,
   onOpenLink,
@@ -85,8 +78,8 @@ export function CommunityFeed({
   // The feed's own `/posts` request decides whether the section is loading or has
   // failed; the page's profile request only feeds the header, so a profile failure
   // must not blank out real posts the server sent.
-  const feedStatus = view.status === 'error' ? 'error' : view.status === 'loading' ? 'loading' : status;
-  const feedError = view.status === 'error' ? view.errorMessage : errorMessage;
+  const feedStatus = view.status;
+  const feedError = view.errorMessage;
 
   return (
     <View
@@ -108,7 +101,7 @@ export function CommunityFeed({
               feedError ??
               'The API did not answer, so there is nothing to show yet. Nothing here is invented to fill the gap.'
             }
-            onRetry={onRetry}
+            onRetry={() => void view.refetch()}
           />
         </Card>
       ) : view.posts.length === 0 ? (

@@ -177,6 +177,15 @@ def test_the_event_types_are_exactly_what_the_backend_publishes():
         "message.created",
         "message.updated",
         "conversation.read",
+        # Phase 38C/38D advanced messaging — reactions, deletes, pins, forwards.
+        # Added here deliberately in the same change that taught the mobile
+        # client about them, which is exactly what this test exists to force.
+        "message.deleted",
+        "message.reaction_added",
+        "message.reaction_removed",
+        "message.pinned",
+        "message.unpinned",
+        "message.forwarded",
         # Phase 3 notifications
         "notification.created",
         # Phase 12 content
@@ -188,6 +197,20 @@ def test_the_event_types_are_exactly_what_the_backend_publishes():
         "call.incoming",
         "call.accepted",
         "call.ended",
+        # Phase 38E groups — conversation information and membership changes.
+        # Added here deliberately in the same change that taught the mobile
+        # client about them, which is exactly what this test exists to force.
+        "conversation.updated",
+        "conversation.member_added",
+        "conversation.member_removed",
+        "conversation.member_left",
+        "conversation.member_role_changed",
+        "conversation.ownership_transferred",
+        # Phase 38G — delivery, ephemeral typing and presence. All targeted.
+        "message.delivered",
+        "typing.started",
+        "typing.stopped",
+        "presence.changed",
     }
 
 

@@ -10,7 +10,7 @@ import uuid
 from typing import Optional, BinaryIO, Tuple
 from datetime import datetime, timedelta
 
-import aiobotocore.session
+from contextlib import asynccontextmanager
 
 from app.core.config import get_settings
 
@@ -29,8 +29,13 @@ class StorageProvider:
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
 
+    @asynccontextmanager
     async def _get_client(self):
         """Create an aiobotocore S3 client."""
+        try:
+            import aiobotocore.session
+        except ImportError as exc:
+            raise S3Error("S3 storage dependency is not installed.") from exc
         session = aiobotocore.session.get_session()
         async with session.create_client(
             "s3",
@@ -55,7 +60,7 @@ class StorageProvider:
         async with self._get_client() as client:
             try:
                 response = await client.get_object(Bucket=bucket, Key=key)
-                return response["Body"].read()
+                return await response["Body"].read()
             except Exception as e:
                 raise S3Error(f"Download failed: {e}") from e
 

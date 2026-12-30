@@ -191,6 +191,17 @@ class StoryCreate(BaseModel):
     publisher_kind: StoryPublisherKind = StoryPublisherKind.PLATFORM
 
 
+class StoryViewerOut(BaseModel):
+    """One authorized viewer of an owned story."""
+
+    model_config = ConfigDict(frozen=True)
+
+    public_id: str
+    name: str
+    avatar_url: str | None
+    viewed_at: datetime
+
+
 class StoryViewOut(BaseModel):
     """``POST /stories/{id}/view`` — §10.1's four fields, exactly.
 

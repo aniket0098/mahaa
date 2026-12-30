@@ -10,6 +10,7 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { AppText } from '@/components/ui/AppText';
+import { BackButton } from '@/components/ui/BackButton';
 import { Screen } from '@/components/ui/Screen';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { Button } from '@/components/ui/Button';
@@ -35,7 +36,10 @@ export default function CandidateApplicationsScreen() {
     },
   });
 
-  const applications = applicationsQuery.data?.items ?? [];
+  const applications = useMemo(
+    () => applicationsQuery.data?.items ?? [],
+    [applicationsQuery.data],
+  );
   const total = applicationsQuery.data?.total ?? applications.length;
   const isLoading = applicationsQuery.isPending;
   const error = applicationsQuery.error instanceof Error ? applicationsQuery.error.message : null;
@@ -70,6 +74,7 @@ export default function CandidateApplicationsScreen() {
   if (!!error && !isLoading) {
     return (
       <Screen testID="applications-screen">
+        <BackButton />
         <StatusBanner
           tone="error"
           title="Applications could not load"
@@ -82,6 +87,7 @@ export default function CandidateApplicationsScreen() {
 
   return (
     <Screen testID="applications-screen">
+      <BackButton />
       <View style={styles.summaryRow}>
         <StatChip label="Total" value={total} tone="primary" />
         <StatChip label="Submitted" value={statusCounts.submitted ?? 0} tone="secondary" />

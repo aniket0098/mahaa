@@ -21,7 +21,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mergeFeed, type FeedPost } from '@/features/feed/feedModel';
 
-const FEED_DIR = fileURLToPath(new URL('../feed/feedModel.ts', import.meta.url).toString());
+const FEED_DIR = fileURLToPath(new URL('.', import.meta.url).toString());
 const read = (name: string) => readFileSync(`${FEED_DIR}${name}`, 'utf8');
 
 describe('the feed composition has no profile source', () => {
@@ -43,7 +43,7 @@ describe('the feed composition has no profile source', () => {
   it('reads published posts and nothing else', () => {
     expect(hook).toContain("from '@/api/posts'");
     expect(hook).toContain('fetchPosts(');
-    expect(hook).toContain('mergeFeed(');
+    expect(hook).not.toContain('demoFeedPosts');
   });
 
   it('does not read the profile aggregate at all', () => {
@@ -52,9 +52,10 @@ describe('the feed composition has no profile source', () => {
     expect(hook).not.toContain('@/types/profile');
   });
 
-  it('still gates demo content behind the development flag', () => {
-    // Removing a source must not weaken the other isolation guarantee.
-    expect(hook).toContain('isDemoFeedEnabled()');
+  it('does not import or merge demo feed content', () => {
+    expect(hook).not.toContain('demoFeedPosts');
+    expect(hook).not.toContain('isDemoFeedEnabled');
+    expect(hook).not.toContain('mergeFeed');
   });
 });
 

@@ -51,7 +51,7 @@ async def create_upload_session(
     Returns the session id, the chunk size the client should use, and the
     session's expiry.
     """
-    result = svc.create_session(
+    result = await svc.create_session(
         db,
         current_user,
         original_filename=data.original_filename,
@@ -83,11 +83,11 @@ async def upload_part(
                 code=ErrorCode.UNPROCESSABLE,
                 message="That chunk is too large.",
             )
-    svc.write_part(db, current_user, upload_id, part_number, body)
+    await svc.write_part(db, current_user, upload_id, part_number, body)
 
 
 @router.post("/{upload_id}/complete", status_code=status.HTTP_201_CREATED, summary="Finish an upload and create the lecture record")
-def complete_upload(
+async def complete_upload(
     upload_id: UploadId,
     data: UploadComplete,
     current_user: Uploader,
@@ -99,7 +99,7 @@ def complete_upload(
     starts background processing. Returns the lecture id once the object is
     assembled and verified.
     """
-    return svc.complete_upload(
+    return await svc.complete_upload(
         db,
         current_user,
         upload_id,
@@ -126,10 +126,10 @@ def get_upload_status(
 
 
 @router.delete("/{upload_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Cancel an upload and drop its staged parts")
-def cancel_upload(
+async def cancel_upload(
     upload_id: UploadId,
     current_user: Uploader,
     db: DbSession,
 ) -> None:
     """``DELETE /lecture-uploads/{id}`` — abandon an in-progress upload."""
-    svc.cancel_upload(db, current_user, upload_id)
+    await svc.cancel_upload(db, current_user, upload_id)

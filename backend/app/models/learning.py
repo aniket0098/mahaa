@@ -485,6 +485,11 @@ class LectureUpload(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     mime_type: Mapped[str] = mapped_column(String(100), nullable=False)
     total_size: Mapped[int] = mapped_column(BigInteger, nullable=False)
     storage_key: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    upload_id: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    multipart_parts: Mapped[list[dict] | None] = mapped_column(
+        postgresql.JSONB(),
+        nullable=True,
+    )
     status: Mapped[str] = mapped_column(
         String(40), nullable=False, server_default="pending_upload"
     )

@@ -12,6 +12,7 @@
  */
 
 import { apiClient } from '@/api/client';
+import { absoluteMediaUri } from '@/api/media';
 import type { FastApiPage, Story, StoryViewResult } from '@/types/story';
 
 interface RawStory {
@@ -186,4 +187,53 @@ export async function createStory(input: CreateStoryInput): Promise<Story> {
  */
 export async function deleteStory(storyId: string): Promise<void> {
   await apiClient.delete<void>(`/stories/${storyId}`);
+}
+
+export interface StoryViewer {
+  readonly publicId: string;
+  readonly name: string;
+  readonly avatarUrl: string | null;
+  readonly viewedAt: string;
+}
+
+export async function fetchMyStories(params?: {
+  page?: number;
+  pageSize?: number;
+}): Promise<FastApiPage<Story>> {
+  const query = new URLSearchParams();
+  if (params?.page) query.set('page', String(params.page));
+  if (params?.pageSize) query.set('page_size', String(params.pageSize));
+  const suffix = query.toString() ? `?${query}` : '';
+  const raw = await apiClient.get<FastApiPage<RawStory>>(`/stories/mine${suffix}`);
+  return {
+    items: raw.items.map(mapStory),
+    total: raw.total,
+    page: raw.page,
+    page_size: raw.page_size,
+    pages: raw.pages,
+  };
+}
+
+export async function archiveStory(storyId: string): Promise<Story> {
+  return mapStory(await apiClient.post<RawStory>(`/stories/${storyId}/archive`));
+}
+
+export async function restoreStory(storyId: string): Promise<Story> {
+  return mapStory(await apiClient.post<RawStory>(`/stories/${storyId}/restore`));
+}
+
+export async function fetchStoryViewers(storyId: string): Promise<readonly StoryViewer[]> {
+  interface RawViewer {
+    readonly public_id: string;
+    readonly name: string;
+    readonly avatar_url: string | null;
+    readonly viewed_at: string;
+  }
+  const rows = await apiClient.get<readonly RawViewer[]>(`/stories/${storyId}/viewers`);
+  return rows.map((row) => ({
+    publicId: row.public_id,
+    name: row.name,
+    avatarUrl: row.avatar_url ? absoluteMediaUri(row.avatar_url) : null,
+    viewedAt: row.viewed_at,
+  }));
 }

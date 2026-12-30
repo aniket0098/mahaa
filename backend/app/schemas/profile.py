@@ -201,6 +201,10 @@ class PrivacyRead(BaseModel):
     allow_messages: bool
     show_email: bool
     show_phone: bool
+    read_receipts_enabled: bool
+    presence_visible: bool
+    typing_visible: bool
+    last_seen_visible: bool
     updated_at: str
 
 
@@ -219,6 +223,10 @@ class PrivacyUpdate(BaseModel):
     allow_messages: bool
     show_email: bool
     show_phone: bool
+    read_receipts_enabled: bool
+    presence_visible: bool
+    typing_visible: bool
+    last_seen_visible: bool
 
 
 class PreferencesRead(BaseModel):
@@ -688,6 +696,36 @@ class LinkRead(BaseModel):
     updated_at: str
 
 
+class LinkCreate(BaseModel):
+    """``POST /profile/links`` — one external/professional link."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: str = Field(min_length=1, max_length=50)
+    label: str = Field(min_length=1, max_length=200)
+    url: str = Field(max_length=2000)
+
+    @field_validator("url")
+    @classmethod
+    def _url_is_public(cls, value: str) -> str:
+        return validate_public_url(value)
+
+
+class LinkUpdate(BaseModel):
+    """``PATCH /profile/links/{id}``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: str | None = Field(default=None, min_length=1, max_length=50)
+    label: str | None = Field(default=None, min_length=1, max_length=200)
+    url: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("url")
+    @classmethod
+    def _url_is_public(cls, value: str | None) -> str | None:
+        return validate_public_url(value)
+
+
 # --- the aggregate ----------------------------------------------------------
 
 
@@ -744,6 +782,8 @@ class PublicProfile(BaseModel):
     name: str
     role: str
     avatar_url: str | None = None
+    #: The account's cover image path (``served_at``), or None when unset.
+    cover_url: str | None = None
     #: Whether the viewer is the owner. Computed per request, so it is a field
     #: rather than a stored flag.
     is_owner: bool
@@ -785,7 +825,9 @@ __all__ = [
     "ExperienceRead",
     "ExperienceUpdate",
     "IdentityRead",
+    "LinkCreate",
     "LinkRead",
+    "LinkUpdate",
     "MeResponse",
     "Page",
     "PreferencesRead",

@@ -1,17 +1,27 @@
 from __future__ import annotations
 
-from datetime import date as _date_cls, datetime, UTC
+from datetime import UTC, datetime
+from datetime import date as _date_cls
 from uuid import UUID as _UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError, ErrorCode
-from app.models import Application, ApplicationHistory
-from app.models.enums import ApplicationStatus, CompanyMemberRole, NotificationType
-from app.schemas.application import ApplicationOut
+from app.models import Application, ApplicationHistory, Interview
+from app.models.enums import (
+    ApplicationStatus,
+    CompanyMemberRole,
+    CompanyMemberStatus,
+    NotificationType,
+    UserRole,
+)
+from app.schemas.application import (
+    ApplicationHistoryOut,
+    ApplicationOut,
+    InterviewOut,
+)
 from app.services.notifications import emit as _emit
-
 
 #: Allowed status transitions. Keys are current status; values are the set of
 #: statuses it may move to. ``withdrawn``, ``rejected`` and ``selected`` are
@@ -204,7 +214,7 @@ def create_application(
             target_type="application",
             target_id=row.id,
             title="New application received",
-            body=f"A candidate has applied to one of your opportunities.",
+            body="A candidate has applied to one of your opportunities.",
             data={
                 "opportunity_id": str(opp_id),
                 "application_id": str(row.id),
@@ -215,8 +225,54 @@ def create_application(
     return _to_out(row)
 
 
-def get_application(db: Session, application_id: str) -> ApplicationOut:
-    """Retrieve a single application by ID."""
+def _assert_application_access(
+    db: Session,
+    application: Application,
+    viewer_id: str,
+    viewer_role: UserRole,
+) -> None:
+    """Allow the applicant or an active employer member of the company."""
+    cand_id = _UUID(viewer_id)
+    if application.applicant_id == cand_id:
+        return
+    if viewer_role is not UserRole.EMPLOYER:
+        raise ApiError(
+            status_code=404,
+            code=ErrorCode.NOT_FOUND,
+            message="Application was not found.",
+        ) from None
+
+    from app.models import CompanyMember
+
+    membership = db.scalar(
+        select(CompanyMember).where(
+            CompanyMember.user_id == cand_id,
+            CompanyMember.company_id == application.opportunity.company_id,
+            CompanyMember.status == CompanyMemberStatus.ACTIVE,
+            CompanyMember.role.in_([
+                CompanyMemberRole.OWNER,
+                CompanyMemberRole.ADMIN,
+                CompanyMemberRole.RECRUITER,
+                CompanyMemberRole.HIRING_MANAGER,
+                CompanyMemberRole.VIEWER,
+            ]),
+        )
+    )
+    if membership is None:
+        raise ApiError(
+            status_code=404,
+            code=ErrorCode.NOT_FOUND,
+            message="Application was not found.",
+        ) from None
+
+
+def get_application(
+    db: Session,
+    application_id: str,
+    viewer_id: str,
+    viewer_role: UserRole,
+) -> ApplicationOut:
+    """Retrieve one authorized application by ID."""
     app_id = _UUID(application_id)
     application = db.scalar(select(Application).where(Application.id == app_id))
     if application is None:
@@ -225,6 +281,8 @@ def get_application(db: Session, application_id: str) -> ApplicationOut:
             code=ErrorCode.NOT_FOUND,
             message="Application was not found.",
         ) from None
+
+    _assert_application_access(db, application, viewer_id, viewer_role)
     return _to_out(application)
 
 
@@ -307,6 +365,8 @@ def list_employer_applications(
 def list_application_history(
     db: Session,
     application_id: str,
+    viewer_id: str,
+    viewer_role: UserRole,
 ) -> list[ApplicationHistoryOut]:
     """List the status-change history for one application.
 
@@ -316,6 +376,14 @@ def list_application_history(
     from app.schemas.application import ApplicationHistoryOut
 
     app_id = _UUID(application_id)
+    application = db.scalar(select(Application).where(Application.id == app_id))
+    if application is None:
+        raise ApiError(
+            status_code=404,
+            code=ErrorCode.NOT_FOUND,
+            message="Application was not found.",
+        ) from None
+    _assert_application_access(db, application, viewer_id, viewer_role)
     history = db.scalars(
         select(ApplicationHistory)
         .where(ApplicationHistory.application_id == app_id)
@@ -338,6 +406,8 @@ def list_application_history(
 def update_application(
     db: Session,
     application_id: str,
+    viewer_id: str,
+    viewer_role: UserRole,
     status: ApplicationStatus | None = None,
     interview_date: str | None = None,
     interview_feedback: str | None = None,
@@ -362,7 +432,8 @@ def update_application(
 
     changed_by = _UUID(changed_by_id) if changed_by_id else None
 
-    if status is not None and status != application.status:
+    previous_status = application.status
+    if status is not None and status != previous_status:
         # Validate the transition.
         if not _transition_allowed(application.status, status):
             raise ApiError(
@@ -386,7 +457,7 @@ def update_application(
         application.status = status
 
     # Notify the candidate of status changes (employer-initiated transitions).
-    if status is not None and status != application.status:
+    if status is not None and status != previous_status:
         _emit(
             db,
             recipient_id=application.applicant_id,
@@ -487,7 +558,7 @@ def withdraw_application(db: Session, application_id: str, applicant_id: str) ->
             target_type="application",
             target_id=application.id,
             title="Application withdrawn",
-            body=f"A candidate has withdrawn their application.",
+            body="A candidate has withdrawn their application.",
             data={
                 "opportunity_id": str(application.opportunity_id),
                 "application_id": str(application.id),
@@ -504,7 +575,9 @@ def withdraw_application(db: Session, application_id: str, applicant_id: str) ->
 def list_interviews(
     db: Session,
     application_id: str,
-) -> list["InterviewOut"]:
+    viewer_id: str,
+    viewer_role: UserRole,
+) -> list[InterviewOut]:
     """List interviews for one application.
 
     Access-controlled at the endpoint level.
@@ -512,6 +585,14 @@ def list_interviews(
     from app.schemas.application import InterviewOut
 
     app_id = _UUID(application_id)
+    application = db.scalar(select(Application).where(Application.id == app_id))
+    if application is None:
+        raise ApiError(
+            status_code=404,
+            code=ErrorCode.NOT_FOUND,
+            message="Application was not found.",
+        ) from None
+    _assert_application_access(db, application, viewer_id, viewer_role)
     interviews = db.scalars(
         select(Interview)
         .where(Interview.application_id == app_id)
@@ -608,7 +689,7 @@ def schedule_interview(
         target_type="application",
         target_id=app_id,
         title="Interview scheduled",
-        body=f"An interview has been scheduled for your application.",
+        body="An interview has been scheduled for your application.",
         data={
             "application_id": str(app_id),
             "interview_id": str(interview.id),

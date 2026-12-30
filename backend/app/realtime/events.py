@@ -112,6 +112,60 @@ class EventType:
     CALL_ACCEPTED = "call.accepted"
     CALL_ENDED = "call.ended"
 
+    #: Phase 38C/38D — advanced messaging. Each is a *notification that something
+    #: committed* to the conversation's **other** member(s), derived from
+    #: membership, never from the request. The payloads carry identifiers, the
+    #: affected ids and the minimal delta the client needs to update one cached
+    #: bubble; REST stays the authority and is what a reconnect catch-up refetches.
+    #:
+    #: ``message.deleted`` closes a gap the earlier phases left: a soft delete
+    #: changes what the *other* side sees ("This message was deleted"), so without
+    #: an event a reader keeps the old text until the next focus or poll.
+    #: ``message.reaction_added`` / ``_removed`` carry the message id, the emoji and
+    #: the reactor, so the client can update the grouped chips without re-reading
+    #: the whole page. ``message.pinned`` / ``_unpinned`` carry the pin so the
+    #: header banner appears or clears for every member. ``message.forwarded``
+    #: announces a forwarded copy to the **target** conversation's members (the
+    #: source conversation is never told).
+    MESSAGE_DELETED = "message.deleted"
+    MESSAGE_REACTION_ADDED = "message.reaction_added"
+    MESSAGE_REACTION_REMOVED = "message.reaction_removed"
+    MESSAGE_PINNED = "message.pinned"
+    MESSAGE_UNPINNED = "message.unpinned"
+    MESSAGE_FORWARDED = "message.forwarded"
+
+    #: Phase 38E — group conversations. Each is *targeted* at the members who may
+    #: see the change, derived from membership, never broadcast. ``conversation.updated``
+    #: announces a change to a group's information (name/description/avatar);
+    #: ``conversation.member_added`` / ``_removed`` announce a membership change.
+    #: They carry identifiers and the minimal delta — the client invalidates the
+    #: conversation's own keys and lets REST supply the authoritative member list.
+    CONVERSATION_UPDATED = "conversation.updated"
+    CONVERSATION_MEMBER_ADDED = "conversation.member_added"
+    CONVERSATION_MEMBER_REMOVED = "conversation.member_removed"
+    CONVERSATION_MEMBER_ROLE_CHANGED = "conversation.member_role_changed"
+    CONVERSATION_MEMBER_LEFT = "conversation.member_left"
+    CONVERSATION_OWNERSHIP_TRANSFERRED = "conversation.ownership_transferred"
+
+    #: Phase 38G — delivery and ephemeral signalling.
+    #:
+    #: ``message.delivered`` is sent to the **sender** when a recipient's
+    #: authenticated client acknowledges receipt — the difference between "sent"
+    #: (server persisted) and "delivered" (a recipient client has it).
+    #:
+    #: ``typing.started`` / ``typing.stopped`` are **ephemeral**: they are relayed
+    #: to the conversation's other members and never persisted as a message. A
+    #: ``typing.stopped`` is derived on the client from a short timeout as well, so
+    #: a lost stop frame cannot leave a permanent "… is typing" line.
+    #:
+    #: ``presence.changed`` reports a member going online or offline to the people
+    #: who share a conversation with them, honouring the member's own presence
+    #: preference. It is targeted, never a broadcast.
+    MESSAGE_DELIVERED = "message.delivered"
+    TYPING_STARTED = "typing.started"
+    TYPING_STOPPED = "typing.stopped"
+    PRESENCE_CHANGED = "presence.changed"
+
 
 #: Every type this build can produce. An inbound event outside this set is
 #: rejected rather than forwarded, so a future publisher cannot accidentally
@@ -124,6 +178,22 @@ KNOWN_EVENT_TYPES: frozenset[str] = frozenset(
         EventType.SYSTEM_ERROR,
         EventType.MESSAGE_CREATED,
         EventType.MESSAGE_UPDATED,
+        EventType.MESSAGE_DELETED,
+        EventType.MESSAGE_REACTION_ADDED,
+        EventType.MESSAGE_REACTION_REMOVED,
+        EventType.MESSAGE_PINNED,
+        EventType.MESSAGE_UNPINNED,
+        EventType.MESSAGE_FORWARDED,
+        EventType.CONVERSATION_UPDATED,
+        EventType.CONVERSATION_MEMBER_ADDED,
+        EventType.CONVERSATION_MEMBER_REMOVED,
+        EventType.CONVERSATION_MEMBER_ROLE_CHANGED,
+        EventType.CONVERSATION_MEMBER_LEFT,
+        EventType.CONVERSATION_OWNERSHIP_TRANSFERRED,
+        EventType.MESSAGE_DELIVERED,
+        EventType.TYPING_STARTED,
+        EventType.TYPING_STOPPED,
+        EventType.PRESENCE_CHANGED,
         EventType.CONVERSATION_READ,
         EventType.NOTIFICATION_CREATED,
         EventType.POST_CREATED,

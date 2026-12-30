@@ -45,6 +45,10 @@ import { ApiError } from '@/api/errors';
 import { queryKeys } from '@/api/queryKeys';
 import { fetchPublicProfile } from '@/api/users';
 import {
+  invalidateConnections,
+  type ConnectionCacheScope,
+} from '@/features/connection/connectionCache';
+import {
   derivePersonConnectionState,
   isSelf,
   personAction,
@@ -97,8 +101,11 @@ export function usePersonConnection(
   // Wall-clock of the last successful send; see the module comment for why.
   const [sentAt, setSentAt] = useState(0);
 
+  // Every connection verb refreshes the shared cache families through the one
+  // helper, so a search suggestion, the profile and the Connections screen can
+  // never disagree about the same relationship (see `connectionCache`).
   const invalidate = useCallback(
-    () => void queryClient.invalidateQueries({ queryKey: queryKeys.connectionsRoot }),
+    (scope: ConnectionCacheScope = {}) => invalidateConnections(queryClient, scope),
     [queryClient],
   );
 
@@ -110,23 +117,28 @@ export function usePersonConnection(
     },
     onSuccess: () => {
       setSentAt(Date.now());
+      // A send creates a notification for the *other* person, so the caller's own
+      // inbox does not move — only the relationship rows do.
       invalidate();
     },
   });
 
   const cancelMutation = useMutation({
     mutationFn: (id: string) => cancelConnection(id),
-    onSuccess: invalidate,
+    onSuccess: () => invalidate(),
   });
 
+  // Accepting settles the request the caller was *notified* about and makes the
+  // pair messageable, so the inbox, its count and the conversation list all move.
   const acceptMutation = useMutation({
     mutationFn: (id: string) => acceptConnection(id),
-    onSuccess: invalidate,
+    onSuccess: () => invalidate({ notifications: true, messaging: true }),
   });
 
+  // Declining settles the notification and leaves no messageable relationship.
   const declineMutation = useMutation({
     mutationFn: (id: string) => declineConnection(id),
-    onSuccess: invalidate,
+    onSuccess: () => invalidate({ notifications: true }),
   });
 
   // Hold "Requested" through the pre-refetch window so the button cannot flicker.

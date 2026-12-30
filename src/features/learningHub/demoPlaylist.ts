@@ -9,8 +9,6 @@
  * course. Source URLs and attribution are documented in the feature report.
  */
 
-import type { CourseLecture } from '@/types/course';
-
 export const DEMO_PLAYLIST_ID = 'demo-web-dev-foundations';
 
 export interface DemoPlaylistLecture {

@@ -79,13 +79,32 @@ export function badgeAccessibilityLabel(count: number | null | undefined): strin
  * nothing to act on rather than as an error, because the client has no other
  * source that would not be a guess.
  */
-export function notificationAction(notification: Notification): NotificationAction {
+export function notificationAction(
+  notification: Notification,
+  connections?: readonly Connection[] | null,
+): NotificationAction {
   if (notification.type !== 'connection_request') {
     return { kind: 'none', enabled: false, connectionId: null };
   }
   const raw = notification.data?.connection_id;
   if (typeof raw !== 'string' || raw.length === 0) {
     return { kind: 'none', enabled: false, connectionId: null };
+  }
+  // **A settled request stops being actionable.** The inbox keeps the row — it is
+  // history, not a queue entry — but once the connection it names is no longer
+  // `pending` (accepted, declined, cancelled or removed) an Accept button would
+  // be a dead control whose only possible answer is a 409. Handing in the
+  // caller's own connection rows is what lets both the row and the
+  // "Requests (n)" count fall back to zero after a resolution.
+  //
+  // When the list has not loaded yet the request is still offered: that is the
+  // safe direction, because the server refuses a request that is already
+  // settled, and hiding a genuinely live one would be the worse error.
+  if (connections) {
+    const row = connections.find((entry) => entry.id === raw);
+    if (row && row.status !== 'pending') {
+      return { kind: 'none', enabled: false, connectionId: raw };
+    }
   }
   return { kind: 'accept', enabled: true, connectionId: raw };
 }
@@ -145,7 +164,6 @@ export function notificationSubtitle(notification: Notification): string {
 /** The three buckets the inbox can be split into. */
 export type NotificationCategory = 'requests' | 'messages' | 'activity';
 
-const REQUESTABLE_TYPES = new Set<string>(['connection_request', 'connection_accepted']);
 
 /**
  * Bucket a notification by what it means to the caller. Only a pending
@@ -177,10 +195,14 @@ export function filterNotificationsByCategory(
 }
 
 /**
- * The notification rows still waiting on the caller. A `connection_request` is
- * "pending" only while its connection is still unresolved on the server — once
- * the counterpart accepts or rejects, the row ceases to be actionable (a 409
- * would otherwise block the real resolution).
+ * The notification rows still waiting on the caller.
+ *
+ * A `connection_request` is "pending" only while its connection is still
+ * unresolved on the server — once the counterpart accepts or rejects, the row
+ * ceases to be actionable (a 409 would otherwise block the real resolution). The
+ * decision is delegated to {@link notificationAction}, which is the one place
+ * that knows how a resolved request is recognised, so the count and the buttons
+ * can never disagree about which rows are still live.
  */
 export function pendingActionableIds(
   notifications: readonly Notification[],
@@ -189,8 +211,7 @@ export function pendingActionableIds(
   const ids = new Set<string>();
   for (const notification of notifications) {
     if (notification.type !== 'connection_request') continue;
-    const action = notificationAction(notification);
-    if (action.enabled) ids.add(notification.id);
+    if (notificationAction(notification, connections).enabled) ids.add(notification.id);
   }
   return [...ids];
 }

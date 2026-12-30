@@ -165,6 +165,7 @@ describe('route files on disk', () => {
     for (const group of GROUPS) {
       for (const file of walk(`${APP_DIR}/${group}`)) {
         if (file.endsWith('_layout.tsx')) continue;
+        if (/\.test\.tsx?$/.test(file)) continue;
         const relative = file
           .slice(`${APP_DIR}/${group}/`.length)
           .replace(/\\/g, '/')
@@ -264,14 +265,20 @@ describe('stage screens', () => {
    * asserted here.
    */
   it('resolves the stage screen back action from the role, not a fixed path', () => {
+    // The role->home resolution lives in the shared `BackButton` (see its
+    // docstring), so *that* is the file this asserts. It used to read the
+    // `app/` **directory**, which `readFileSync` rejects with EISDIR — so the
+    // test errored instead of checking anything.
     const back = readFileSync(
-      fileURLToPath(new URL('../app', import.meta.url).toString()),
+      fileURLToPath(new URL('../components/ui/BackButton.tsx', import.meta.url).toString()),
       'utf8',
     );
     expect(back).toContain('homePathForRole(principal?.role');
 
     const stage = readFileSync(
-      fileURLToPath(new URL('../app', import.meta.url).toString()),
+      fileURLToPath(
+        new URL('../features/stages/StageScreen.tsx', import.meta.url).toString(),
+      ),
       'utf8',
     );
     // The control is delegated, not re-implemented, so the role logic cannot
@@ -289,7 +296,9 @@ describe('stage screens', () => {
    */
   it('always renders a back control, so a stage screen is never a dead end', () => {
     const stage = readFileSync(
-      fileURLToPath(new URL('../app', import.meta.url).toString()),
+      fileURLToPath(
+        new URL('../features/stages/StageScreen.tsx', import.meta.url).toString(),
+      ),
       'utf8',
     );
     expect(stage).toContain('<BackButton />');

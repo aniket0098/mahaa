@@ -48,6 +48,28 @@ export const messagingQueryKeys = {
   conversation: (conversationId: string) => ['conversations', conversationId] as const,
   messages: (conversationId: string) =>
     ['conversations', conversationId, 'messages'] as const,
+  /**
+   * One thread's pins (Phase 38D). Nested under the conversation so a targeted
+   * invalidation of `conversation(id)` also covers it where that is right, while a
+   * pin event can refresh just this key.
+   */
+  pins: (conversationId: string) => ['conversations', conversationId, 'pins'] as const,
+  /**
+   * One in-thread search's results (Phase 38D). Keyed by the *debounced* query, so
+   * typing does not overwrite a previous result set with a half-typed one, and two
+   * queries live side by side in the cache rather than racing.
+   */
+  search: (conversationId: string, query: string) =>
+    ['conversations', conversationId, 'search', query] as const,
+  /**
+   * A conversation's members-with-roles (Phase 38E). Nested under the conversation
+   * so a membership or information event can refresh exactly this key.
+   */
+  members: (conversationId: string) =>
+    ['conversations', conversationId, 'members'] as const,
+  /** A conversation's membership history (Phase 38E). */
+  history: (conversationId: string) =>
+    ['conversations', conversationId, 'history'] as const,
 };
 
 /**
@@ -151,6 +173,76 @@ export function onCallEnded(listener: CallListener<CallEndedPayload>): () => voi
 }
 
 function notifyCall<T>(listeners: Set<CallListener<T>>, payload: T): void {
+  for (const listener of listeners) {
+    try {
+      listener(payload);
+    } catch {
+      // One throwing screen must not stop the others.
+    }
+  }
+}
+
+/**
+ * Phase 38G ephemeral routing — typing, presence and delivery.
+ *
+ * None of these belongs in the query cache: typing is not content, presence is a
+ * transient fact, and a delivery acknowledgement changes a *bubble's* indicator
+ * (which the thread screen owns) more precisely than a refetch would. So they are
+ * pub/sub, exactly like the call events: the bridge parses and validates the
+ * frame, and a mounted screen decides what to do.
+ */
+export type TypingPayload = {
+  conversationId: string;
+  typerUserId: string;
+  typing: boolean;
+};
+
+export type PresencePayload = {
+  userId: string;
+  online: boolean;
+  lastSeenAt: string | null;
+};
+
+export type DeliveredPayload = {
+  conversationId: string;
+  messageId: string;
+  deliveredToUserId: string;
+};
+
+type EphemeralListener<T> = (payload: T) => void;
+
+const typingListeners = new Set<EphemeralListener<TypingPayload>>();
+const presenceListeners = new Set<EphemeralListener<PresencePayload>>();
+const deliveredListeners = new Set<EphemeralListener<DeliveredPayload>>();
+
+/** Observe `typing.started` / `typing.stopped`. Returns an unsubscribe fn. */
+export function onTyping(listener: EphemeralListener<TypingPayload>): () => void {
+  typingListeners.add(listener);
+  return () => {
+    typingListeners.delete(listener);
+  };
+}
+
+/** Observe `presence.changed`. Returns an unsubscribe fn. */
+export function onPresence(listener: EphemeralListener<PresencePayload>): () => void {
+  presenceListeners.add(listener);
+  return () => {
+    presenceListeners.delete(listener);
+  };
+}
+
+/** Observe `message.delivered`. Returns an unsubscribe fn. */
+export function onDelivered(listener: EphemeralListener<DeliveredPayload>): () => void {
+  deliveredListeners.add(listener);
+  return () => {
+    deliveredListeners.delete(listener);
+  };
+}
+
+function notifyEphemeral<T>(
+  listeners: Set<EphemeralListener<T>>,
+  payload: T,
+): void {
   for (const listener of listeners) {
     try {
       listener(payload);
@@ -291,6 +383,18 @@ export function applyRealtimeEvent(event: RealtimeEvent): boolean {
       void queryClient.invalidateQueries({
         queryKey: notificationQueryKeys.unreadCount,
       });
+      // A *connection* notification is the only realtime signal that the caller's
+      // relationship rows changed — a new request arrived, or somebody accepted
+      // one. There is no dedicated business event for a connection (only the
+      // transport's `connection.opened`/`closed`), and the notification payload
+      // carries its own `type`, so that type is what tells the bridge to refresh
+      // the same `['connections']` family the Connections screen, the search
+      // suggestions and a public profile all read. Without it a request would
+      // reach the bell but not the list it belongs to until the next focus.
+      const connectionType = str(event.payload.type);
+      if (connectionType === 'connection_request' || connectionType === 'connection_accepted') {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.connectionsRoot });
+      }
       return true;
     }
 
@@ -326,6 +430,79 @@ export function applyRealtimeEvent(event: RealtimeEvent): boolean {
       // Nothing to refetch: the server told us the transport had a problem, not
       // that our data is stale. Reporting it is a later phase's job.
       return false;
+
+    // --- Phase 38E: group information and membership -----------------------
+    case 'conversation.updated':
+    case 'conversation.member_added':
+    case 'conversation.member_removed':
+    case 'conversation.member_role_changed':
+    case 'conversation.member_left':
+    case 'conversation.ownership_transferred': {
+      const conversationId = str(event.payload.conversation_id);
+      if (!conversationId) return false;
+      // A membership or information change moves the member list, the history and
+      // the thread's own header. All nested under the conversation, so a mounted
+      // screen refetches exactly what it shows.
+      void queryClient.invalidateQueries({
+        queryKey: messagingQueryKeys.conversation(conversationId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: messagingQueryKeys.members(conversationId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: messagingQueryKeys.history(conversationId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: messagingQueryKeys.conversations,
+      });
+      return true;
+    }
+
+    // --- Phase 38G: delivery, typing, presence -----------------------------
+    case 'message.delivered': {
+      const conversationId = str(event.payload.conversation_id);
+      const messageId = str(event.payload.message_id);
+      const deliveredToUserId = str(event.payload.delivered_to_user_id);
+      if (!conversationId || !messageId || !deliveredToUserId) return false;
+      // The per-bubble indicator is the thread screen's to paint; the list's
+      // delivery *aggregate* is server-derived, so only that key refetches.
+      notifyEphemeral(deliveredListeners, {
+        conversationId,
+        messageId,
+        deliveredToUserId,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: messagingQueryKeys.conversation(conversationId),
+      });
+      return true;
+    }
+    case 'typing.started':
+    case 'typing.stopped': {
+      const conversationId = str(event.payload.conversation_id);
+      const typerUserId = str(event.payload.typer_user_id);
+      if (!conversationId || !typerUserId) return false;
+      // Ephemeral — nothing is written to the cache. A mounted thread shows the
+      // line; there is no REST state to reconcile.
+      notifyEphemeral(typingListeners, {
+        conversationId,
+        typerUserId,
+        typing: event.event_type === 'typing.started',
+      });
+      return true;
+    }
+    case 'presence.changed': {
+      const userId = str(event.payload.user_id);
+      if (!userId) return false;
+      const lastSeen = event.payload.last_seen_at;
+      notifyEphemeral(presenceListeners, {
+        userId,
+        online: event.payload.online === true,
+        lastSeenAt:
+          typeof lastSeen === 'string' && lastSeen.length > 0 ? lastSeen : null,
+      });
+      return true;
+    }
+
     case 'connection.opened':
     case 'connection.closed':
     case 'system.ping':

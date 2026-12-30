@@ -127,6 +127,40 @@ class ConnectionStatus(StrEnum):
     CANCELED = "canceled"
 
 
+class ConversationKind(StrEnum):
+    """``conversations.kind`` — Phase 38E.
+
+    A conversation is either a **direct** 1:1 thread or a **group**. The column
+    is the discriminator that the earlier phases left implicit in
+    ``conversations.direct_key``: a direct thread has a ``min:max`` key, a group
+    has a NULL key. Making it an explicit, CHECK-constrained column means the two
+    kinds can never be confused by a query that forgot to look at ``direct_key``,
+    and it is what a client switches on to decide whether to show a name/avatar
+    (group) or the other person (direct).
+    """
+
+    DIRECT = "direct"
+    GROUP = "group"
+
+
+class ConversationRole(StrEnum):
+    """``conversation_members.role`` — Phase 38E.
+
+    Three server-authoritative roles. The names are the stored values so the wire
+    format and the database agree with no translation table to drift.
+
+    ``OWNER`` is exactly one per group (the creator). ``ADMIN`` is granted by an
+    owner. ``MEMBER`` is the default. A **direct** conversation keeps every member
+    at ``MEMBER`` unless a direct-message policy grants otherwise — the role column
+    is meaningful only on a group, but it exists on every row so the read model has
+    one shape.
+    """
+
+    OWNER = "owner"
+    ADMIN = "admin"
+    MEMBER = "member"
+
+
 class NotificationType(StrEnum):
     """``notifications.type`` — the V1 registry, exactly as §13.1 enumerates it.
 
@@ -160,6 +194,8 @@ class NotificationType(StrEnum):
     CONNECTION_REQUEST = "connection_request"
     CONNECTION_ACCEPTED = "connection_accepted"
     MESSAGE = "message"
+    INCOMING_CALL = "incoming_call"
+    MISSED_CALL = "missed_call"
     #: Always available — no domain dependency (§13.1). ``actor_id`` is null on
     #: one of these, which is the only way to reach §13.2's "not shown" state.
     SYSTEM = "system"

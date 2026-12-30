@@ -79,6 +79,10 @@ export function replacePrivacy(body: PrivacyUpdate): Promise<PrivacyRead> {
       allow_messages: body.allow_messages,
       show_email: body.show_email,
       show_phone: body.show_phone,
+      read_receipts_enabled: body.read_receipts_enabled,
+      presence_visible: body.presence_visible,
+      typing_visible: body.typing_visible,
+      last_seen_visible: body.last_seen_visible,
     },
   });
 }

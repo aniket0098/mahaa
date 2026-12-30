@@ -43,6 +43,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
@@ -55,6 +56,7 @@ from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, CreatedAtMixin, UUIDPrimaryKeyMixin
+from app.models.enums import ConversationKind, ConversationRole, pg_enum
 
 
 class Conversation(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
@@ -62,6 +64,18 @@ class Conversation(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
 
     __tablename__ = "conversations"
     __table_args__ = (
+        # Phase 38E — a group must have a name; a direct thread must not have a
+        # ``direct_key`` of NULL and a group must. The two constraints are what
+        # make "kind" trustworthy: a row cannot claim to be a group with no title,
+        # and a direct thread cannot lose its pair identity.
+        CheckConstraint(
+            "kind <> 'group' OR (title IS NOT NULL AND length(btrim(title)) > 0)",
+            name="group_requires_title",
+        ),
+        CheckConstraint(
+            "(kind = 'direct') = (direct_key IS NOT NULL)",
+            name="direct_key_matches_kind",
+        ),
         {"comment": "One thread. direct_key makes it 1:1 in V1; NULL allows groups."},
     )
 
@@ -69,6 +83,26 @@ class Conversation(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     #: an orphan nobody can name or clean up.
     created_by: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    #: Phase 38E — ``direct`` or ``group``. Defaulted so every pre-existing 1:1
+    #: row is correct without a backfill; ``server_default`` is the string the
+    #: CHECK constraint compares against.
+    kind: Mapped[ConversationKind] = mapped_column(
+        pg_enum(ConversationKind, "conversation_kind"),
+        nullable=False,
+        server_default=ConversationKind.DIRECT.value,
+        default=ConversationKind.DIRECT,
+    )
+    #: Phase 38E — a group's name. NULL for a direct thread (the client shows the
+    #: other participant instead). The CHECK above forbids a group without one.
+    title: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    #: Phase 38E — a group's description. Optional always.
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    #: Phase 38E — a group's avatar, a ``media_assets`` row owned by the creator.
+    #: No FK, exactly like ``messages.media_id``: the media phase owns the table
+    #: and authorises reads through ``media.serve``.
+    image_media_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), nullable=True
     )
     last_message_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
@@ -128,9 +162,28 @@ class ConversationMember(Base):
     joined_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+    #: Phase 38E — ``owner`` / ``admin`` / ``member``. Server-authoritative; the
+    #: default is ``member`` so an ordinary join and every pre-existing row are
+    #: correct without a backfill. The creator of a group is written ``owner``.
+    role: Mapped[ConversationRole] = mapped_column(
+        pg_enum(ConversationRole, "conversation_role"),
+        nullable=False,
+        server_default=ConversationRole.MEMBER.value,
+        default=ConversationRole.MEMBER,
+    )
     #: A pointer, not a per-message boolean (§7.4): a read receipt is one row
     #: update rather than N. No FK — see the module docstring.
     last_read_message_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), nullable=True
+    )
+    #: Phase 38G — the *delivered* pointer, the mirror of ``last_read_message_id``
+    #: one step earlier in the lifecycle. It advances when this member's
+    #: authenticated client acknowledges receipt (a socket reconnect, opening the
+    #: thread, or a poll), which is what lets a sender distinguish **sent**
+    #: (server persisted) from **delivered** (a recipient client saw it). It may
+    #: lag ``last_read_message_id`` and is monotonic. No FK, for the same reason
+    #: the read pointer has none.
+    delivered_message_id: Mapped[uuid.UUID | None] = mapped_column(
         PGUUID(as_uuid=True), nullable=True
     )
     #: Stored per §14.6. V1 has no route that changes them; they are the caller's
@@ -201,6 +254,22 @@ class Message(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
         PGUUID(as_uuid=True), nullable=True
     )
     client_message_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    #: Phase 38D — a self-referential pointer to the message this one answers.
+    #: ``SET NULL`` on delete: removing the original must not delete the reply.
+    #: The read model resolves it to a short reference, or reports it as
+    #: "original unavailable" when the pointer has been cleared or the target is a
+    #: tombstone. It is a real foreign key rather than a client-side id so the
+    #: relationship is preserved across paging, reconnect and a device change.
+    reply_to_message_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("messages.id", ondelete="SET NULL"), nullable=True
+    )
+    #: Phase 38D — set when this row was created by forwarding another message.
+    #: ``SET NULL`` so the forwarded copy outlives the original; the read model
+    #: only needs to know *that* it is a forward (the honest indicator), never to
+    #: re-resolve the source. NULL means "not a forward".
+    forwarded_from_message_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("messages.id", ondelete="SET NULL"), nullable=True
+    )
     #: Present so a future edit has a place to live; V1 has no edit route, and the
     #: schema does not pretend otherwise by omitting it.
     edited_at: Mapped[datetime | None] = mapped_column(
@@ -215,4 +284,152 @@ class Message(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
 
     conversation: Mapped["Conversation"] = relationship(back_populates="messages")
     sender: Mapped["User"] = relationship(foreign_keys=[sender_id])  # noqa: F821
+
+
+class MessageReaction(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
+    """One emoji one member placed on one message — Phase 38D.
+
+    The composite uniqueness ``(message_id, user_id, emoji)`` **is** the rule
+    "one reaction per user per message per emoji": a duplicate tap is a
+    primary-key-class violation the database stops even when two devices race,
+    so the service can treat a lost race as "already reacted" rather than
+    surfacing an integrity error to a person.
+
+    Both foreign keys are **CASCADE**: a reaction has no meaning without its
+    message, and a deleted account's reactions go with it. ``emoji`` is bounded
+    to 16 characters — the reaction set is a fixed, curated whitelist enforced in
+    the service, and a bounded column stops an oversized payload at the schema
+    boundary too.
+    """
+
+    __tablename__ = "message_reactions"
+    __table_args__ = (
+        UniqueConstraint(
+            "message_id",
+            "user_id",
+            "emoji",
+            name="uq_message_reactions_message_id_user_id_emoji",
+        ),
+        # The read path is "every reaction on these messages", so the message id
+        # leads. The unique constraint above already covers it as a prefix, but a
+        # named single-column index is what the query plan names and what the
+        # downgrade drops explicitly.
+        Index("ix_message_reactions_message_id", "message_id"),
+    )
+
+    message_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("messages.id", ondelete="CASCADE"), nullable=False
+    )
+    #: Always ``current_user.id``. Never taken from a request body.
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    emoji: Mapped[str] = mapped_column(String(16), nullable=False)
+
+    message: Mapped["Message"] = relationship()  # noqa: F821
+    user: Mapped["User"] = relationship()  # noqa: F821
+
+
+class PinnedMessage(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
+    """One message pinned in one conversation — Phase 38D.
+
+    ``(conversation_id, message_id)`` is UNIQUE, so pinning is idempotent: a
+    second pin of the same message is the same row, not a second one.
+
+    ``pinned_by`` is **RESTRICT**: the pin is an attribution, and an account that
+    pinned something cannot be hard-deleted out from under the record. Both the
+    conversation and the message it points at are **CASCADE**: a pin cannot
+    outlive the conversation that holds it or the message it marks.
+
+    The index is ``(conversation_id, pinned_at DESC)`` so "the pins for this
+    thread, newest first" is an index walk — the only read the header banner and
+    the pin list perform.
+    """
+
+    __tablename__ = "pinned_messages"
+    __table_args__ = (
+        UniqueConstraint(
+            "conversation_id",
+            "message_id",
+            name="uq_pinned_messages_conversation_id_message_id",
+        ),
+        Index(
+            "ix_pinned_messages_conversation_id_pinned_at",
+            "conversation_id",
+            "pinned_at",
+        ),
+    )
+
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False
+    )
+    message_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("messages.id", ondelete="CASCADE"), nullable=False
+    )
+    pinned_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    pinned_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    message: Mapped["Message"] = relationship()  # noqa: F821
+    pinned_by_user: Mapped["User"] = relationship(foreign_keys=[pinned_by])  # noqa: F821
+
+
+class ConversationMemberEvent(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
+    """One membership change in a group conversation — Phase 38E.
+
+    An **append-only audit** of who did what: ``added``, ``removed``, ``left``,
+    ``role_changed``. The current membership lives in ``conversation_members``
+    (the composite PK *is* the rule); this table records *history* — "Alex added
+    Priya", "Sam was promoted to admin" — which the group info screen shows and
+    which a dispute needs after the fact.
+
+    ``actor_id`` is **SET NULL** so the log outlives an account that was removed
+    from the platform: the event still says *that* somebody was added, even once
+    the person who added them is gone. ``conversation_id`` is CASCADE — a log for a
+    conversation that no longer exists has nowhere to be shown. ``subject_id`` is
+    the member the event is about and is also SET NULL for the same reason.
+
+    The index is ``(conversation_id, created_at, id)`` — the only read is "this
+    group's history, oldest first", which is an index walk.
+    """
+
+    __tablename__ = "conversation_member_events"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('added', 'removed', 'left', 'role_changed')",
+            name="kind_is_known",
+        ),
+        Index(
+            "ix_conversation_member_events_conversation_id_created_at_id",
+            "conversation_id",
+            "created_at",
+            "id",
+        ),
+        {"comment": "Append-only membership history for a group (Phase 38E)."},
+    )
+
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False
+    )
+    #: Who performed the change. SET NULL so the log survives an account removal.
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    #: The member the change is about. SET NULL for the same reason.
+    subject_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    #: ``added`` | ``removed`` | ``left`` | ``role_changed`` — CHECK-constrained.
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    #: The new role on a ``role_changed`` event, or the role the subject held when
+    #: they were added/removed. Free text (bounded) rather than an enum column
+    #: because it is an audit snapshot, not a live permission.
+    role: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
+    actor: Mapped["User | None"] = relationship(foreign_keys=[actor_id])  # noqa: F821
+    subject: Mapped["User | None"] = relationship(foreign_keys=[subject_id])  # noqa: F821
+
 

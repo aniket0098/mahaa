@@ -33,6 +33,7 @@ import {
   cancelConnection,
   declineConnection,
   listConnections,
+  removeConnection,
 } from '@/api/connections';
 import { ApiError } from '@/api/errors';
 import { openConversation } from '@/api/messages';
@@ -45,6 +46,10 @@ import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import { StatusBanner } from '@/components/ui/StatusBanner';
+import {
+  invalidateConnections,
+  type ConnectionCacheScope,
+} from '@/features/connection/connectionCache';
 import { partitionConnections } from '@/features/connection/connectionList';
 import { formatRequestTime } from '@/features/messages/messageSections';
 import { spacing } from '@/theme/tokens';
@@ -58,14 +63,22 @@ export default function ConnectionsScreen() {
   const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rowError, setRowError] = useState<RowError>(null);
+  // The accepted row's Remove affordance is two-step: the first tap asks, the
+  // second performs. A destructive action that fired on one tap in a scrolling
+  // list would be too easy to trigger by accident.
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
 
   const rows = useQuery({
     queryKey: queryKeys.connections(),
     queryFn: () => listConnections(),
   });
 
+  // One helper decides which cache families a transition touches, so accepting a
+  // request here refreshes exactly what it changes everywhere else too — the
+  // notification inbox, its count, and the conversation list (see
+  // `features/connection/connectionCache`).
   const invalidate = useCallback(
-    () => void queryClient.invalidateQueries({ queryKey: queryKeys.connectionsRoot }),
+    (scope: ConnectionCacheScope = {}) => invalidateConnections(queryClient, scope),
     [queryClient],
   );
 
@@ -92,7 +105,9 @@ export default function ConnectionsScreen() {
     onMutate: (id) => setBusyId(id),
     onSuccess: () => {
       setRowError(null);
-      invalidate();
+      // An accept settles a notification the caller was shown and makes the pair
+      // messageable, so the inbox, its count and the conversation list refresh too.
+      invalidate({ notifications: true, messaging: true });
     },
     onError: (error, id) => onMutationError(id, error),
     onSettled: () => setBusyId(null),
@@ -103,7 +118,7 @@ export default function ConnectionsScreen() {
     onMutate: (id) => setBusyId(id),
     onSuccess: () => {
       setRowError(null);
-      invalidate();
+      invalidate({ notifications: true });
     },
     onError: (error, id) => onMutationError(id, error),
     onSettled: () => setBusyId(null),
@@ -115,6 +130,21 @@ export default function ConnectionsScreen() {
     onSuccess: () => {
       setRowError(null);
       invalidate();
+    },
+    onError: (error, id) => onMutationError(id, error),
+    onSettled: () => setBusyId(null),
+  });
+
+  // Removing an accepted connection is the only verb that revokes messageability,
+  // so the conversation list is refreshed with it. The server deletes the row
+  // (there is no `removed` state), and a failure leaves the row and its message.
+  const removeMutation = useMutation({
+    mutationFn: (id: string) => removeConnection(id),
+    onMutate: (id) => setBusyId(id),
+    onSuccess: () => {
+      setRowError(null);
+      setConfirmRemoveId(null);
+      invalidate({ messaging: true });
     },
     onError: (error, id) => onMutationError(id, error),
     onSettled: () => setBusyId(null),
@@ -234,7 +264,42 @@ export default function ConnectionsScreen() {
       {lists.accepted.map((connection) => (
         <Card key={connection.id} style={styles.card}>
           <RowIdentity connection={connection} onOpenProfile={openProfile} />
+          {rowError?.id === connection.id ? (
+            <AppText variant="caption" tone="danger" accessibilityLiveRegion="polite">
+              {rowError.message}
+            </AppText>
+          ) : null}
           <MessageConnectionButton connection={connection} />
+          {confirmRemoveId === connection.id ? (
+            <View style={styles.actions}>
+              <Button
+                label="Remove"
+                variant="danger"
+                style={styles.action}
+                disabled={busyId !== null}
+                loading={busyId === connection.id && removeMutation.isPending}
+                accessibilityHint={`Removes your connection with ${connection.user.name}`}
+                onPress={() => removeMutation.mutate(connection.id)}
+              />
+              <Button
+                label="Keep"
+                variant="secondary"
+                style={styles.action}
+                disabled={busyId !== null}
+                accessibilityHint={`Keeps your connection with ${connection.user.name}`}
+                onPress={() => setConfirmRemoveId(null)}
+              />
+            </View>
+          ) : (
+            <Button
+              label="Remove connection"
+              variant="ghost"
+              fullWidth
+              disabled={busyId !== null}
+              accessibilityHint={`Asks before removing your connection with ${connection.user.name}`}
+              onPress={() => setConfirmRemoveId(connection.id)}
+            />
+          )}
         </Card>
       ))}
     </Screen>

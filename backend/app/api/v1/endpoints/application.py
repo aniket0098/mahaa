@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, Annotated, Path, Query, status
+from fastapi import APIRouter, Path, Query, status
 
 from app.api.deps import DbSession, CurrentUser, EmployerUser
 from app.schemas.application import (
@@ -124,11 +125,14 @@ def list_employer_applications_endpoint(
 def read_application_endpoint(
     application_id: Annotated[str, Path(description="Application id")],
     db: DbSession,
+    current_user: CurrentUser,
 ) -> ApplicationOut:
     """``GET /applications/{id}`` — retrieve a single application."""
     return get_application(
         db=db,
         application_id=application_id,
+        viewer_id=_parse_id(current_user.id, "user"),
+        viewer_role=current_user.role,
     )
 
 
@@ -151,6 +155,8 @@ def update_application_endpoint(
     return update_application(
         db=db,
         application_id=application_id,
+        viewer_id=_parse_id(current_user.id, "user"),
+        viewer_role=current_user.role,
         status=data.status,
         interview_date=data.interview_date,
         interview_feedback=data.interview_feedback,
@@ -197,6 +203,8 @@ def list_application_history_endpoint(
     return list_application_history(
         db=db,
         application_id=application_id,
+        viewer_id=_parse_id(current_user.id, "user"),
+        viewer_role=current_user.role,
     )
 
 
@@ -214,6 +222,8 @@ def list_interviews_endpoint(
     return list_interviews(
         db=db,
         application_id=application_id,
+        viewer_id=_parse_id(current_user.id, "user"),
+        viewer_role=current_user.role,
     )
 
 

@@ -1,7 +1,7 @@
 """Phase 36: applications table
 
 Revision ID: 001_phase_36_applications
-Revises: b2c3d4e5f6a7_phase_26b_saved_items_unique
+Revises: b2c3d4e5f6a7
 Create Date: 2026-12-24 00:00:00.000000
 
 """
@@ -15,7 +15,7 @@ from app.models.enums import pg_enum, ApplicationStatus
 
 # revision identifiers, used by Alembic.
 revision = "001_phase_36_applications"
-down_revision = "b2c3d4e5f6a7_phase_26b_saved_items_unique"
+down_revision = "b2c3d4e5f6a7"
 branch_labels = None
 depends_on = None
 

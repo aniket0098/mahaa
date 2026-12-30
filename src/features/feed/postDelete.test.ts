@@ -88,5 +88,6 @@ describe('The list keeps its identities across renders', () => {
   });
 });
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL('../../api/posts.ts', import.meta.url).toString()), 'utf8');
+const read = (rel: string) =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url).toString()), 'utf8');
 

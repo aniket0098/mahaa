@@ -29,6 +29,7 @@ import { YourStoryButton } from '@/features/stories/YourStoryButton';
 import { CreatePostButton } from '@/features/home/CreatePostButton';
 import { styles } from '@/features/home/homeStyles';
 import { StoryBubble } from '@/features/stories/StoryBubble';
+import { StatusBanner } from '@/components/ui/StatusBanner';
 import { groupStoriesByAuthor } from '@/features/stories/storyGroups';
 import type { StoryItem } from '@/types/story';
 
@@ -43,9 +44,19 @@ export interface OpportunityStoriesProps {
    */
   name: string;
   avatarUrl: string | null;
+  status?: 'loading' | 'error' | 'ready';
+  errorMessage?: string | null;
+  onRetry?: () => void;
 }
 
-export function OpportunityStories({ stories, name, avatarUrl }: OpportunityStoriesProps) {
+export function OpportunityStories({
+  stories,
+  name,
+  avatarUrl,
+  status = 'ready',
+  errorMessage,
+  onRetry,
+}: OpportunityStoriesProps) {
   const router = useRouter();
 
   // ONE circle per person: grouping is a pure function of the list, memoised so
@@ -72,10 +83,23 @@ export function OpportunityStories({ stories, name, avatarUrl }: OpportunityStor
         </Pressable>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.storyRow}>
+      {status === 'error' ? (
+        <StatusBanner
+          title="Stories could not load"
+          description={errorMessage ?? 'Check your connection and try again.'}
+          onRetry={onRetry}
+        />
+      ) : status === 'loading' ? (
+        <View style={styles.storiesNote}>
+          <AppText variant="caption" tone="tertiary">
+            Loading stories...
+          </AppText>
+        </View>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.storyRow}>
         {/* The compact blue Create Post (+) comes first, at the row's left edge,
             and `Your story` follows it — the two entries side by side,
             replacing the removed composer card. */}
@@ -94,7 +118,8 @@ export function OpportunityStories({ stories, name, avatarUrl }: OpportunityStor
             }
           />
         ))}
-      </ScrollView>
+        </ScrollView>
+      )}
 
       {stories.length === 0 ? (
         <View style={styles.storiesNote}>

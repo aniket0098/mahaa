@@ -37,6 +37,8 @@ from app.models.enums import (
     CompanyStatus,
     CompPeriod,
     ConnectionStatus,
+    ConversationKind,
+    ConversationRole,
     CourseStatus,
     CourseVisibility,
     EducationLevel,
@@ -69,7 +71,14 @@ from app.models.learning import Course, CourseLecture, CourseSection, Enrollment
 from app.models.learning import LectureComment, LectureLike, LectureUpload, LectureView
 from app.models.media import STORAGE_KIND_DATABASE, MediaAsset
 from app.models.learning import SavedItem
-from app.models.messaging import Conversation, ConversationMember, Message
+from app.models.messaging import (
+    Conversation,
+    ConversationMember,
+    ConversationMemberEvent,
+    Message,
+    MessageReaction,
+    PinnedMessage,
+)
 from app.models.notifications import Notification, UserDevice
 from app.models.posts import Post, PostComment, PostLike, PostMedia
 from app.models.profile import (
@@ -82,6 +91,9 @@ from app.models.projects import Project, ProjectSkill
 from app.models.skills import Skill, UserSkill
 from app.models.stories import Story, StoryView
 from app.models.user import User
+from app.models.cover_image import UserCoverImage
+from app.models.award import UserAward
+from app.models.language import UserLanguage
 
 __all__ = [
     "Base",
@@ -106,6 +118,9 @@ __all__ = [
     "ConnectionStatus",
     "Conversation",
     "ConversationMember",
+    "ConversationMemberEvent",
+    "ConversationKind",
+    "ConversationRole",
     "Course",
     "CourseLecture",
     "CourseSection",
@@ -127,6 +142,8 @@ __all__ = [
     "LectureComment",
     "LectureView",
     "Message",
+    "MessageReaction",
+    "PinnedMessage",
     "MediaAsset",
     "MediaKind",
     "STORAGE_KIND_DATABASE",
@@ -167,4 +184,7 @@ __all__ = [
     "VerificationStatus",
     "SavedItem",
     "WorkMode",
+    "UserCoverImage",
+    "UserAward",
+    "UserLanguage",
 ]

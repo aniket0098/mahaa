@@ -7,7 +7,6 @@ authenticated principal (ownership checks are row-level on ``user_id``).
 from __future__ import annotations
 
 import uuid
-from typing import Optional
 
 from sqlalchemy import select
 
@@ -21,7 +20,7 @@ from app.schemas.lecture_engagement import (
 )
 
 
-def _parse_uid(value: str) -> Optional[uuid.UUID]:
+def _parse_uid(value: str) -> uuid.UUID | None:
     try:
         return uuid.UUID(value)
     except (ValueError, TypeError):
@@ -74,7 +73,7 @@ def create_lecture_comment(db, lecture_id: str, body: str, principal, parent_id:
     if lid is None or not _lecture_exists(db, lid):
         raise ApiError(status_code=404, code=ErrorCode.NOT_FOUND, message="Lecture not found.")
 
-    pid: Optional[uuid.UUID] = None
+    pid: uuid.UUID | None = None
     if parent_id is not None:
         pid = _parse_uid(parent_id)
         if pid is None:
@@ -171,8 +170,6 @@ def list_saved(db, user_id: uuid.UUID):
     ).scalars().all()
     return rows
 
-    return LectureLikeOut(id=like.id, user_id=principal.id, lecture_id=like.lecture_id)
-
 
 def list_lecture_comments(db, lecture_id: str, filters, principal) -> LectureCommentThreadOut:
     """Return top-level comments for a lecture."""
@@ -182,7 +179,7 @@ def list_lecture_comments(db, lecture_id: str, filters, principal) -> LectureCom
 
     stmt = select(LectureComment).where(
         LectureComment.lecture_id == lid,
-        LectureComment.is_removed == False,  # noqa: E712
+        LectureComment.is_removed == False,
         LectureComment.parent_id.is_(None),
     )
     rows = db.execute(stmt).scalars().all()

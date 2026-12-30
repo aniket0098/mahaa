@@ -1,4 +1,4 @@
-﻿/**
+/**
  * `useNotifications` — the inbox's data and its two actions.
  *
  * One `GET /notifications` page and one `GET /notifications/unread-count` are
@@ -30,7 +30,8 @@ import type { Connection } from '@/types/onboarding';
 import type { Notification } from '@/api/notifications';
 import { queryKeys } from '@/api/queryKeys';
 import { isAppNotification, notificationAction, pendingActionableIds } from '@/features/notifications/notificationModel';
-import { messagingQueryKeys, notificationQueryKeys } from '@/realtime/queryBridge';
+import { invalidateConnections } from '@/features/connection/connectionCache';
+import { notificationQueryKeys } from '@/realtime/queryBridge';
 
 /** Page size for the inbox. The server's default is the same, asked for once. */
 const NOTIFICATION_PAGE_LIMIT = 30;
@@ -66,20 +67,16 @@ export interface NotificationsView {
  * A connection resolution is the clearest example of why this is one call and not
  * three: accepting removes the row, drops the badge by one, flips the sender's
  * pill to Connected, and — because a connection now exists — can make that person
- * eligible for a conversation. Invalidating a subset would leave exactly one of
- * those four lying.
+ * eligible for a conversation. All four families come from the one shared helper
+ * (`features/connection/connectionCache`), so the inbox and the Connections
+ * screen cannot drift apart about the same request.
  */
 function useInvalidateNotifications() {
   const queryClient = useQueryClient();
-  return useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: notificationQueryKeys.list });
-    void queryClient.invalidateQueries({ queryKey: notificationQueryKeys.unreadCount });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.connectionsRoot });
-    // A newly accepted connection may make someone messageable, and the
-    // conversation list is the main API's answer to that. Same key the realtime
-    // bridge marks stale, so no second cache exists.
-    void queryClient.invalidateQueries({ queryKey: messagingQueryKeys.conversations });
-  }, [queryClient]);
+  return useCallback(
+    () => invalidateConnections(queryClient, { notifications: true, messaging: true }),
+    [queryClient],
+  );
 }
 
 export function useNotifications(): NotificationsView {
@@ -131,7 +128,7 @@ export function useNotifications(): NotificationsView {
 
   const accept = useCallback(
     (notification: Notification) => {
-      const action = notificationAction(notification);
+      const action = notificationAction(notification, connectionsQuery.data);
       // The row must be actionable, and one action at a time — a mutation in
       // flight makes a second tap a no-op rather than a duplicate request the
       // server would have to dedupe.
@@ -141,19 +138,19 @@ export function useNotifications(): NotificationsView {
         action: 'accept',
       });
     },
-    [resolve],
+    [resolve, connectionsQuery.data],
   );
 
   const reject = useCallback(
     (notification: Notification) => {
-      const action = notificationAction(notification);
+      const action = notificationAction(notification, connectionsQuery.data);
       if (!action.enabled || !action.connectionId || resolve.isPending) return;
       resolve.mutate({
         connectionId: action.connectionId,
         action: 'reject',
       });
     },
-    [resolve],
+    [resolve, connectionsQuery.data],
   );
 
   const markRead = useCallback(

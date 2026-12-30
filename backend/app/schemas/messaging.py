@@ -52,6 +52,19 @@ MESSAGE_BODY_MAX = 4000
 #: a valid string of length 3 and renders as an empty bubble forever.
 _NO_CONTENT_MESSAGE = "A message cannot be empty."
 
+#: The fixed reaction set — Phase 38D. A curated whitelist rather than "any emoji":
+#: it is bounded, renders identically on every device, and cannot carry arbitrary
+#: text into a reaction slot. The schema and the service both enforce it; a value
+#: outside this tuple is a 422, never stored. Kept deliberately small so the picker
+#: is one row.
+ALLOWED_REACTIONS: tuple[str, ...] = ("👍", "❤️", "😂", "😮", "😢", "🙌")
+
+#: How much of a quoted original a reply reference carries. Long enough to identify
+#: the message, short enough that a reply to a paragraph stays one line in the
+#: bubble. The server truncates; the client never slices server text.
+REPLY_PREVIEW_MAX = 140
+
+
 
 class ConversationCreate(BaseModel):
     """``POST /conversations`` — body is exactly ``{user_id}``.
@@ -63,6 +76,150 @@ class ConversationCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     user_id: uuid.UUID
+
+
+#: The longest a group name may be. Long enough for a project or cohort name,
+#: short enough to render as one line in a list row.
+GROUP_NAME_MAX = 120
+#: The longest a group description may be. A short paragraph, not a document.
+GROUP_DESCRIPTION_MAX = 500
+#: How many members a single group-creation or add-members call may carry. Bounds
+#: one request's work and keeps the participant picker a plausible size.
+GROUP_MEMBERS_MAX = 100
+
+
+class GroupCreate(BaseModel):
+    """``POST /groups`` — Phase 38E. The creator comes from the JWT, never here.
+
+    ``member_ids`` are the internal user ids chosen in the participant picker.
+    The service proves each one is a real, connected, non-self account and refuses
+    an unknown or unauthorized id — a client cannot inject a stranger into a group.
+    Duplicates are collapsed server-side rather than trusted to the client.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=GROUP_NAME_MAX)
+    description: str | None = Field(default=None, max_length=GROUP_DESCRIPTION_MAX)
+    #: An optional avatar — an already-uploaded ``media_assets`` row owned by the
+    #: creator. Validated in the service exactly like a message attachment.
+    image_media_id: uuid.UUID | None = None
+    #: The other initial members. At least one, so an empty "group" cannot exist;
+    #: the creator is always added implicitly as the owner.
+    member_ids: list[uuid.UUID] = Field(min_length=1, max_length=GROUP_MEMBERS_MAX)
+
+    @field_validator("title")
+    @classmethod
+    def _title_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("A group needs a name.")
+        return value.strip()
+
+    @model_validator(mode="after")
+    def _no_duplicate_members(self) -> "GroupCreate":
+        # A duplicate id is not an error a person made deliberately, so it is
+        # collapsed rather than refused — but the same id twice must never create
+        # two membership rows.
+        seen: set[uuid.UUID] = set()
+        unique: list[uuid.UUID] = []
+        for member_id in self.member_ids:
+            if member_id in seen:
+                continue
+            seen.add(member_id)
+            unique.append(member_id)
+        self.member_ids = unique
+        return self
+
+
+class GroupUpdate(BaseModel):
+    """``PATCH /conversations/{id}`` — a group's mutable information.
+
+    Every field is optional, and an omitted field is left untouched. There is no
+    ``kind`` and no role here: changing a thread's kind is not an operation, and a
+    role change goes through its own endpoint so it can be authorised distinctly.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str | None = Field(default=None, min_length=1, max_length=GROUP_NAME_MAX)
+    description: str | None = Field(default=None, max_length=GROUP_DESCRIPTION_MAX)
+    #: Set to an asset id to replace the avatar, or ``clear_image=True`` to remove
+    #: it. Both are explicit so "leave it alone" (neither) is distinguishable.
+    image_media_id: uuid.UUID | None = None
+    clear_image: bool = False
+
+    @field_validator("title")
+    @classmethod
+    def _title_is_not_blank(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("A group needs a name.")
+        return value.strip() if value is not None else None
+
+
+class MembersAdd(BaseModel):
+    """``POST /conversations/{id}/members`` — Phase 38E. Adds to a group."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    member_ids: list[uuid.UUID] = Field(min_length=1, max_length=GROUP_MEMBERS_MAX)
+
+
+class MemberRoleUpdate(BaseModel):
+    """``PATCH /conversations/{id}/members/{user_id}`` — promote or demote.
+
+    The role is the only field, validated to the three known values. The server
+    refuses ``owner`` here — ownership moves through the dedicated transfer route
+    so there is exactly one way to change it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    role: str = Field(min_length=1, max_length=20)
+
+    @field_validator("role")
+    @classmethod
+    def _role_is_known(cls, value: str) -> str:
+        if value not in ("admin", "member"):
+            raise ValueError("Choose admin or member.")
+        return value
+
+
+class OwnershipTransferRequest(BaseModel):
+    """``POST /conversations/{id}/transfer`` — body is exactly ``{user_id}``.
+
+    The member who becomes the new owner. The current owner is the JWT subject and
+    is never named here.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    user_id: uuid.UUID
+
+
+class MarkDeliveredRequest(BaseModel):
+    """``POST /conversations/{id}/delivered`` — Phase 38G.
+
+    Body is exactly ``{message_id}``: the newest message this client has received.
+    Mirrors ``MarkReadRequest`` — "delivered up to a point" needs a point.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    message_id: uuid.UUID
+
+
+class TypingSignalRequest(BaseModel):
+    """``POST /conversations/{id}/typing`` — Phase 38G.
+
+    Body is exactly ``{typing: bool}``: ``true`` announces "started typing",
+    ``false`` announces "stopped". The signal is **never persisted** — it is
+    relayed to the other members and forgotten. The sender is the JWT subject, so
+    there is no user field to forge.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    typing: bool
 
 
 class MessageAttachment(BaseModel):
@@ -103,6 +260,13 @@ class MessageCreate(BaseModel):
     together rather than either field alone. A photo with no caption is a real message
     (``body`` null, ``media_id`` set); a text message is the long-standing shape
     (``body`` set, ``media_id`` absent).
+
+    **Phase 38D adds two relationships, both self-referential ids.** Neither carries
+    an author, a timestamp or any content — the server reads the stored row they name
+    and re-derives everything. ``reply_to_message_id`` must be a message in the *same*
+    conversation the caller belongs to; ``forward_of_message_id`` is a legacy field
+    kept for completeness but the forward endpoint is the supported path (it copies
+    the source in one transaction and cannot race a create).
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -119,6 +283,9 @@ class MessageCreate(BaseModel):
     client_message_id: str | None = Field(
         default=None, min_length=1, max_length=100
     )
+    #: Phase 38D — the message this one answers. Validated in the service: it must
+    #: be a live message in the same conversation, or the request is refused.
+    reply_to_message_id: uuid.UUID | None = None
 
     @field_validator("body")
     @classmethod
@@ -139,6 +306,85 @@ class MessageCreate(BaseModel):
         if self.body is None and self.media_id is None:
             raise ValueError(_NO_CONTENT_MESSAGE)
         return self
+
+
+class ReactionCreate(BaseModel):
+    """``POST /messages/{id}/reactions`` — body is exactly ``{emoji}``.
+
+    The emoji is validated against :data:`ALLOWED_REACTIONS` here **and** in the
+    service. The schema check gives a clean 422 for a bad value; the service check
+    is the authority, because a value could still reach the service from a future
+    internal caller that bypassed the request model.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    emoji: str = Field(min_length=1, max_length=16)
+
+    @field_validator("emoji")
+    @classmethod
+    def _emoji_is_supported(cls, value: str) -> str:
+        if value not in ALLOWED_REACTIONS:
+            raise ValueError("That reaction is not supported.")
+        return value
+
+
+class ReactionSummary(BaseModel):
+    """One grouped reaction on a message: the emoji, how many, and whether the
+    caller is one of them.
+
+    Grouped rather than a flat list of ``(user, emoji)`` rows because that is
+    exactly what the bubble renders and what the client can act on: tapping the
+    chip toggles *the caller's own* reaction for that emoji, which is the only row
+    the caller may change.
+    """
+
+    emoji: str
+    count: int
+    #: True when the authenticated caller has this reaction on this message. The
+    #: server decides it from the caller's own row, never from the request.
+    reacted: bool
+
+
+class ReplyReference(BaseModel):
+    """The message a reply quotes, flattened to what a reply bubble shows.
+
+    Deliberately **not** a nested :class:`MessageRead`: a full nested message would
+    recurse (a reply to a reply), and a preview needs only the sender, a short body
+    and whether there is an attachment. ``body`` is ``None`` for a tombstone, and
+    ``deleted`` says so explicitly, so the client renders "original message
+    unavailable" from a server fact rather than guessing from an empty string.
+    """
+
+    message_id: str
+    sender: UserSummary
+    #: The quoted text, truncated by the server, or ``None`` when the original is a
+    #: tombstone or was media-only.
+    body: str | None
+    has_media: bool
+    deleted: bool
+
+
+class ForwardRequest(BaseModel):
+    """``POST /messages/{id}/forward`` — body is exactly ``{conversation_id}``.
+
+    ``conversation_id`` is the **target** thread the caller is a member of. The
+    source is named in the path; the server proves membership in both and copies
+    the source content, so a client cannot forward content into a thread it has no
+    business reaching.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    conversation_id: uuid.UUID
+
+
+class PinRequest(BaseModel):
+    """``POST``/``DELETE /conversations/{id}/pins`` — body is ``{message_id}``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    message_id: uuid.UUID
 
 
 class MessageUpdate(BaseModel):
@@ -192,6 +438,65 @@ class MessageRead(BaseModel):
     #: text-only message, and ``None`` for a tombstone: a deleted message reveals
     #: neither its text nor its attachment.
     media: MessageAttachment | None = None
+    #: Phase 38D — the message this one replies to, or ``None``. Carried on both a
+    #: live and a tombstoned reply so the reply context survives the reply's own
+    #: deletion; ``reply_to.deleted`` says whether the *original* is still readable.
+    reply_to: ReplyReference | None = None
+    #: Phase 38D — grouped reactions, most-reacted first. Empty on a tombstone: a
+    #: deleted message carries no reactions forward (the server nulls it entirely).
+    reactions: list[ReactionSummary] = Field(default_factory=list)
+    #: Phase 38D — true when this message was produced by forwarding another. An
+    #: honest indicator only; it never exposes the source conversation.
+    forwarded: bool = False
+
+
+class PinnedMessageRead(BaseModel):
+    """One pinned message — the message itself plus who pinned it and when.
+
+    Defined **after** :class:`MessageRead` so the nested forward reference resolves
+    at model-build time without a ``model_rebuild`` call.
+    """
+
+    message: MessageRead
+    pinned_by: UserSummary
+    pinned_at: str
+
+
+class ConversationMemberRead(BaseModel):
+    """One member of a conversation, with their server-authoritative role — 38E.
+
+    Distinct from a bare :class:`UserSummary` because a group's member list needs
+    the role and the join time, and both are server facts the client renders but
+    never decides. ``role`` is one of ``owner``/``admin``/``member``.
+    """
+
+    user: UserSummary
+    role: str
+    joined_at: str
+    #: Phase 38G — whether this member currently has a live socket (server-derived
+    #: presence, honouring the member's own ``presence_visible``). ``None`` when the
+    #: caller may not see it (privacy) rather than ``False``, so the client never
+    #: renders a hidden person as offline.
+    online: bool | None = None
+    #: Phase 38G — the last-seen instant, or ``None`` when hidden by privacy.
+    last_seen_at: str | None = None
+
+
+class MemberEventRead(BaseModel):
+    """One membership-history row for the group info screen — Phase 38E."""
+
+    id: str
+    kind: str
+    actor: UserSummary | None
+    subject: UserSummary | None
+    role: str | None
+    created_at: str
+
+
+class ConversationMembersResponse(BaseModel):
+    """``GET /conversations/{id}/members`` — the member list and roles."""
+
+    items: list[ConversationMemberRead]
 
 
 class ConversationRead(BaseModel):
@@ -212,6 +517,26 @@ class ConversationRead(BaseModel):
     #: invisible, and they are the caller's own rows so there is nothing to leak.
     muted: bool
     archived: bool
+    #: Phase 38E — ``direct`` or ``group``. The client switches on this to decide
+    #: whether to show a group name/avatar or the other participant. Defaulted so an
+    #: older cached response or fixture stays a valid ``ConversationRead``.
+    kind: str = "direct"
+    #: Phase 38E — a group's name/description/avatar. ``None`` for a direct thread.
+    #: ``image_url`` is a served path resolved through ``media.avatar_url_for``.
+    title: str | None = None
+    description: str | None = None
+    image_url: str | None = None
+    #: Phase 38E — the **caller's own** role in the conversation. The client uses it
+    #: only to decide which controls to offer; every action is re-checked on the
+    #: server. ``member`` on a direct thread.
+    my_role: str = "member"
+    #: Phase 38G — how many of the *other* members have delivered the last message.
+    #: Only meaningful on a group, where a message is delivered per participant; the
+    #: client renders it as an aggregate rather than pretending everyone has read.
+    delivered_count: int = 0
+    #: Phase 38G — the total number of *other* members (the denominator for a group's
+    #: delivery/read aggregate).
+    other_member_count: int = 0
 
 
 class ConversationPage(BaseModel):

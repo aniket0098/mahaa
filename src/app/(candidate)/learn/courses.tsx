@@ -22,7 +22,7 @@ import { useRouter } from 'expo-router';
 import { queryKeys } from '@/api/queryKeys';
 import { fetchCourses, type CourseListParams } from '@/api/courses';
 import { categoriesFromCourses } from '@/features/learningHub/learningHubModel';
-import { EXTERNAL_COURSES, type ExternalCourse } from '@/features/learn/externalCourses';
+import { EXTERNAL_COURSES } from '@/features/learn/externalCourses';
 import { colors, layout, radius, spacing, typography } from '@/theme/tokens';
 import type { CourseSkillLevel } from '@/types/course';
 

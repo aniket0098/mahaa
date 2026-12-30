@@ -29,6 +29,7 @@ from app.models import (
     Certification,
     Education,
     Experience,
+    ProfileLink,
     ProfilePreferences,
     Project,
     ProjectSkill,
@@ -53,6 +54,9 @@ from app.schemas.profile import (
     ExperienceCreate,
     ExperienceRead,
     ExperienceUpdate,
+    LinkCreate,
+    LinkRead,
+    LinkUpdate,
     PreferencesRead,
     PreferencesUpdate,
     PrivacyRead,
@@ -548,6 +552,108 @@ _register_section(
     what="achievement",
     order_columns=(svc._nulls_last(Achievement.achieved_on), Achievement.id),
 )
+
+
+# --- links -----------------------------------------------------------
+# External/professional links: one per (user, kind) pair. Written out rather
+# than generated because the unique constraint is on (user_id, kind) rather
+# than user_id alone, so a duplicate kind is a 409, not a silent overwrite.
+
+
+@router.get(
+    "/profile/links",
+    response_model=list[LinkRead],
+    summary="List my external/professional links",
+)
+def list_links(
+    current_user: CandidateUser,
+    session: DbSession,
+) -> list[LinkRead]:
+    rows = list(
+        session.scalars(
+            select(ProfileLink)
+            .where(ProfileLink.user_id == current_user.id)
+            .order_by(ProfileLink.created_at.desc(), ProfileLink.id)
+        )
+    )
+    return [svc.link_read(row) for row in rows]
+
+
+@router.post(
+    "/profile/links",
+    response_model=LinkRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Add one external/professional link",
+)
+def create_link(
+    payload: LinkCreate,
+    current_user: CandidateUser,
+    session: DbSession,
+) -> LinkRead:
+    """Create one link. A duplicate (user, kind) is a 409."""
+    existing = session.scalar(
+        select(ProfileLink).where(
+            ProfileLink.user_id == current_user.id,
+            ProfileLink.kind == payload.kind,
+        )
+    )
+    if existing is not None:
+        raise ApiError(
+            status_code=409,
+            code=ErrorCode.CONFLICT,
+            message="You already have a link of that kind.",
+        )
+    row = ProfileLink(user_id=current_user.id, **payload.model_dump())
+    session.add(row)
+    try:
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise ApiError(
+            status_code=409,
+            code=ErrorCode.CONFLICT,
+            message="You already have a link of that kind.",
+        ) from None
+    session.refresh(row)
+    return svc.link_read(row)
+
+
+@router.patch(
+    "/profile/links/{link_id}",
+    response_model=LinkRead,
+    summary="Update one link (owner only)",
+)
+def update_link(
+    link_id: str,
+    payload: LinkUpdate,
+    current_user: CandidateUser,
+    session: DbSession,
+) -> LinkRead:
+    row_id = parse_id(link_id, "link")
+    row = get_owned(session, ProfileLink, row_id, current_user.id, "link")
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(row, field, value)
+    session.add(row)
+    session.commit()
+    session.refresh(row)
+    return svc.link_read(row)
+
+
+@router.delete(
+    "/profile/links/{link_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete one link (owner only)",
+)
+def delete_link(
+    link_id: str,
+    current_user: CandidateUser,
+    session: DbSession,
+) -> Response:
+    row_id = parse_id(link_id, "link")
+    row = get_owned(session, ProfileLink, row_id, current_user.id, "link")
+    session.delete(row)
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # --- projects ---------------------------------------------------------------

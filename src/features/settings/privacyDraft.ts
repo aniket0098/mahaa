@@ -32,6 +32,10 @@ export function draftFromPrivacy(privacy: PrivacyRead): PrivacyUpdate {
     allow_messages: privacy.allow_messages,
     show_email: privacy.show_email,
     show_phone: privacy.show_phone,
+    read_receipts_enabled: privacy.read_receipts_enabled,
+    presence_visible: privacy.presence_visible,
+    typing_visible: privacy.typing_visible,
+    last_seen_visible: privacy.last_seen_visible,
   };
 }
 

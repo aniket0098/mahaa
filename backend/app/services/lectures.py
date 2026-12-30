@@ -11,10 +11,10 @@ from __future__ import annotations
 from sqlalchemy import and_, select
 from sqlalchemy.orm import selectinload
 
+from app.core.errors import ApiError, ErrorCode
 from app.models import Course, CourseLecture, CourseSection
-from app.models.enums import CourseStatus, CourseVisibility, LectureStatus, LectureKind
-from app.schemas.lectures import LectureListParams, LectureOut, LectureInstructorOut
-from app.models import User
+from app.models.enums import CourseStatus, CourseVisibility, LectureKind, LectureStatus
+from app.schemas.lectures import LectureInstructorOut, LectureListParams, LectureOut
 
 
 def _lecture_out(row) -> LectureOut:
@@ -149,10 +149,11 @@ def create_external_lecture(
 ):
     """Create a draft external lecture row."""
 
-    from app.models import Course, CourseLecture, CourseSection
-    from app.models.enums import LectureStatus, LectureKind
+
     from sqlalchemy import select
-    import uuid
+
+    from app.models import Course, CourseLecture, CourseSection
+    from app.models.enums import LectureStatus
 
     statement = (
         select(Course)
@@ -209,9 +210,10 @@ def create_external_lecture(
 def publish_lecture(session, lecture_id: str):
     """Publish a draft lecture. Returns the updated LectureOut."""
 
+    import uuid
+
     from app.models import CourseLecture
     from app.models.enums import LectureStatus
-    import uuid
 
     try:
         key = uuid.UUID(str(lecture_id))
@@ -237,9 +239,10 @@ def publish_lecture(session, lecture_id: str):
 
 
 def unpublish_lecture(session, lecture_id: str):
+    import uuid
+
     from app.models import CourseLecture
     from app.models.enums import LectureStatus
-    import uuid
 
     try:
         key = uuid.UUID(str(lecture_id))
@@ -257,9 +260,10 @@ def unpublish_lecture(session, lecture_id: str):
 
 
 def archive_lecture(session, lecture_id: str):
+    import uuid
+
     from app.models import CourseLecture
     from app.models.enums import LectureStatus
-    import uuid
 
     try:
         key = uuid.UUID(str(lecture_id))
@@ -277,9 +281,10 @@ def archive_lecture(session, lecture_id: str):
 
 
 def delete_lecture(session, lecture_id: str):
+    import uuid
+
     from app.models import CourseLecture, MediaAsset
     from app.services.storage import video_storage
-    import uuid
 
     try:
         key = uuid.UUID(str(lecture_id))

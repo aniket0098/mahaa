@@ -7,15 +7,13 @@ completion, at which point a draft ``CourseLecture`` record is created.
 
 from __future__ import annotations
 
-import asyncio
 import uuid
-from datetime import datetime, timedelta, UTC
-from typing import Optional
+from datetime import UTC, datetime, timedelta
 
 from app.core.config import get_settings
 from app.core.errors import ApiError, ErrorCode
-from app.models import CourseLecture, CourseSection, LectureUpload, User
-from app.services.storage import get_storage_provider, StorageProvider
+from app.models import Course, CourseLecture, CourseSection, LectureUpload, User
+from app.services.storage import get_storage_provider
 
 MAX_VIDEO_BYTES = 1_000_000_000  # 1 GB ceiling
 
@@ -24,16 +22,15 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-def _parse_uid(value: str) -> Optional[uuid.UUID]:
+def _parse_uid(value: str) -> uuid.UUID | None:
     try:
         return uuid.UUID(value)
     except (ValueError, TypeError):
         return None
 
 
-def create_session(db, current_user: User, original_filename: str, mime_type: str, total_size: int) -> dict:
+async def create_session(db, current_user: User, original_filename: str, mime_type: str, total_size: int) -> dict:
     """``POST /lecture-uploads`` — reserve an upload session."""
-    settings = get_settings()
     if total_size <= 0:
         raise ApiError(status_code=400, code=ErrorCode.BAD_REQUEST, message="File size must be greater than zero.")
     if total_size > MAX_VIDEO_BYTES:
@@ -63,7 +60,9 @@ def create_session(db, current_user: User, original_filename: str, mime_type: st
 
     # Initialize multipart upload in S3/R2
     try:
-        mp_result = asyncio.run(storage.init_multipart_upload(bucket="", key=f"uploads/{upload.id}"))
+        mp_result = await storage.init_multipart_upload(
+            bucket="", key=f"uploads/{upload.id}"
+        )
         upload.upload_id = mp_result["upload_id"]
         db.add(upload)
         db.commit()
@@ -83,11 +82,24 @@ def create_session(db, current_user: User, original_filename: str, mime_type: st
     }
 
 
-def write_part(db, current_user: User, upload_id: str, part_number: int, body: bytes) -> None:
+async def write_part(db, current_user: User, upload_id: str, part_number: int, body: bytes) -> None:
     """``PUT /lecture-uploads/{id}/parts/{n}`` — stage one chunk."""
     session = _load_session(db, current_user, upload_id)
+    storage = get_storage_provider()
     try:
-        asyncio.run(storage.upload_part(bucket="", key=f"uploads/{upload.id}", upload_id=upload.id, part_number=part_number, body=body))
+        result = await storage.upload_part(
+            bucket="", key=f"uploads/{session.id}",
+            upload_id=str(session.upload_id),
+            part_number=part_number,
+            body=body,
+        )
+        parts = list(session.multipart_parts or [])
+        parts = [p for p in parts if p.get("PartNumber") != part_number]
+        parts.append({
+            "PartNumber": part_number,
+            "ETag": result["ETag"],
+        })
+        session.multipart_parts = sorted(parts, key=lambda p: p["PartNumber"])
         session.status = "uploading"
         db.add(session)
         db.commit()
@@ -96,19 +108,19 @@ def write_part(db, current_user: User, upload_id: str, part_number: int, body: b
         raise ApiError(status_code=500, code=ErrorCode.INTERNAL_ERROR, message=f"Part upload failed: {e}") from e
 
 
-def complete_upload(
+async def complete_upload(
     db,
     current_user: User,
     upload_id: str,
     section_id: str,
     title: str,
-    description: Optional[str],
-    position: Optional[int],
-    language: Optional[str],
-    difficulty: Optional[str],
-    tags: Optional[list[str]],
+    description: str | None,
+    position: int | None,
+    language: str | None,
+    difficulty: str | None,
+    tags: list[str] | None,
     is_preview: bool,
-    total_checksum: Optional[str],
+    total_checksum: str | None,
 ) -> dict:
     """``POST /lecture-uploads/{id}/complete`` — assemble and verify, create lecture."""
     session = _load_session(db, current_user, upload_id)
@@ -119,11 +131,23 @@ def complete_upload(
     section = db.get(CourseSection, sid)
     if section is None:
         raise ApiError(status_code=404, code=ErrorCode.NOT_FOUND, message="Section not found.")
+    course = db.get(Course, section.course_id)
+    if course is None or course.creator_id != current_user.id:
+        raise ApiError(
+            status_code=403,
+            code=ErrorCode.FORBIDDEN,
+            message="You do not own this course.",
+        )
 
     try:
         # Complete multipart upload in S3/R2
-        mp_parts = []  # In a full implementation, we'd track the ETags from each part upload
-        mp_result = asyncio.run(storage.complete_multipart_upload(bucket="", key=f"uploads/{upload.id}", upload_id=upload.id, parts=mp_parts))
+        mp_parts = sorted(session.multipart_parts or [], key=lambda p: p["PartNumber"])
+        storage = get_storage_provider()
+        await storage.complete_multipart_upload(
+            bucket="", key=f"uploads/{session.id}",
+            upload_id=str(session.upload_id),
+            parts=mp_parts,
+        )
     except Exception as e:
         db.rollback()
         raise ApiError(status_code=500, code=ErrorCode.INTERNAL_ERROR, message=f"Multipart completion failed: {e}") from e
@@ -167,11 +191,15 @@ def get_status(db, current_user: User, upload_id: str):
     )
 
 
-def cancel_upload(db, current_user: User, upload_id: str) -> None:
+async def cancel_upload(db, current_user: User, upload_id: str) -> None:
     """``DELETE /lecture-uploads/{id}`` — abandon an in-progress upload."""
     session = _load_session(db, current_user, upload_id)
+    storage = get_storage_provider()
     try:
-        asyncio.run(storage.abort_multipart_upload(bucket="", key=f"uploads/{upload.id}", upload_id=upload.upload_id))
+        await storage.abort_multipart_upload(
+            bucket="", key=f"uploads/{session.id}",
+            upload_id=str(session.upload_id),
+        )
     except Exception:
         pass  # Log the error but don't fail the cancel operation
     db.delete(session)

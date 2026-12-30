@@ -476,3 +476,109 @@ export function LinksSection({
     />
   );
 }
+
+/** Award item shape. */
+export interface PublicAwardItem {
+  title: string;
+  issuing_organization?: string | null;
+  award_date?: string | null;
+  category?: string | null;
+  verification_status?: string | null;
+  verified_by?: string | null;
+}
+
+/**
+ * Awards section.
+ *
+ * A badge is rendered only for a server-granted `verified` status. A `pending`
+ * or `unverified` award shows no badge at all — an unverified award is never
+ * presented as verified.
+ */
+export function AwardsSection({
+  items,
+  error,
+}: {
+  items: readonly PublicAwardItem[] | null;
+  error: string | null;
+}) {
+  return (
+    <PublicProfileSection
+      title="Awards"
+      items={items}
+      error={error}
+      emptyMessage="No awards yet."
+      renderItem={(item) => {
+        const a = item as PublicAwardItem;
+        return (
+          <View style={styles.detailItem}>
+            <AppText variant="body" weight="semibold">
+              {a.title}
+            </AppText>
+            {a.issuing_organization && (
+              <AppText variant="small" tone="secondary">
+                {a.issuing_organization}
+              </AppText>
+            )}
+            {a.award_date ? (
+              <AppText variant="caption" tone="tertiary">
+                {a.award_date}
+              </AppText>
+            ) : null}
+            {a.verification_status === 'verified' ? (
+              <AppText variant="caption" tone="tertiary">
+                Verified{a.verified_by ? ` by ${a.verified_by}` : ''}
+              </AppText>
+            ) : null}
+          </View>
+        );
+      }}
+    />
+  );
+}
+
+/** Language item shape. */
+export interface PublicLanguageItem {
+  language: string;
+  proficiency?: string | null;
+  is_native?: boolean;
+}
+
+/** Languages section. */
+export function LanguagesSection({
+  items,
+  error,
+}: {
+  items: readonly PublicLanguageItem[] | null;
+  error: string | null;
+}) {
+  return (
+    <PublicProfileSection
+      title="Languages"
+      items={items}
+      error={error}
+      emptyMessage="No languages yet."
+      renderItem={(item) => {
+        const l = item as PublicLanguageItem;
+        return (
+          <View style={styles.skillRow}>
+            <AppText variant="body" weight="semibold">
+              {l.language}
+            </AppText>
+            <AppText variant="caption" tone="secondary">
+              {[titleCase(l.proficiency), l.is_native ? 'Native' : null]
+                .filter(Boolean)
+                .join(' · ')}
+            </AppText>
+          </View>
+        );
+      }}
+    />
+  );
+}
+
+/** `professional_working` -> `Professional working`. */
+function titleCase(value: string | null | undefined): string {
+  if (!value) return '';
+  const spaced = value.replace(/_/g, ' ');
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}

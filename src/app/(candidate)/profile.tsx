@@ -40,6 +40,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { ProfileHeader } from '@/features/profile/ProfileHeader';
+import { useCoverImageChange } from '@/features/profile/useCoverImageChange';
 import { OwnPostsSection } from '@/features/profile/OwnPostsSection';
 import {
   AboutSection,
@@ -88,6 +89,8 @@ export default function CandidateProfileScreen() {
     queryFn: () => listConnections(),
     retry: false,
   });
+
+  const cover = useCoverImageChange();
 
   // Fill the in-memory token cache the feed's image components attach to their
   // requests: the API serves media bytes only to the uploader, so a media
@@ -220,7 +223,26 @@ export default function CandidateProfileScreen() {
             meta={meta}
             onEdit={() => router.push('/profile/edit' as never)}
             onShare={shareProfile}
+            cover={cover.cover}
+            onChangeCover={() => void cover.changeCover()}
+            onRemoveCover={() => void cover.removeCover()}
           />
+          {cover.problem ? (
+            <View style={styles.padded}>
+              <StatusBanner
+                title="Could not change your cover"
+                description={cover.problem}
+              />
+            </View>
+          ) : null}
+          {cover.isUploading && cover.fraction != null ? (
+            <View style={styles.padded}>
+              <ProgressMeter
+                value={Math.round(cover.fraction * 100)}
+                label="Uploading cover"
+              />
+            </View>
+          ) : null}
 
           {shareError ? (
             <View style={styles.padded}>
@@ -328,6 +350,28 @@ export default function CandidateProfileScreen() {
                 variant="ghost"
                 fullWidth
                 onPress={() => router.push('/settings' as never)}
+              />
+            </Card>
+
+            <Card style={styles.card}>
+              <SectionHeader title="More profile sections" />
+              <Button
+                label="Awards"
+                variant="ghost"
+                fullWidth
+                onPress={() => router.push('/profile/awards' as never)}
+              />
+              <Button
+                label="Languages"
+                variant="ghost"
+                fullWidth
+                onPress={() => router.push('/profile/languages' as never)}
+              />
+              <Button
+                label="Portfolio & links"
+                variant="ghost"
+                fullWidth
+                onPress={() => router.push('/profile/links' as never)}
               />
             </Card>
 

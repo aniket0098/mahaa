@@ -32,7 +32,8 @@ const pluginsWithoutBuildProperties = (appJson.expo.plugins ?? []).filter(
   (plugin) => (Array.isArray(plugin) ? plugin[0] : plugin) !== CLEAR_TEXT_PLUGIN
 );
 
-module.exports = {
+module.exports = (context) => ({
+  ...(context.config ?? {}),
   ...appJson.expo,
   plugins: [
     ...pluginsWithoutBuildProperties,
@@ -60,4 +61,4 @@ module.exports = {
       projectId: '07f2ef61-64df-4a4b-9d09-beec0d2c5115',
     },
   },
-};
+});

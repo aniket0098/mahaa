@@ -61,7 +61,23 @@ export type RealtimeEventType =
   // screen has a single "the call is over" path that reads `status`.
   | 'call.incoming'
   | 'call.accepted'
-  | 'call.ended';
+  | 'call.ended'
+  // Phase 38E — group conversations. `conversation.updated` announces an
+  // information change; `conversation.member_added`/`_removed` announce a
+  // membership change. All targeted at members, never broadcast.
+  | 'conversation.updated'
+  | 'conversation.member_added'
+  | 'conversation.member_removed'
+  | 'conversation.member_role_changed'
+  | 'conversation.member_left'
+  | 'conversation.ownership_transferred'
+  // Phase 38G — delivery, typing and presence. `message.delivered` reaches the
+  // sender; `typing.*` is ephemeral (never persisted); `presence.changed` reaches
+  // the people who share a conversation with the subject.
+  | 'message.delivered'
+  | 'typing.started'
+  | 'typing.stopped'
+  | 'presence.changed';
 
 export interface RealtimeEvent {
   event_id: string;
@@ -101,6 +117,16 @@ const EVENT_TYPES: ReadonlySet<string> = new Set<RealtimeEventType>([
   'call.incoming',
   'call.accepted',
   'call.ended',
+  'conversation.updated',
+  'conversation.member_added',
+  'conversation.member_removed',
+  'conversation.member_role_changed',
+  'conversation.member_left',
+  'conversation.ownership_transferred',
+  'message.delivered',
+  'typing.started',
+  'typing.stopped',
+  'presence.changed',
 ]);
 
 /** Rebuild `/api/v1` into `wss://host/api/v1/ws`. */

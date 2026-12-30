@@ -35,6 +35,7 @@ export const queryKeys = {
   company: (companyId: string) => ['companies', companyId] as const,
   companyMembers: (companyId: string) => ['companies', companyId, 'members'] as const,
   stories: ['stories'] as const,
+  myStories: ['stories', 'mine'] as const,
   story: (storyId: string) => ['stories', storyId] as const,
   /** The Community Feed. Invalidated after a publish so a new post appears. */
   posts: ['posts'] as const,
@@ -63,6 +64,14 @@ export const queryKeys = {
   myPosts: ['posts', 'mine'] as const,
   certifications: ['profile', 'certifications'] as const,
   achievements: ['profile', 'achievements'] as const,
+  /** Cover image. Read-only pointer to a media asset the account owns. */
+  cover: ['profile', 'cover'] as const,
+  /** Academic/professional awards with server-owned verification status. */
+  awards: ['profile', 'awards'] as const,
+  /** Language proficiency claims, one per (user, language). */
+  languages: ['profile', 'languages'] as const,
+  /** External/professional links (GitHub, LinkedIn, ORCID, personal site…). */
+  links: ['profile', 'links'] as const,
   /** Server-published upload limits, so the composer never hard-codes a copy. */
   mediaLimits: ['media', 'limits'] as const,
   /** The caller's own uploaded media (GET /media/mine). */

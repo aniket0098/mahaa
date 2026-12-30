@@ -49,12 +49,14 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import ApiError, ErrorCode
-from app.models import Call, ConversationMember, User
-from app.models.enums import CallStatus
+from app.models import Call, Conversation, ConversationMember, ConversationKind, User
+from app.models.enums import CallStatus, NotificationType
 from app.realtime import call_events
 from app.schemas.calls import CallCreate, CallRead
 from app.services import livekit_tokens
 from app.services.ownership import parse_id
+from app.services.notifications import emit as emit_notification
+from app.realtime import notification_events
 
 #: A call history page. Offset pagination, unlike messages: history is bounded by
 #: a pair's real conversations and is read for a "recent calls" list, so a real
@@ -295,6 +297,17 @@ def start(
 
     conversation_id = parse_id(raw_conversation_id, "conversation")
 
+    conversation = session.get(Conversation, conversation_id)
+    if conversation is None:
+        raise _conversation_not_found()
+    kind = (
+        conversation.kind
+        if isinstance(conversation.kind, ConversationKind)
+        else ConversationKind(str(conversation.kind))
+    )
+    if kind is not ConversationKind.DIRECT:
+        raise _conversation_not_found()
+
     member = session.scalar(
         select(ConversationMember).where(
             ConversationMember.conversation_id == conversation_id,
@@ -329,6 +342,20 @@ def start(
         status=CallStatus.RINGING,
     )
     session.add(call)
+    incoming_notification = emit_notification(
+        session,
+        recipient_id=callee_id,
+        notification_type=NotificationType.INCOMING_CALL,
+        actor_id=viewer.id,
+        target_type="call",
+        target_id=call.id,
+        title=f"{viewer.name or viewer.handle or 'Someone'} is calling",
+        body="Incoming call",
+        data={
+            "call_id": str(call.id),
+            "conversation_id": str(conversation_id),
+        },
+    )
     try:
         session.commit()
     except IntegrityError as exc:
@@ -341,6 +368,19 @@ def start(
         return call_read(winner), False
 
     session.refresh(call)
+    notification_events.notification_created(
+        recipient_user_id=str(incoming_notification.user_id),
+        notification_id=str(incoming_notification.id),
+        notification_type=incoming_notification.type.value,
+        actor_user_id=str(incoming_notification.actor_id) if incoming_notification.actor_id else None,
+        target_type=incoming_notification.target_type,
+        target_id=str(incoming_notification.target_id) if incoming_notification.target_id else None,
+        title=incoming_notification.title,
+        body=incoming_notification.body,
+        data=incoming_notification.data,
+        created_at=incoming_notification.created_at.isoformat(),
+        is_read=incoming_notification.is_read,
+    )
 
     # After the commit, to the callee only. The caller's own device already has
     # the call it just created and is navigating to it.
@@ -576,6 +616,7 @@ def expire_stale(session: Session) -> list[uuid.UUID]:
     if not stale:
         return []
 
+    missed_notifications = []
     for call in stale:
         call.status = CallStatus.EXPIRED
         call.ended_at = _now()
@@ -583,10 +624,37 @@ def expire_stale(session: Session) -> list[uuid.UUID]:
         # inventing an "ender" would misattribute a missed call.
         call.ended_by = None
         session.add(call)
+        missed_notifications.append((call, emit_notification(
+            session,
+            recipient_id=call.callee_id,
+            notification_type=NotificationType.MISSED_CALL,
+            actor_id=call.caller_id,
+            target_type="call",
+            target_id=call.id,
+            title="Missed call",
+            body="You missed an incoming call.",
+            data={
+                "call_id": str(call.id),
+                "conversation_id": str(call.conversation_id),
+            },
+        )))
 
     session.commit()
 
-    for call in stale:
+    for call, missed_notification in missed_notifications:
+        notification_events.notification_created(
+            recipient_user_id=str(missed_notification.user_id),
+            notification_id=str(missed_notification.id),
+            notification_type=missed_notification.type.value,
+            actor_user_id=str(missed_notification.actor_id) if missed_notification.actor_id else None,
+            target_type=missed_notification.target_type,
+            target_id=str(missed_notification.target_id) if missed_notification.target_id else None,
+            title=missed_notification.title,
+            body=missed_notification.body,
+            data=missed_notification.data,
+            created_at=missed_notification.created_at.isoformat(),
+            is_read=missed_notification.is_read,
+        )
         # Both sides hear it: the callee stops ringing, and the caller learns the
         # attempt failed rather than waiting for an answer that will not come.
         for recipient_id in (call.caller_id, call.callee_id):

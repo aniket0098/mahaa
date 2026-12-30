@@ -55,7 +55,6 @@ import {
   type LectureFeedItem,
   type TopicChip,
 } from '@/features/learningHub/learningHubModel';
-import { formatLectureDuration } from '@/features/learn/courseDetailModel';
 import { useSavedItems } from '@/features/learn/savedModel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, layout, radius, spacing, typography } from '@/theme/tokens';
@@ -173,7 +172,7 @@ export default function LecturesHomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const { savedItems, saveMutation, unsaveMutation } = useSavedItems();
+  const { saveMutation, unsaveMutation } = useSavedItems();
   const isSavePending = saveMutation.isPending || unsaveMutation.isPending;
 
   const [search, setSearch] = useState('');

@@ -2,15 +2,13 @@
  * `useFeedPosts` — the one place the Community Feed decides what exists.
  *
  * Mirrors `features/stories/useStoryList.ts`: the rendered list is not only a
- * function of the API response, because local session state (likes, saves,
- * hidden posts) must re-render the feed when it changes. `useSyncExternalStore`
- * subscribes to the module store in `localEngagement.ts` and the merge is
- * recomputed against that version.
+ * function of the API response, because local session state (saves and hidden
+ * posts) must re-render the feed. `useSyncExternalStore` subscribes to the
+ * local engagement module and recomputes the real API rows against that version.
  *
- * **No request is made here.** The real posts come from the hook's own
- * `/posts` query, and the demo posts come from `demoFeedPosts.ts`, which is
- * gated on `__DEV__`. When demo mode is off and nobody has published anything,
- * the honest empty state stands: nothing is invented to fill the feed.
+ * **No demo request or demo row is made here.** The real posts come exclusively
+ * from the hook's `/posts` query. If nobody has published anything, the honest
+ * empty state stands: nothing is invented to fill the feed.
  */
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
@@ -22,12 +20,10 @@ import { primeMediaAuth } from '@/api/media';
 import {
   countByCategory,
   filterFeed,
-  mergeFeed,
   type FeedCategory,
   type FeedFilter,
   type FeedPost,
 } from './feedModel';
-import { createDemoFeedPosts, isDemoFeedEnabled } from './demoFeedPosts';
 import {
   getLocalEngagementVersion,
   snapshotLocalEngagement,
@@ -38,29 +34,28 @@ import {
 const FEED_PAGE_SIZE = 50;
 
 export interface FeedView {
-  /** Merged, hidden posts removed, then the active filter applied. */
+  /** Hidden posts removed, then the active filter applied. */
   posts: FeedPost[];
-  /** How many posts the merged feed holds before the filter — for the empty state. */
+  /** How many real posts the feed holds before the filter — for the empty state. */
   total: number;
   /** Per-category totals, so an empty filter can say how many posts exist elsewhere. */
   categoryCounts: Record<FeedCategory, number>;
-  /** Whether development demo posts are in the list, for the section note. */
-  demoEnabled: boolean;
   /** Status of the real `/posts` request, which the section reports on. */
   status: 'loading' | 'error' | 'ready';
   /** The server's own message when the feed request failed. */
   errorMessage: string | null;
+  /** Re-run the real `/posts` request. */
+  refetch: () => Promise<unknown>;
 }
 
 /**
  * `useFeedPosts` — the one place the Community Feed decides what exists.
  *
- * Three sources, in this order, and no more:
+ * One source:
  *
- *  1. **Real posts** from `GET /posts` — the community feed, newest first. This is
- *     the only source a published post reaches, so a post appears here only
- *     because the server said so.
- *  2. **Development demo posts**, appended last and only under `__DEV__`.
+ *  **Real posts** from `GET /posts` — the community feed, newest first. This is
+ *  the only source a published post reaches, so a post appears here only
+ *  because the server said so.
  *
  * **Profile records are deliberately NOT a source.** This hook used to merge the
  * profile-record mapper in beside the real posts, which put a candidate's
@@ -101,12 +96,6 @@ export function useFeedPosts(filter: FeedFilter): FeedView {
     void primeMediaAuth();
   }, []);
 
-  const demoEnabled = isDemoFeedEnabled();
-
-  // Demo posts are built fresh so their relative times read as recent, and the
-  // list is empty the moment demo mode is off.
-  const demoPosts = demoEnabled ? createDemoFeedPosts(new Date().toISOString()) : [];
-
   const version = getLocalEngagementVersion();
   const { hidden } = snapshotLocalEngagement();
   // The list identity recomputes only when the data, the filter, or the
@@ -115,19 +104,17 @@ export function useFeedPosts(filter: FeedFilter): FeedView {
   // declares as a dependency, so the list can never be one render behind.
   const merged = useMemo(
     () =>
-      mergeFeed(postsQuery.data ?? [], demoPosts, {
-        demoEnabled,
-      }).filter((post) => !hidden.has(post.id)),
+      (postsQuery.data ?? []).filter((post) => !hidden.has(post.id)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [postsQuery.data, demoPosts, demoEnabled, filter, version],
+    [postsQuery.data, filter, version],
   );
 
   return {
     posts: filterFeed(merged, filter),
     total: merged.length,
     categoryCounts: countByCategory(merged),
-    demoEnabled,
     status: postsQuery.isPending ? 'loading' : postsQuery.isError ? 'error' : 'ready',
     errorMessage: postsQuery.error instanceof Error ? postsQuery.error.message : null,
+    refetch: postsQuery.refetch,
   };
 }

@@ -21,7 +21,6 @@ import { Screen } from '@/components/ui/Screen';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { TextField } from '@/components/ui/TextField';
 import {
-  evaluatePassword,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   passwordStrength,

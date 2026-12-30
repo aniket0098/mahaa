@@ -9,14 +9,12 @@
 
 import { StyleSheet, View } from 'react-native';
 
-import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { LecturePoster } from '@/features/learningHub/LecturePoster';
-import { formatLectureDuration } from '@/features/learn/courseDetailModel';
-import { DEMO_PLAYLIST, type DemoPlaylist } from '@/features/learningHub/demoPlaylist';
+import type { DemoPlaylist } from '@/features/learningHub/demoPlaylist';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 
 export interface PlaylistCardProps {

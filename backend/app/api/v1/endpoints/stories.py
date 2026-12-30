@@ -28,10 +28,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentUser, DbSession, require_roles
+from app.models.enums import UserRole
 from app.schemas.common import FastApiPage
-from app.schemas.stories import StoryCreate, StoryOut, StoryViewOut
+from app.schemas.stories import StoryCreate, StoryOut, StoryViewerOut, StoryViewOut
 from app.services import stories as svc
+from app.models.user import User
 
 router = APIRouter(prefix="/stories", tags=["stories"])
 
@@ -79,6 +81,41 @@ def list_stories(
     return svc.list_stories(db, principal, page=page, page_size=page_size)
 
 
+@router.get("/mine", response_model=FastApiPage[StoryOut])
+def list_my_stories(
+    db: DbSession,
+    principal: CurrentUser,
+    params: tuple[int, int] = Depends(page_params),
+) -> FastApiPage[StoryOut]:
+    """Active and archived stories owned by the caller."""
+    page, page_size = params
+    return svc.list_mine(db, principal, page=page, page_size=page_size)
+
+
+@router.get("/{story_id}/viewers", response_model=list[StoryViewerOut])
+def list_story_viewers(
+    db: DbSession, principal: CurrentUser, story_id: StoryId
+) -> list[StoryViewerOut]:
+    """Owner-only viewer list for an active or archived story."""
+    return svc.list_viewers(db, principal, story_id)
+
+
+@router.post("/{story_id}/archive", response_model=StoryOut)
+def archive_story(
+    db: DbSession, principal: CurrentUser, story_id: StoryId
+) -> StoryOut:
+    """Withdraw one owned story while retaining its view history."""
+    return svc.archive_story(db, principal, story_id)
+
+
+@router.post("/{story_id}/restore", response_model=StoryOut)
+def restore_story(
+    db: DbSession, principal: CurrentUser, story_id: StoryId
+) -> StoryOut:
+    """Restore an owned archived story as a new active publication window."""
+    return svc.restore_story(db, principal, story_id)
+
+
 @router.post("/{story_id}/view", response_model=StoryViewOut)
 def record_view(
     db: DbSession, principal: CurrentUser, story_id: StoryId
@@ -100,7 +137,12 @@ def get_story(db: DbSession, principal: CurrentUser, story_id: StoryId) -> Story
 
 @router.post("", response_model=StoryOut, status_code=status.HTTP_201_CREATED)
 def create_story(
-    db: DbSession, principal: CurrentUser, payload: StoryCreate
+    db: DbSession,
+    principal: Annotated[
+        User,
+        Depends(require_roles(UserRole.ADMIN, UserRole.COLLEGE)),
+    ],
+    payload: StoryCreate,
 ) -> StoryOut:
     """``POST /stories`` — [F] in §10.1, so there is deliberately no mobile caller.
 

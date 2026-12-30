@@ -30,6 +30,7 @@ import { fetchStories, recordStoryView } from '@/api/stories';
 import { queryKeys } from '@/api/queryKeys';
 import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
+import { Button } from '@/components/ui/Button';
 import { StoryViewer } from '@/features/stories/StoryViewer';
 import { isDemoStory, isDemoStoryId, markDemoStoryViewed } from '@/features/stories/demoStories';
 import { groupStoriesByAuthor, positionForAuthor, positionForStoryId } from '@/features/stories/storyGroups';
@@ -120,6 +121,23 @@ export default function StoryScreen() {
     );
   }
 
+  if (!isDemoTarget && storiesQuery.isError) {
+    return (
+      <View style={styles.centerContainer}>
+        <BackButton />
+        <AppText variant="body" weight="semibold" style={styles.errorTitle}>
+          Couldn&apos;t load this story
+        </AppText>
+        <AppText variant="small" tone="secondary" style={styles.errorText}>
+          {storiesQuery.error instanceof Error
+            ? storiesQuery.error.message
+            : 'The story service did not answer. Check your connection and try again.'}
+        </AppText>
+        <Button label="Retry" onPress={() => void storiesQuery.refetch()} />
+      </View>
+    );
+  }
+
   if (!position) {
     return (
       <View style={styles.centerContainer}>
@@ -154,5 +172,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
+  },
+  errorTitle: {
+    color: colors.colorTextOnPrimary,
+    marginBottom: 8,
+  },
+  errorText: {
+    color: colors.colorTextOnPrimary,
+    marginBottom: 16,
+    textAlign: 'center',
   },
 });

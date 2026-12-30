@@ -11,6 +11,7 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { AppText } from '@/components/ui/AppText';
+import { BackButton } from '@/components/ui/BackButton';
 import { Screen } from '@/components/ui/Screen';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { Button } from '@/components/ui/Button';
@@ -35,7 +36,7 @@ export default function CandidateSavedScreen() {
     },
   });
 
-  const savedItems = savedQuery.data ?? [];
+  const savedItems = useMemo(() => savedQuery.data ?? [], [savedQuery.data]);
   const opportunitySaves = useMemo(
     () => savedItems.filter((item) => item.resource_type === 'opportunity'),
     [savedItems],
@@ -66,6 +67,7 @@ export default function CandidateSavedScreen() {
   if (!!error && !isLoading) {
     return (
       <Screen testID="saved-screen">
+        <BackButton />
         <StatusBanner
           tone="error"
           title="Saved items could not load"
@@ -78,6 +80,7 @@ export default function CandidateSavedScreen() {
 
   return (
     <Screen testID="saved-screen">
+      <BackButton />
       {!!error && !isLoading ? (
         <StatusBanner
           tone="error"

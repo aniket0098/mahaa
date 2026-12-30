@@ -31,6 +31,10 @@ export interface PrivacyRead {
   allow_messages: boolean;
   show_email: boolean;
   show_phone: boolean;
+  read_receipts_enabled: boolean;
+  presence_visible: boolean;
+  typing_visible: boolean;
+  last_seen_visible: boolean;
   updated_at: string;
 }
 
@@ -182,6 +186,117 @@ export interface LinkRead {
   updated_at: string;
 }
 
+/** `app.schemas.cover_image.CoverImageRead`. */
+export interface CoverImageRead {
+  id: string | null;
+  media_id: string | null;
+  served_at: string | null;
+  mime_type: string | null;
+  size_bytes: number | null;
+}
+
+/** `app.schemas.cover_image.CoverImageUpdate`. */
+export interface CoverImageUpdate {
+  media_id: string | null;
+}
+
+/** Award proficiency / verification statuses — closed server-side set. */
+export type AwardVerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
+
+/** `app.schemas.award.AwardRead`. */
+export interface AwardRead {
+  id: string;
+  title: string;
+  issuing_organization: string;
+  description: string | null;
+  award_date: string | null;
+  category: string;
+  credential_id: string | null;
+  verification_url: string | null;
+  supporting_document_media_id: string | null;
+  visibility: 'public' | 'private';
+  verification_status: AwardVerificationStatus;
+  verified_at: string | null;
+  verified_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** `app.schemas.award.AwardCreate`. */
+export interface AwardCreate {
+  title: string;
+  issuing_organization: string;
+  description?: string | null;
+  award_date?: string | null;
+  category: string;
+  credential_id?: string | null;
+  verification_url?: string | null;
+  supporting_document_media_id?: string | null;
+  visibility?: 'public' | 'private';
+}
+
+/** `app.schemas.award.AwardUpdate`. */
+export interface AwardUpdate {
+  title?: string | null;
+  issuing_organization?: string | null;
+  description?: string | null;
+  award_date?: string | null;
+  category?: string | null;
+  credential_id?: string | null;
+  verification_url?: string | null;
+  supporting_document_media_id?: string | null;
+  visibility?: 'public' | 'private';
+}
+
+/** `app.schemas.language.LanguageRead`. */
+export interface LanguageRead {
+  id: string;
+  language: string;
+  proficiency: string;
+  is_native: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+/** `app.schemas.language.LanguageCreate`. */
+export interface LanguageCreate {
+  language: string;
+  proficiency: string;
+  is_native?: boolean;
+}
+
+/** `app.schemas.language.LanguageUpdate`. */
+export interface LanguageUpdate {
+  language?: string | null;
+  proficiency?: string | null;
+  is_native?: boolean | null;
+}
+
+/** Closed set of proficiency levels, mirrored from the server. */
+export type LanguageProficiency = 'elementary' | 'limited_working' | 'professional_working' | 'full_professional' | 'native';
+
+/** `app.schemas.language.LANGUAGE_PROFICIENCIES` — client copy for validation. */
+export const LANGUAGE_PROFICIENCIES: readonly LanguageProficiency[] = [
+  'elementary',
+  'limited_working',
+  'professional_working',
+  'full_professional',
+  'native',
+];
+
+/** `app.schemas.link.LinkCreate` / `LinkUpdate` — external/professional links. */
+export interface LinkCreate {
+  kind: string;
+  label: string;
+  url: string;
+}
+
+export interface LinkUpdate {
+  kind?: string | null;
+  label?: string | null;
+  url?: string | null;
+}
+
 /** `app.schemas.profile.PreferencesRead` — job-search preferences. */
 export interface PreferencesRead {
   work_modes: string[];
@@ -330,6 +445,10 @@ export interface PrivacyUpdate {
   allow_messages: boolean;
   show_email: boolean;
   show_phone: boolean;
+  read_receipts_enabled: boolean;
+  presence_visible: boolean;
+  typing_visible: boolean;
+  last_seen_visible: boolean;
   /**
    * Intentionally not assignable from `PrivacyRead`.
    *

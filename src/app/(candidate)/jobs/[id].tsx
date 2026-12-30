@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Job details ΓÇö real opportunity detail backed by `GET /opportunities/{id}`.
  *
  * Shows title, company, location, compensation, work mode, employment type,
@@ -27,7 +27,7 @@ import { TextField } from '@/components/ui/TextField';
 import { JobMatchScore, computeMatch } from '@/features/jobs/JobMatchScore';
 import { fetchOpportunity } from '@/api/opportunities';
 import { fetchMySkills } from '@/api/profile';
-import { submitApplication } from '@/api/applications';
+import { submitApplication, withdrawApplication } from '@/api/applications';
 import { saveItem, unsaveItem, fetchSavedItems } from '@/api/saved';
 import { queryKeys } from '@/api/queryKeys';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -81,6 +81,7 @@ export default function JobDetailsScreen() {
   // Save/unsave state
   const isSaved = opportunity?.is_saved ?? false;
   const [saveSubmitting, setSaveSubmitting] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Apply mutation
   const applyMutation = useMutation({
@@ -102,16 +103,37 @@ export default function JobDetailsScreen() {
     },
   });
 
+  const withdrawMutation = useMutation({
+    mutationFn: () => {
+      if (!opportunity?.my_application_id) {
+        throw new Error('No application was found to withdraw.');
+      }
+      return withdrawApplication(opportunity.my_application_id);
+    },
+    onSuccess: () => {
+      setApplySubmitting(false);
+      setApplyError(null);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunity(id!) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.applications() });
+    },
+    onError: (error: Error) => {
+      setApplySubmitting(false);
+      setApplyError(error.message);
+    },
+  });
+
   // Save mutation
   const saveMutation = useMutation({
     mutationFn: () => saveItem({ resource_type: 'opportunity', resource_id: id! }),
     onSuccess: () => {
       setSaveSubmitting(false);
+      setSaveError(null);
       void queryClient.invalidateQueries({ queryKey: queryKeys.opportunity(id!) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.saved() });
     },
     onError: (error: Error) => {
       setSaveSubmitting(false);
+      setSaveError(error.message);
     },
   });
 
@@ -128,11 +150,13 @@ export default function JobDetailsScreen() {
     },
     onSuccess: () => {
       setSaveSubmitting(false);
+      setSaveError(null);
       void queryClient.invalidateQueries({ queryKey: queryKeys.opportunity(id!) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.saved() });
     },
     onError: (error: Error) => {
       setSaveSubmitting(false);
+      setSaveError(error.message);
     },
   });
 
@@ -363,6 +387,20 @@ export default function JobDetailsScreen() {
               </View>
             ) : null}
 
+            {saveError ? (
+              <StatusBanner
+                tone="error"
+                title="Couldn't update saved status"
+                description={saveError}
+                onRetry={() => {
+                  setSaveError(null);
+                  setSaveSubmitting(true);
+                  if (isSaved) void unsaveMutation.mutate();
+                  else void saveMutation.mutate();
+                }}
+              />
+            ) : null}
+
             <View style={styles.actionRow}>
               {showApplyForm ? (
                 <View style={styles.applyForm}>
@@ -415,9 +453,10 @@ export default function JobDetailsScreen() {
                       variant="danger"
                       onPress={() => {
                         setApplySubmitting(true);
-                        void applyMutation.mutate();
+                        setApplyError(null);
+                        void withdrawMutation.mutate();
                       }}
-                      disabled={applyMutation.isPending || applySubmitting}
+                      disabled={withdrawMutation.isPending || applySubmitting}
                     />
                   ) : null}
                 </>

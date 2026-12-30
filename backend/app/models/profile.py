@@ -105,6 +105,38 @@ class ProfilePrivacy(TimestampMixin, Base):
     show_phone: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default="false", default=False
     )
+    #: Phase 38G — communication-visibility flags, all **opt-in** and enforced by
+    #: the server (the client merely renders what the server already refused to
+    #: send). Each defaults to the friendly-for-the-user value except the two that
+    #: would leak activity, which default off:
+    #:
+    #: * ``read_receipts_enabled`` — when true, the other member is told this
+    #:   account read their messages (`conversation.read`). Defaults **true**: a
+    #:   read receipt is the ordinary chat expectation, and it is the *sender's*
+    #:   benefit.
+    #: * ``presence_visible`` — when true, this account's online/last-seen shows to
+    #:   connected people. Defaults **true** for the same reason ``discoverable``
+    #:   does: an account is visible until told otherwise.
+    #: * ``typing_visible`` — when true, the other member sees this account's
+    #:   typing indicator. Defaults **true**.
+    #: * ``last_seen_visible`` — when true, the last-seen timestamp is included
+    #:   with presence. Defaults **false**: the precise "when you were last here" is
+    #:   the one signal people most often want withheld.
+    #:
+    #: A single privacy row governs the account; the server reads it before it
+    #: publishes any of these signals, so hiding one on the client changes nothing.
+    read_receipts_enabled: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default="true", default=True
+    )
+    presence_visible: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default="true", default=True
+    )
+    typing_visible: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default="true", default=True
+    )
+    last_seen_visible: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default="false", default=False
+    )
 
     user: Mapped["User"] = relationship(back_populates="privacy")  # noqa: F821
 

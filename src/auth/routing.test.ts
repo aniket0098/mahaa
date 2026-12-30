@@ -258,7 +258,7 @@ describe('tabsForRole', () => {
       tabsForRole('employer')
         .filter((tab) => tab.implemented)
         .map((tab) => tab.name),
-    ).toEqual(['home', 'company', 'more']);
+    ).toEqual(['home', 'company', 'applicants', 'more']);
   });
 });
 

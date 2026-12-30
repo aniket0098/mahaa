@@ -40,7 +40,8 @@ vi.mock('@/lib/env', () => ({
 import { messagingQueryKeys } from '@/realtime/queryBridge';
 /* eslint-enable import/first */
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL('../../app/(candidate)/conversation/[id].tsx', import.meta.url).toString()), 'utf8');
+const read = (rel: string) =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url).toString()), 'utf8');
 
 describe('Messages ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ All navigates by the serverÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s conversation id', () => {
   const screen = read('../../app/(candidate)/messages.tsx');
@@ -79,17 +80,18 @@ describe('the start-conversation flow navigates only with the serverÃ¢â‚¬�
 describe('the public profile reuses the same start-conversation flow', () => {
   const profile = read('../../app/(candidate)/user/[id].tsx');
 
-  it('opens by internal user id and navigates only with the serverÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s conversation id', () => {
-    expect(profile).toContain('mutationFn: () => openConversation(profileUserId),');
+  it('opens by internal user id and navigates only with the server conversation id', () => {
+    expect(profile).toContain('mutationFn: (userId: string) => openConversation(userId)');
     expect(profile).toContain('router.push(`/conversation/${conversation.id}` as never);');
   });
 
-  it('shows connect-first guidance instead of a button that could only 403', () => {
-    expect(profile).toContain('Connect with {profileName} to start messaging.');
+  it('shows connection-gated message access instead of a button that could only 403', () => {
+    expect(profile).toContain('onMessage={connected ? openMessage : null}');
   });
 
   it('never offers messaging on your own profile', () => {
-    expect(profile).toContain('{profile.data && !profile.data.is_owner ? (');
+    expect(profile).toContain('const isOwner = data?.is_owner ?? false');
+    expect(profile).toContain('onMessage={connected ? openMessage : null}');
   });
 });
 

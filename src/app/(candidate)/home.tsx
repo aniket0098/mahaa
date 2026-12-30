@@ -31,8 +31,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import { AppState, ScrollView, View } from 'react-native';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AppState, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -50,13 +50,15 @@ import { resumePlayback, setViewport, suspendPlayback } from '@/features/feed/fe
 import { QuickActions } from '@/features/home/QuickActions';
 import { useStoryList } from '@/features/stories/useStoryList';
 import { styles } from '@/features/home/homeStyles';
-import { spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 export default function CandidateHomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { principal } = useAuth();
+  const queryClient = useQueryClient();
   const scrollRef = useRef<ScrollView>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [learningY, setLearningY] = useState(0);
   // The visible viewport height, captured once the ScrollView lays out, so the
   // playback coordinator has a viewport before the first scroll event — without
@@ -85,6 +87,18 @@ export default function CandidateHomeScreen() {
   const message = profile.error instanceof Error ? profile.error.message : null;
   const data = profile.data;
   const retry = () => void profile.refetch();
+  const refreshHome = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        profile.refetch(),
+        storiesQuery.refetch(),
+        queryClient.invalidateQueries({ queryKey: queryKeys.postsRoot }),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [profile, storiesQuery, queryClient]);
 
   const stories = useStoryList(storiesQuery.data?.items);
 
@@ -139,6 +153,14 @@ export default function CandidateHomeScreen() {
       <ScrollView
         ref={scrollRef}
         style={styles.root}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void refreshHome()}
+            tintColor={colors.colorPrimary}
+            colors={[colors.colorPrimary]}
+          />
+        }
         contentContainerStyle={[
           styles.page,
           { paddingTop: insets.top + spacing.xs, paddingBottom: insets.bottom + spacing.xxl },
@@ -168,7 +190,24 @@ export default function CandidateHomeScreen() {
         {/* The stories row's first bubble needs the caller's own avatar, which
             Home already has from the same profile aggregate the header reads —
             so it is threaded through rather than fetched a second time. */}
-        <OpportunityStories stories={stories} name={profileName} avatarUrl={profileAvatar} />
+        <OpportunityStories
+          stories={stories}
+          name={profileName}
+          avatarUrl={profileAvatar}
+          status={
+            storiesQuery.isPending
+              ? 'loading'
+              : storiesQuery.isError
+                ? 'error'
+                : 'ready'
+          }
+          errorMessage={
+            storiesQuery.error instanceof Error
+              ? storiesQuery.error.message
+              : null
+          }
+          onRetry={() => void storiesQuery.refetch()}
+        />
 
         {/* The feed sits directly under the Stories & Opportunities row — no
             composer card in between, and only a small rhythm gap. The feed runs
@@ -178,9 +217,6 @@ export default function CandidateHomeScreen() {
           onLayout={({ nativeEvent }) => setFeedOriginY(nativeEvent.layout.y)}>
           <CommunityFeed
             originOffset={feedOriginY}
-            status={status}
-            errorMessage={message}
-            onRetry={retry}
             onOpenProfile={openProfile}
             onOpenOwnProfile={openOwnProfile}
             onOpenLink={openLink}

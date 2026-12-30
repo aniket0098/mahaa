@@ -30,27 +30,16 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Path, Query, Response
-
 from app.api.deps import CurrentUser, DbSession
 from app.models.enums import SkillLevel
+from app.models.learning import Course
 from app.schemas.courses import (
     CourseDetailOut,
     CourseOut,
-    EnrolledCourseOut,
-    CourseEnrollmentStateOut,
-    MyCourseOut,
-    MyCourseDetailOut,
-    CourseCreate,
-    CourseUpdate,
-    SectionCreate,
-    SectionUpdate,
-    LectureCreate,
-    LectureUpdate,
-    CourseSectionOut,
-    CourseLectureOut,
     FastApiPage,
 )
+from fastapi import APIRouter, Path, Query
+
 # Service layer imports moved to direct DB operations
 # svc.* calls replaced with inline DB queries via db session
 

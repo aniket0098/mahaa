@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Candidate Messages â€” the Message section.
  *
  * Three internal tabs live *inside* this screen (All / Unread / Requests) below

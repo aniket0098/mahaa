@@ -24,13 +24,15 @@
 
 import { useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
 
 import { fetchPublicProfile } from '@/api/users';
 import { listConnections } from '@/api/connections';
+import { ApiError } from '@/api/errors';
+import { openConversation } from '@/api/messages';
 import { queryKeys } from '@/api/queryKeys';
 import { BackButton } from '@/components/ui/BackButton';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -42,9 +44,11 @@ import { PublicProfileHeader } from '@/features/profile/PublicProfileHeader';
 import {
   AboutSection,
   AchievementsSection,
+  AwardsSection,
   CertificationsSection,
   EducationSection,
   ExperienceSection,
+  LanguagesSection,
   LinksSection,
   ProjectsSection,
   SkillsSection,
@@ -86,6 +90,35 @@ export default function PublicProfileScreen() {
     (connections.data ?? []).some(
       (row) => row.user?.public_id === publicId && row.status === 'accepted',
     );
+
+  /*
+   * Opening a conversation is a real server call, not a navigation shortcut.
+   *
+   * `POST /conversations {user_id}` is the server's own contract: it opens the
+   * thread or hands back the one that already exists, and refuses with 403 when
+   * the two people are not connected or the other has messaging off. The screen
+   * previously pushed a hardcoded `/conversations`, a route that does not exist —
+   * so the button did nothing and the thread was never created. Nothing
+   * navigates now until the server has answered with a conversation id.
+   */
+  const openMessageMutation = useMutation({
+    mutationFn: (userId: string) => openConversation(userId),
+    onSuccess: (conversation) => {
+      router.push(`/conversation/${conversation.id}` as never);
+    },
+  });
+
+  const openMessage = useCallback(() => {
+    const target = profile.data;
+    if (!target || openMessageMutation.isPending) return;
+    openMessageMutation.mutate(target.user_id);
+  }, [profile.data, openMessageMutation]);
+
+  const messageError = openMessageMutation.error
+    ? openMessageMutation.error instanceof ApiError
+      ? openMessageMutation.error.message
+      : "Couldn't open a conversation. Check your connection and try again."
+    : null;
 
   const handleShare = useCallback(() => {
     const target = profile.data;
@@ -138,6 +171,35 @@ export default function PublicProfileScreen() {
 
   const sections = (data as unknown as { sections?: Record<string, unknown[]> }).sections;
 
+  /*
+   * The header renders one primary action plus an optional secondary one, and
+   * each must be bound to the function its *label* names.
+   *
+   * `send`, `cancel`, `accept` and `decline` are all always defined on the hook,
+   * so `send ?? cancel ?? accept` always resolves to `send`. That made the
+   * "Accept" button fire a *new request* (the server answers 409) and the
+   * "Withdraw request" button try to send another one. Selecting by `kind` is
+   * what keeps the label and the call in agreement, and the label for a re-send
+   * comes from the hook itself (`Connect` / `Request Rejected` / `Request
+   * Cancelled`), so it always matches the action.
+   */
+  const primaryAction = isOwner
+    ? null
+    : connection.kind === 'send'
+      ? { label: connection.label, run: connection.send }
+      : connection.kind === 'cancel'
+        ? { label: 'Withdraw request', run: connection.cancel }
+        : connection.kind === 'respond'
+          ? { label: 'Accept', run: connection.accept }
+          : null;
+
+  // An incoming request's counterpart to Accept. Only the addressee may decline,
+  // which is exactly the `respond` state — the server enforces it either way.
+  const secondaryAction =
+    !isOwner && connection.kind === 'respond'
+      ? { label: 'Decline', run: connection.decline }
+      : null;
+
   return (
     <ScrollView
       contentContainerStyle={{
@@ -152,32 +214,28 @@ export default function PublicProfileScreen() {
         <PublicProfileHeader
           profile={data}
           isOwner={isOwner}
-          primaryActionLabel={
-            isOwner
-              ? null
-              : connection.kind === 'send'
-                ? 'Connect'
-                : connection.kind === 'cancel'
-                  ? 'Withdraw request'
-                  : connection.kind === 'respond'
-                    ? 'Accept'
-                    : connection.kind === 'none' && connection.state === 'connected'
-                      ? 'Connected'
-                      : null
-          }
+          primaryActionLabel={primaryAction?.label ?? null}
           primaryActionBusy={connection.isBusy}
-          onPrimaryAction={
-            isOwner
-              ? null
-              : (connection.send ?? connection.cancel ?? connection.accept ?? null)
-          }
-          onMessage={connected ? () => router.push('/conversations' as never) : null}
+          onPrimaryAction={primaryAction?.run ?? null}
+          secondaryActionLabel={secondaryAction?.label ?? null}
+          onSecondaryAction={secondaryAction?.run ?? null}
+          onMessage={connected ? openMessage : null}
           onShare={handleShare}
           onEdit={isOwner ? () => router.push('/profile/edit' as never) : null}
           onMore={() => undefined}
         />
 
         <View style={styles.container}>
+          {/* A failed open-conversation stays on screen with a retry, rather than
+              silently leaving the button looking as though it did nothing. */}
+          {messageError ? (
+            <StatusBanner
+              title="Couldn't open a conversation"
+              description={messageError}
+              onRetry={openMessage}
+            />
+          ) : null}
+
           <AboutSection summary={data.summary ?? null} error={null} />
 
           {sections?.education ? (
@@ -197,6 +255,12 @@ export default function PublicProfileScreen() {
           ) : null}
           {sections?.achievements ? (
             <AchievementsSection items={sections.achievements as any} error={null} />
+          ) : null}
+          {sections?.awards ? (
+            <AwardsSection items={sections.awards as any} error={null} />
+          ) : null}
+          {sections?.languages ? (
+            <LanguagesSection items={sections.languages as any} error={null} />
           ) : null}
           {sections?.links ? (
             <LinksSection items={sections.links as any} error={null} />

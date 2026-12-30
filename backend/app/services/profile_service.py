@@ -31,6 +31,9 @@ from app.models import (
     Project,
     ProjectSkill,
     User,
+    UserAward,
+    UserCoverImage,
+    UserLanguage,
     UserSkill,
 )
 from app.models.enums import ProfileVisibility, UserRole
@@ -150,6 +153,10 @@ def privacy_read(privacy: ProfilePrivacy) -> PrivacyRead:
         allow_messages=privacy.allow_messages,
         show_email=privacy.show_email,
         show_phone=privacy.show_phone,
+        read_receipts_enabled=privacy.read_receipts_enabled,
+        presence_visible=privacy.presence_visible,
+        typing_visible=privacy.typing_visible,
+        last_seen_visible=privacy.last_seen_visible,
         updated_at=_iso(privacy.updated_at) or "",
     )
 
@@ -287,6 +294,41 @@ def link_read(row: ProfileLink) -> LinkRead:
         created_at=_iso(row.created_at) or "",
         updated_at=_iso(row.updated_at) or "",
     )
+
+
+def _award_read(row: UserAward):
+    """``UserAward`` as the shared award read model.
+
+    Imported lazily from the award service so the two read models cannot drift:
+    a change to the award wire shape lands in exactly one place.
+    """
+    from app.services.award import award_read
+
+    return award_read(row)
+
+
+def _language_read(row: UserLanguage):
+    """``UserLanguage`` as the shared language read model."""
+    from app.services.language import language_read
+
+    return language_read(row)
+
+
+def cover_url_for(user: User, session: Session) -> str | None:
+    """The ``served_at`` path of the account's cover asset, or ``None``.
+
+    Resolved the same way ``avatar_url_for`` resolves the photo: the stored
+    asset's ``served_at`` path, which the client joins onto its base URL. An
+    absent row or a cleared pointer means "no cover", so the client renders its
+    default band rather than a broken image.
+    """
+    from app.models import MediaAsset
+
+    row = session.get(UserCoverImage, user.id)
+    if row is None or row.cover_media_id is None:
+        return None
+    asset = session.get(MediaAsset, row.cover_media_id)
+    return asset.served_at if asset is not None else None
 
 def _limited(session: Session, model, user_id, order_by, limit: int) -> list:
     """The newest ``limit`` rows for one user, with a stable order.
@@ -494,6 +536,7 @@ def public_profile_read(
         "name": owner.name,
         "role": owner.role.value,
         "avatar_url": avatar_url_for(owner, session),
+        "cover_url": cover_url_for(owner, session),
         "is_owner": is_owner,
         "visibility": (
             privacy.profile_visibility.value if privacy is not None else "private"
@@ -588,6 +631,27 @@ def public_profile_read(
                 ProfileLink,
                 owner.id,
                 (ProfileLink.created_at, ProfileLink.id),
+                AGGREGATE_SECTION_LIMIT,
+            )
+        ],
+        "awards": [
+            _dump(_award_read(row))
+            for row in _limited(
+                session,
+                UserAward,
+                owner.id,
+                (_nulls_last(UserAward.award_date), UserAward.id),
+                AGGREGATE_SECTION_LIMIT,
+            )
+            if getattr(row, "visibility", "public") == "public"
+        ],
+        "languages": [
+            _dump(_language_read(row))
+            for row in _limited(
+                session,
+                UserLanguage,
+                owner.id,
+                (UserLanguage.is_native.desc(), UserLanguage.language),
                 AGGREGATE_SECTION_LIMIT,
             )
         ],

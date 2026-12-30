@@ -66,7 +66,19 @@ import {
   sendMessage,
   deleteMessage,
   editMessage,
+  addReaction,
+  removeReaction,
+  listPinned,
+  pinMessage,
+  unpinMessage,
+  forwardMessage,
+  listConversations,
+  listConversationMembers,
+  markDelivered,
+  signalTyping,
   type MessageAttachment,
+  type MessagePage,
+  type PinnedMessage,
   type ThreadMessage,
 } from '@/api/messages';
 import { useAuth } from '@/auth/AuthContext';
@@ -95,9 +107,29 @@ import {
   type Selection,
 } from '@/features/conversation/emoji';
 import { useKeyboardVisible } from '@/features/conversation/useKeyboardVisible';
+import { ConversationSearchPanel } from '@/features/conversation/ConversationSearchPanel';
+import { ForwardPickerSheet } from '@/features/conversation/ForwardPickerSheet';
+import { MessageReactionBar } from '@/features/conversation/MessageReactionBar';
+import { PinnedMessageBanner } from '@/features/conversation/PinnedMessageBanner';
+import { ReactionPicker } from '@/features/conversation/ReactionPicker';
+import { ReplyPreview } from '@/features/conversation/ReplyPreview';
+import { applyReactionToggle } from '@/features/conversation/reactionModel';
+import {
+  isForward,
+  replyQuoteLabel,
+  replySenderName,
+  withReactions,
+} from '@/features/conversation/messageInteractionModel';
+import { useConversationSearch } from '@/features/conversation/useConversationSearch';
 import { useStartCall } from '@/features/calls/useCalls';
 import { measureLocalFileSize } from '@/lib/localMedia';
-import { messagingQueryKeys } from '@/realtime/queryBridge';
+import {
+  messagingQueryKeys,
+  onDelivered,
+  onPresence,
+  onTyping,
+} from '@/realtime/queryBridge';
+import { deliveryLabel, typingLabel } from '@/features/conversation/groupModel';
 import { colors, layout, radius, spacing, typography } from '@/theme/tokens';
 
 /** One history page; the server's default is the same, asked for once. */
@@ -122,11 +154,20 @@ function ConversationHeader({
   headerPublicId,
   participantAvatar,
   conversationId,
+  presenceLine,
+  typingLine,
+  isGroup,
+  onMore,
 }: {
   headerName: string;
   headerPublicId: string | null;
   participantAvatar: string | null;
   conversationId: string;
+  presenceLine: string | null;
+  typingLine: string | null;
+  isGroup: boolean;
+  /** Opens the header's actions sheet (search, pinned, profile). */
+  onMore: () => void;
 }) {
   const router = useRouter();
   const starter = useStartCall();
@@ -156,14 +197,16 @@ function ConversationHeader({
           <AppText variant="body" weight="semibold" numberOfLines={1}>
             {headerName}
           </AppText>
-          {/*
-            No headline or presence line: `UserSummary` carries neither, and
-            the server has no presence feed to supply one. A second line here
-            would have to be invented.
-          */}
+          {(typingLine ?? presenceLine) ? (
+            <AppText variant="caption" tone="accent" numberOfLines={1}>
+              {typingLine ?? presenceLine}
+            </AppText>
+          ) : null}
         </View>
       </Pressable>
       <View style={styles.headerCalls}>
+      {!isGroup ? (
+        <>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Start a voice call with ${headerName}`}
@@ -189,6 +232,24 @@ function ConversationHeader({
             pressed ? styles.pressed : null,
           ]}>
           <AppIcon name={{ ios: 'video.fill', android: 'videocam' }} size={22} />
+        </Pressable>
+        </>
+      ) : null}
+        {/*
+          The header actions sheet. Search, the pinned list and the profile link
+          live here rather than as three more header icons, so the header stays two
+          primary call actions plus one "more" — the same restraint the tab bar
+          rule asks for. Every item it opens is real: search is the server-side
+          `GET /conversations/{id}/search`, pinned is `GET /conversations/{id}/pins`.
+        */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="More conversation actions"
+          accessibilityHint="Search, pinned messages and the profile"
+          onPress={onMore}
+          testID="conversation-more"
+          style={({ pressed }) => [styles.callButton, pressed ? styles.pressed : null]}>
+          <AppIcon name={{ ios: 'ellipsis', android: 'more_vert' }} size={22} />
         </Pressable>
       </View>
       {starter.error ? (
@@ -225,9 +286,12 @@ function newClientMessageId(): string {
 
 export default function ConversationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { principal } = useAuth();
   const listRef = useRef<FlatList>(null);
+  const typingLastSent = useRef(0);
+  const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const conversationId = typeof id === 'string' && id.length > 0 ? id : null;
   // The caller's internal user id — what every sender row is compared against.
@@ -261,6 +325,14 @@ export default function ConversationScreen() {
     refetchOnWindowFocus: true,
   });
 
+  const members = useQuery({
+    queryKey: messagingQueryKeys.members(conversationId ?? ''),
+    queryFn: () => listConversationMembers(conversationId as string),
+    enabled: conversationId !== null,
+  });
+
+  const [typingUsers, setTypingUsers] = useState<Record<string, { name: string; until: number }>>({});
+
   // The full thread in server order: older pages first, newest page last.
   const thread: ThreadMessage[] = useMemo(() => {
     const newest = history.data?.items ?? [];
@@ -271,6 +343,39 @@ export default function ConversationScreen() {
     () => otherParticipant(conversation.data?.members ?? [], selfUserId),
     [conversation.data, selfUserId],
   );
+
+  useEffect(() => {
+    if (!conversationId) return;
+    const offTyping = onTyping((payload) => {
+      if (payload.conversationId !== conversationId || payload.typerUserId === selfUserId) return;
+      const member = members.data?.items.find(
+        (row) => row.user.user_id === payload.typerUserId,
+      );
+      const name = member?.user.name ?? 'Someone';
+      setTypingUsers((current) => {
+        const next = { ...current };
+        if (payload.typing) next[payload.typerUserId] = { name, until: Date.now() + 4500 };
+        else delete next[payload.typerUserId];
+        return next;
+      });
+    });
+    const offDelivered = onDelivered((payload) => {
+      if (payload.conversationId !== conversationId) return;
+      void queryClient.invalidateQueries({
+        queryKey: messagingQueryKeys.conversation(conversationId),
+      });
+    });
+    const offPresence = onPresence(() => {
+      void queryClient.invalidateQueries({
+        queryKey: messagingQueryKeys.members(conversationId),
+      });
+    });
+    return () => {
+      offTyping();
+      offDelivered();
+      offPresence();
+    };
+  }, [conversationId, members.data, queryClient, selfUserId]);
 
   const rows: ConversationRow[] = useMemo(
     () => buildConversationRows(thread, selfUserId),
@@ -294,6 +399,32 @@ export default function ConversationScreen() {
       if (readTimer.current) clearTimeout(readTimer.current);
     };
   }, [conversationId, thread]);
+
+  useEffect(() => {
+    if (!conversationId || thread.length === 0) return;
+    const latest = thread[thread.length - 1];
+    if (!latest) return;
+    void markDelivered(conversationId, latest.id).catch(() => undefined);
+  }, [conversationId, thread]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = Date.now();
+      setTypingUsers((current) => {
+        const next = Object.fromEntries(
+          Object.entries(current).filter(([, value]) => value.until > now),
+        );
+        return Object.keys(next).length === Object.keys(current).length ? current : next;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+    };
+  }, []);
 
   // Keep the newest message visible when the thread grows or a send lands. Not
   // animated: an animated scroll on every socket event would fight the reader.
@@ -352,6 +483,174 @@ export default function ConversationScreen() {
   // the sheet closing.
   const [menuTarget, setMenuTarget] = useState<ThreadMessage | null>(null);
   const [editTarget, setEditTarget] = useState<ThreadMessage | null>(null);
+
+  // --- Phase 38D interaction state -----------------------------------------
+  // The message a reply will quote. Independent of the action sheet and of the
+  // edit target: composing a reply must not disturb a half-typed draft, and a
+  // cancelled reply must not clear an edit.
+  const [replyTarget, setReplyTarget] = useState<ThreadMessage | null>(null);
+  // The message whose reaction picker is open (opened from the action sheet).
+  const [reactTarget, setReactTarget] = useState<ThreadMessage | null>(null);
+  // The message being forwarded — the forward sheet is open for it.
+  const [forwardTarget, setForwardTarget] = useState<ThreadMessage | null>(null);
+  // The in-thread search panel.
+  const [searchOpen, setSearchOpen] = useState(false);
+  // The header's actions sheet (search, pinned, profile).
+  const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
+  const search = useConversationSearch(searchOpen ? conversationId : null);
+  // The message a jump (from search or a pin) is flashing, so the reader can see
+  // where they landed. Cleared on a timer; never persisted.
+  const [flashId, setFlashId] = useState<string | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    return () => {
+      if (flashTimer.current) clearTimeout(flashTimer.current);
+    };
+  }, []);
+
+  const pins = useQuery({
+    queryKey: messagingQueryKeys.pins(conversationId ?? ''),
+    queryFn: () => listPinned(conversationId as string),
+    enabled: conversationId !== null,
+    retry: false,
+  });
+  const newestPin: PinnedMessage | null = pins.data?.[0] ?? null;
+  // The set of pinned message ids, so the action sheet can label the row "Unpin"
+  // when the message is already pinned and "Pin" otherwise — one source of truth
+  // with the banner, both read from the same `pins` query.
+  const pinnedIds = useMemo(
+    () => new Set((pins.data ?? []).map((pin) => pin.message.id)),
+    [pins.data],
+  );
+
+  // The conversation list, read only while the forward sheet is open. It is the
+  // same `GET /conversations` the Messages tab reads, so no second source exists.
+  const conversationList = useQuery({
+    queryKey: messagingQueryKeys.conversations,
+    queryFn: () => listConversations(),
+    enabled: forwardTarget !== null,
+    retry: false,
+  });
+
+  // A latest-value mirror of the rendered thread, for the optimistic reaction
+  // updater: `onMutate` runs outside render and must read the row it is patching.
+  const threadRef = useRef<ThreadMessage[]>([]);
+  useEffect(() => {
+    threadRef.current = thread;
+  }, [thread]);
+
+  /**
+   * Patch one message wherever the screen reads it from — the accumulated older
+   * pages (`olderItems`) *and* the React Query page — so a reaction or a canonical
+   * server row lands on the one row it belongs to in both stores. A single-store
+   * write is the classic bug where a chip updates on the newest page but not on an
+   * older one.
+   */
+  const patchMessage = (
+    messageId: string,
+    next: (message: ThreadMessage) => ThreadMessage,
+  ) => {
+    setOlderItems((held) => held.map((m) => (m.id === messageId ? next(m) : m)));
+    queryClient.setQueryData<MessagePage | undefined>(
+      messagingQueryKeys.messages(conversationId ?? ''),
+      (page) =>
+        page
+          ? { ...page, items: page.items.map((m) => (m.id === messageId ? next(m) : m)) }
+          : page,
+    );
+  };
+
+  /**
+   * A reaction toggle. Optimistic: the chip moves on tap, the server's canonical
+   * row replaces it on success, and a failure restores the exact chips that were
+   * there before the tap — so a dropped request never leaves a phantom reaction
+   * behind. Only the caller's own row is ever changed (the button's `reacted`).
+   */
+  const react = useMutation({
+    mutationFn: (input: { messageId: string; emoji: string; reacted: boolean }) =>
+      input.reacted
+        ? removeReaction(input.messageId, input.emoji)
+        : addReaction(input.messageId, input.emoji),
+    onMutate: (input) => {
+      const existing = threadRef.current.find((m) => m.id === input.messageId);
+      const previous = existing?.reactions ?? [];
+      patchMessage(input.messageId, (m) =>
+        withReactions(m, applyReactionToggle(m.reactions, input.emoji)),
+      );
+      return { previous, input };
+    },
+    onError: (_error, _input, context) => {
+      if (context) {
+        patchMessage(context.input.messageId, (m) => withReactions(m, context.previous));
+      }
+    },
+    onSuccess: (updated) => {
+      // The canonical row wins: it carries the true counts and `reacted` flag.
+      patchMessage(updated.id, () => updated);
+      // The inbox preview does not change, but a future list preview might; keep
+      // the invalidation narrow to the list key only.
+      void queryClient.invalidateQueries({ queryKey: messagingQueryKeys.conversations });
+    },
+  });
+
+  const toggleReaction = (message: ThreadMessage, emoji: string) => {
+    const mine = (message.reactions ?? []).some(
+      (reaction) => reaction.emoji === emoji && reaction.reacted,
+    );
+    react.mutate({ messageId: message.id, emoji, reacted: mine });
+  };
+
+  /** Pin or unpin a message; the pins key and the inbox preview refresh on success. */
+  const pin = useMutation({
+    mutationFn: (input: { messageId: string; pinned: boolean }) =>
+      input.pinned
+        ? unpinMessage(conversationId as string, input.messageId)
+        : pinMessage(conversationId as string, input.messageId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: messagingQueryKeys.pins(conversationId ?? ''),
+      });
+      void queryClient.invalidateQueries({ queryKey: messagingQueryKeys.conversations });
+    },
+  });
+
+  /**
+   * Forward a message into another thread. The server proves membership in both,
+   * copies the content and returns the new row; the sheet closes and the target
+   * thread is marked stale so it shows the copy next time it is opened.
+   */
+  const forward = useMutation({
+    mutationFn: (input: { messageId: string; targetId: string }) =>
+      forwardMessage(input.messageId, input.targetId),
+    onSuccess: (created) => {
+      void queryClient.invalidateQueries({
+        queryKey: messagingQueryKeys.messages(created.conversation_id),
+      });
+      void queryClient.invalidateQueries({ queryKey: messagingQueryKeys.conversations });
+      setForwardTarget(null);
+    },
+  });
+
+  /**
+   * Jump the thread to a message and flash it. Used by a search result and by the
+   * pinned banner. `onScrollToIndexFailed` on the list is the fallback for a row
+   * whose layout the list has not measured yet (the index is approximate), so a
+   * jump never throws on a long, unmeasured thread.
+   */
+  const jumpToMessage = (messageId: string) => {
+    const index = rows.findIndex(
+      (row) => row.kind === 'message' && row.entry.message.id === messageId,
+    );
+    if (index >= 0) {
+      listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.4 });
+    }
+    setSearchOpen(false);
+    setFlashId(messageId);
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFlashId(null), 1600);
+  };
+
+
 
   // The full-screen viewer for a tapped image attachment. One message carries
   // at most one attachment, so the list handed to the shared `MediaViewer` is
@@ -427,8 +726,28 @@ export default function ConversationScreen() {
     );
   }
 
-  const headerName = participant?.name ?? 'Conversation';
+  const isGroupConversation = conversation.data?.kind === 'group';
+  const headerName = isGroupConversation
+    ? conversation.data?.title?.trim() || 'Group'
+    : participant?.name ?? 'Conversation';
   const headerPublicId = participant?.public_id ?? null;
+  const headerMember =
+    !isGroupConversation && participant
+      ? members.data?.items.find((row) => row.user.user_id === participant.user_id) ?? null
+      : null;
+  const presenceLine =
+    !isGroupConversation && headerMember?.online !== null
+      ? headerMember?.online
+        ? 'Online'
+        : headerMember?.last_seen_at
+          ? `Last seen ${new Date(headerMember.last_seen_at).toLocaleString()}`
+          : null
+      : null;
+  const typingNames = Object.values(typingUsers).map((entry) => entry.name);
+  const typingLine = typingLabel(
+    typingNames,
+    isGroupConversation,
+  );
   // What the open action sheet may offer beyond Copy. Edit and Delete are
   // sender-only on the server too, so they are hidden — not disabled — on an
   // incoming row rather than inviting a tap that can only 404.
@@ -453,9 +772,31 @@ export default function ConversationScreen() {
       <ConversationHeader
         headerName={headerName}
         headerPublicId={headerPublicId}
-        participantAvatar={participant?.avatar_url ?? null}
+        participantAvatar={
+          isGroupConversation
+            ? conversation.data?.image_url ?? null
+            : participant?.avatar_url ?? null
+        }
         conversationId={conversationId}
+        presenceLine={presenceLine}
+        typingLine={typingLine}
+        isGroup={isGroupConversation}
+        onMore={() => setHeaderMenuOpen(true)}
       />
+
+      {/* The newest pinned message, under the header. Hidden while searching so
+          the search results own the space; `pins` is a member-only read. */}
+      {!searchOpen ? (
+        <PinnedMessageBanner
+          pinned={newestPin}
+          onOpen={() => {
+            if (newestPin) jumpToMessage(newestPin.message.id);
+          }}
+          onUnpin={() => {
+            if (newestPin) pin.mutate({ messageId: newestPin.message.id, pinned: true });
+          }}
+        />
+      ) : null}
 
       {history.isPending || conversation.isPending ? (
         <View style={styles.body}>
@@ -492,7 +833,7 @@ export default function ConversationScreen() {
         </View>
       ) : null}
 
-      {!history.isPending && !history.isError && thread.length > 0 ? (
+      {!searchOpen && !history.isPending && !history.isError && thread.length > 0 ? (
         <FlatList
           ref={listRef}
           data={rows}
@@ -503,6 +844,12 @@ export default function ConversationScreen() {
           contentContainerStyle={styles.listContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          // A jump (search result, pinned banner) targets an index the list may not
+          // have measured yet on a long thread; without this fallback that would
+          // throw. It scrolls approximately, then the row is on screen.
+          onScrollToIndexFailed={(info) => {
+            listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: true });
+          }}
           ListHeaderComponent={
             canLoadOlder ? (
               <View style={styles.olderWrap}>
@@ -544,13 +891,38 @@ export default function ConversationScreen() {
               <MessageBubble
                 row={item}
                 editable={canEdit(item.entry.message, selfUserId)}
+                statusLabel={
+                  item.entry.message.sender.user_id === selfUserId &&
+                  thread[thread.length - 1]?.id === item.entry.message.id
+                    ? deliveryLabel(
+                        conversation.data?.delivered_count ?? 0,
+                        conversation.data?.other_member_count ?? 1,
+                      )
+                    : null
+                }
                 deleting={remove.deletingId === item.entry.message.id}
                 editing={edit.savingId === item.entry.message.id}
+                flash={flashId === item.entry.message.id}
+                showSenderName={
+                  isGroupConversation && item.entry.side === 'incoming'
+                }
                 onMenuRequest={() => setMenuTarget(item.entry.message)}
                 onOpenMedia={() => openAttachment(item.entry.message)}
+                onToggleReaction={(emoji) => toggleReaction(item.entry.message, emoji)}
               />
             );
           }}
+        />
+      ) : null}
+
+      {/* In-thread search. It replaces the thread while open (rather than floating
+          over it), so the results, the input and the keyboard own the screen and
+          the thread's own scroll state is left untouched. */}
+      {searchOpen ? (
+        <ConversationSearchPanel
+          state={search}
+          onClose={() => setSearchOpen(false)}
+          onSelect={(message) => jumpToMessage(message.id)}
         />
       ) : null}
 
@@ -585,8 +957,32 @@ export default function ConversationScreen() {
         disabled={history.isPending || history.isError}
         sending={send.sending}
         error={send.error}
-        onSend={(text, mediaId) => send.send(text, mediaId)}
+        onTyping={(typing) => {
+          if (!conversationId) return;
+          if (typing) {
+            const now = Date.now();
+            if (now - typingLastSent.current >= 1500) {
+              typingLastSent.current = now;
+              void signalTyping(conversationId, true).catch(() => undefined);
+            }
+            if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+            typingStopTimer.current = setTimeout(() => {
+              typingLastSent.current = 0;
+              void signalTyping(conversationId, false).catch(() => undefined);
+            }, 2500);
+          } else {
+            if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+            typingStopTimer.current = null;
+            typingLastSent.current = 0;
+            void signalTyping(conversationId, false).catch(() => undefined);
+          }
+        }}
+        onSend={(text, mediaId, replyToMessageId) =>
+          send.send(text, mediaId, replyToMessageId)
+        }
         onDismissError={send.dismissError}
+        replyingTo={replyTarget}
+        onCancelReply={() => setReplyTarget(null)}
         editing={editTarget}
         saving={edit.busy}
         editError={edit.error}
@@ -760,6 +1156,90 @@ export default function ConversationScreen() {
                 </AppText>
               </Pressable>
             ) : null}
+            {/*
+              Phase 38D interaction actions, offered on every live bubble (the
+              sheet never opens for a tombstone). React opens the emoji picker;
+              Reply opens the composer in reply mode; Forward opens the target
+              sheet; Pin toggles this thread's pin. Each names no user — the
+              server derives identity from the token — and each is disabled only
+              while its own request is in flight, so one slow call cannot freeze
+              the whole sheet.
+            */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="React to message"
+              accessibilityHint="Choose an emoji reaction"
+              disabled={react.isPending}
+              onPress={() => {
+                const target = menuTarget;
+                setMenuTarget(null);
+                setReactTarget(target);
+              }}
+              style={({ pressed }) => [
+                styles.menuItem,
+                react.isPending ? styles.confirmDisabled : null,
+                pressed ? styles.pressed : null,
+              ]}>
+              <AppText variant="body" weight="semibold" tone="primary">
+                React
+              </AppText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Reply to message"
+              accessibilityHint="Quotes this message in your reply"
+              onPress={() => {
+                const target = menuTarget;
+                setMenuTarget(null);
+                setReplyTarget(target);
+              }}
+              style={({ pressed }) => [styles.menuItem, pressed ? styles.pressed : null]}>
+              <AppText variant="body" weight="semibold" tone="primary">
+                Reply
+              </AppText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Forward message"
+              accessibilityHint="Sends a copy to another conversation"
+              disabled={forward.isPending}
+              onPress={() => {
+                const target = menuTarget;
+                setMenuTarget(null);
+                forward.reset();
+                setForwardTarget(target);
+              }}
+              style={({ pressed }) => [
+                styles.menuItem,
+                forward.isPending ? styles.confirmDisabled : null,
+                pressed ? styles.pressed : null,
+              ]}>
+              <AppText variant="body" weight="semibold" tone="primary">
+                Forward
+              </AppText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                pinnedIds.has(menuTarget.id) ? 'Unpin message' : 'Pin message'
+              }
+              accessibilityHint="Shows or hides this message at the top of the conversation"
+              disabled={pin.isPending}
+              onPress={() => {
+                const target = menuTarget;
+                const alreadyPinned = pinnedIds.has(target.id);
+                setMenuTarget(null);
+                pin.mutate({ messageId: target.id, pinned: alreadyPinned });
+              }}
+              style={({ pressed }) => [
+                styles.menuItem,
+                pin.isPending ? styles.confirmDisabled : null,
+                pressed ? styles.pressed : null,
+              ]}>
+              <AppText variant="body" weight="semibold" tone="primary">
+                {pinnedIds.has(menuTarget.id) ? 'Unpin' : 'Pin'}
+              </AppText>
+            </Pressable>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Cancel"
@@ -772,6 +1252,126 @@ export default function ConversationScreen() {
           </View>
         </View>
       ) : null}
+
+      {/* The header's actions sheet: search, the pinned list and the profile. */}
+      {headerMenuOpen ? (
+        <View style={styles.menuScrim}>
+          <Pressable
+            style={styles.menuScrimFill}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss actions"
+            onPress={() => setHeaderMenuOpen(false)}
+          />
+          <View style={styles.menuCard}>
+            <AppText variant="caption" tone="tertiary" style={styles.menuTitle} numberOfLines={1}>
+              {headerName}
+            </AppText>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Search in conversation"
+              accessibilityHint="Searches this conversation's messages on the server"
+              onPress={() => {
+                setHeaderMenuOpen(false);
+                setSearchOpen(true);
+              }}
+              testID="header-action-search"
+              style={({ pressed }) => [styles.menuItem, pressed ? styles.pressed : null]}>
+              <AppText variant="body" weight="semibold" tone="primary">
+                Search in conversation
+              </AppText>
+            </Pressable>
+            {newestPin ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Go to the pinned message"
+                onPress={() => {
+                  const targetId = newestPin.message.id;
+                  setHeaderMenuOpen(false);
+                  jumpToMessage(targetId);
+                }}
+                testID="header-action-pinned"
+                style={({ pressed }) => [styles.menuItem, pressed ? styles.pressed : null]}>
+                <AppText variant="body" weight="semibold" tone="primary">
+                  Pinned message
+                </AppText>
+              </Pressable>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${headerName}'s profile`}
+              disabled={!headerPublicId}
+              onPress={() => {
+                setHeaderMenuOpen(false);
+                if (headerPublicId) router.push(`/user/${encodeURIComponent(headerPublicId)}` as never);
+              }}
+              style={({ pressed }) => [
+                styles.menuItem,
+                !headerPublicId ? styles.confirmDisabled : null,
+                pressed ? styles.pressed : null,
+              ]}>
+              <AppText variant="body" weight="semibold" tone="primary">
+                View profile
+              </AppText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close actions"
+              onPress={() => setHeaderMenuOpen(false)}
+              style={({ pressed }) => [styles.menuItem, pressed ? styles.pressed : null]}>
+              <AppText variant="body" weight="semibold" tone="secondary">
+                Cancel
+              </AppText>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+
+      {/* The reaction picker, opened from the message action sheet. It is a small
+          centred sheet rather than a full shelf: six emoji, one tap, done. */}
+      {reactTarget ? (
+        <View style={styles.menuScrim}>
+          <Pressable
+            style={styles.menuScrimFill}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss reactions"
+            onPress={() => setReactTarget(null)}
+          />
+          <View style={styles.reactionSheet}>
+            <ReactionPicker
+              onPick={(emoji) => {
+                const target = reactTarget;
+                setReactTarget(null);
+                toggleReaction(target, emoji);
+              }}
+            />
+          </View>
+        </View>
+      ) : null}
+
+      {/* The forward target sheet. It lists the caller's other conversations from
+          the same `GET /conversations` the Messages tab reads. */}
+      <ForwardPickerSheet
+        visible={forwardTarget !== null}
+        currentConversationId={conversationId ?? ''}
+        selfUserId={selfUserId}
+        conversations={conversationList.data?.items ?? []}
+        loading={conversationList.isPending}
+        error={
+          forward.error instanceof ApiError
+            ? forward.error.message
+            : forward.error
+              ? 'The message could not be forwarded.'
+              : null
+        }
+        busyId={forward.isPending ? (forward.variables?.targetId ?? null) : null}
+        onSelect={(targetId) => {
+          if (forwardTarget) forward.mutate({ messageId: forwardTarget.id, targetId });
+        }}
+        onClose={() => {
+          forward.reset();
+          setForwardTarget(null);
+        }}
+      />
 
       {/*
         The full-screen viewer for a tapped photo attachment — the same
@@ -801,15 +1401,24 @@ function MessageBubble({
   editable,
   deleting,
   editing,
+  statusLabel,
+  showSenderName,
+  flash,
   onMenuRequest,
   onOpenMedia,
+  onToggleReaction,
 }: {
   row: Extract<ConversationRow, { kind: 'message' }>;
   editable: boolean;
   deleting: boolean;
   editing: boolean;
+  statusLabel: string | null;
+  showSenderName: boolean;
+  /** True while this is the row a jump just landed on; draws a brief highlight. */
+  flash: boolean;
   onMenuRequest: () => void;
   onOpenMedia: () => void;
+  onToggleReaction: (emoji: string) => void;
 }) {
   const { message, side } = row.entry;
   const outgoing = side === 'outgoing';
@@ -825,8 +1434,50 @@ function MessageBubble({
         styles.bubble,
         outgoing ? styles.bubbleOutgoing : styles.bubbleIncoming,
         deleted ? styles.bubbleDeleted : null,
+        flash ? styles.bubbleFlash : null,
       ]}
       testID={`message-${message.id}`}>
+      {showSenderName && !deleted ? (
+        <AppText variant="caption" weight="semibold" tone="accent" numberOfLines={1}>
+          {message.sender.name}
+        </AppText>
+      ) : null}
+      {/*
+        The quoted original, when this is a reply. It is read from the server's
+        `reply_to` reference (name, truncated body, `deleted` flag) — never from a
+        local copy — so a tombstoned original reads as unavailable rather than as a
+        stale line the client remembered.
+      */}
+      {message.reply_to ? (
+        <View
+          style={[
+            styles.replyContext,
+            outgoing && !deleted ? styles.replyContextOutgoing : null,
+          ]}
+          testID={`message-reply-${message.id}`}>
+          <AppText
+            variant="caption"
+            weight="semibold"
+            tone={outgoing && !deleted ? 'onPrimary' : 'accent'}
+            numberOfLines={1}>
+            {replySenderName(message.reply_to)}
+          </AppText>
+          <AppText
+            variant="caption"
+            tone={outgoing && !deleted ? 'onPrimary' : 'secondary'}
+            numberOfLines={1}>
+            {replyQuoteLabel(message.reply_to)}
+          </AppText>
+        </View>
+      ) : null}
+      {isForward(message) && !deleted ? (
+        <AppText
+          variant="caption"
+          tone={outgoing ? 'onPrimary' : 'tertiary'}
+          style={styles.forwardLabel}>
+          Forwarded
+        </AppText>
+      ) : null}
       {media ? <MessageMedia media={media} onOpenImage={onOpenMedia} /> : null}
       {text.length > 0 ? (
         <AppText
@@ -857,18 +1508,31 @@ function MessageBubble({
             · Edited
           </AppText>
         ) : null}
+        {statusLabel ? (
+          <AppText
+            variant="caption"
+            tone={outgoing ? 'onPrimary' : 'tertiary'}
+            accessibilityLabel={statusLabel}>
+            · {statusLabel}
+          </AppText>
+        ) : null}
       </View>
     </View>
   );
 
   return (
     <View style={[styles.bubbleRow, outgoing ? styles.bubbleRowOutgoing : styles.bubbleRowIncoming]}>
+      <View
+        style={[
+          styles.bubbleColumn,
+          outgoing ? styles.bubbleColumnOutgoing : styles.bubbleColumnIncoming,
+        ]}>
       {/*
         One long-press opens one menu that lists every action the caller may
-        take — Copy on any live bubble, plus the sender-only Edit and Delete
-        where they apply — rather than long-press meaning one fixed thing.
-        Every bubble with a body is pressable (reading somebody else's
-        message and copying it is not privileged); a tombstone has nothing to
+        take — Copy on every live bubble, Reply, React, Forward and Pin, plus the
+        sender-only Edit and Delete where they apply — rather than long-press
+        meaning one fixed thing. Every bubble with a body is pressable (reading
+        somebody else's message is not privileged); a tombstone has nothing to
         copy and no actions, so it stays a plain bubble.
       */}
       {!deleted ? (
@@ -879,8 +1543,8 @@ function MessageBubble({
           accessibilityLabel="Message options"
           accessibilityHint={
             editable
-              ? 'Press and hold to copy, edit or delete this message'
-              : 'Press and hold to copy this message'
+              ? 'Press and hold to react, reply, forward, copy, edit or delete this message'
+              : 'Press and hold to react, reply, forward or copy this message'
           }
           style={({ pressed }) => [pressed ? styles.pressed : null]}>
           {bubble}
@@ -893,6 +1557,20 @@ function MessageBubble({
       ) : (
         bubble
       )}
+      </View>
+      {/*
+        The reaction chips, under the bubble and on the bubble's own side. Tapping
+        a chip toggles the caller's reaction for that emoji; the row is absent
+        until there is at least one reaction, so a clean thread shows no empty bar.
+        A tombstone never renders chips.
+      */}
+      {!deleted ? (
+        <MessageReactionBar
+          reactions={message.reactions}
+          onToggle={onToggleReaction}
+          outgoing={outgoing}
+        />
+      ) : null}
     </View>
   );
 }
@@ -1148,7 +1826,11 @@ function useSendMessage(conversationId: string | null, onConfirmed: () => void) 
   const [sendError, setSendError] = useState<string | null>(null);
 
   const mutation = useMutation({
-    mutationFn: (input: { text: string; mediaId: string | null }) => {
+    mutationFn: (input: {
+      text: string;
+      mediaId: string | null;
+      replyToMessageId: string | null;
+    }) => {
       if (!conversationId) throw new Error('No conversation.');
       return sendMessage(conversationId, {
         // A media-only message sends a null body, never an empty string: the
@@ -1157,6 +1839,9 @@ function useSendMessage(conversationId: string | null, onConfirmed: () => void) 
         body: input.text.trim().length > 0 ? input.text.trim() : null,
         media_id: input.mediaId,
         client_message_id: attemptKey,
+        // Phase 38D — the reply relationship is a server field, validated against
+        // the stored message; the client only names the id it saw.
+        reply_to_message_id: input.replyToMessageId,
       });
     },
     onSuccess: () => {
@@ -1176,12 +1861,21 @@ function useSendMessage(conversationId: string | null, onConfirmed: () => void) 
   return {
     sending: mutation.isPending,
     error: sendError,
-    send: (text: string, mediaId: string | null = null) => {
-      if (!conversationId || mutation.isPending) return;
+    send: async (
+      text: string,
+      mediaId: string | null = null,
+      replyToMessageId: string | null = null,
+    ): Promise<boolean> => {
+      if (!conversationId || mutation.isPending) return false;
       // Text and an attachment are each sufficient content on their own — the
       // same rule `canSend` gates on before the tap ever reaches here.
-      if (text.trim().length === 0 && mediaId === null) return;
-      mutation.mutate({ text, mediaId });
+      if (text.trim().length === 0 && mediaId === null) return false;
+      try {
+        await mutation.mutateAsync({ text, mediaId, replyToMessageId });
+        return true;
+      } catch {
+        return false;
+      }
     },
     dismissError: () => setSendError(null),
   };
@@ -1191,8 +1885,11 @@ function Composer({
   disabled,
   sending,
   error,
+  onTyping,
   onSend,
   onDismissError,
+  replyingTo,
+  onCancelReply,
   editing,
   saving,
   editError,
@@ -1203,8 +1900,17 @@ function Composer({
   disabled: boolean;
   sending: boolean;
   error: string | null;
-  onSend: (text: string, mediaId: string | null) => void;
+  onTyping: (typing: boolean) => void;
+  /** Sends the draft; the third argument is the reply target's id, or null. */
+  onSend: (
+    text: string,
+    mediaId: string | null,
+    replyToMessageId: string | null,
+  ) => Promise<boolean>;
   onDismissError: () => void;
+  /** The message this draft will quote, or null for a normal message. */
+  replyingTo: ThreadMessage | null;
+  onCancelReply: () => void;
   /** The message being edited, or null when the composer is in send mode. */
   editing: ThreadMessage | null;
   saving: boolean;
@@ -1420,12 +2126,11 @@ function Composer({
     canSend(draft, sending || attachmentPending, mediaId !== null) && !disabled && !inEditMode;
   const savable = canSend(editDraft, saving);
 
-  const submitSend = () => {
+  const submitSend = async () => {
     if (!sendable) return;
-    onSend(draft, mediaId);
-    // The draft clears only if the send left the wire — i.e. never on a
-    // failure the hook reports. `sending` flips true synchronously on mutate,
-    // so clearing here is safe: the hook, not the composer, owns error state.
+    const sent = await onSend(draft, mediaId, replyingTo?.id ?? null);
+    if (!sent) return;
+    // The draft clears only after the mutation confirms success.
     // The staged attachment clears with it, matching the text exactly: the
     // bytes are already on the server either way, and a failed send leaves
     // the persistent banner the hook owns (re-picking the same file simply
@@ -1436,10 +2141,13 @@ function Composer({
     setUploadFraction(null);
     setUploadError(null);
     // A sent message empties the field, so the remembered cursor and the open
-    // picker no longer apply; reset both so the next message starts clean.
+    // picker no longer apply; reset both so the next message starts clean. The
+    // reply context is cleared too — it named the message this draft answered,
+    // and that draft has left the wire.
     selectionRef.current = null;
     setPendingSelection(null);
     setEmojiOpen(false);
+    onCancelReply();
   };
 
   const submitEdit = () => {
@@ -1495,6 +2203,17 @@ function Composer({
             </AppText>
           </Pressable>
         </View>
+      ) : null}
+
+      {/*
+        The reply strip. Shown only in send mode (an edit rewrites one message and
+        has no reply), above the input, so the reader always sees which message the
+        draft will quote. Cancelling restores a normal message without touching the
+        draft text — composing a reply and abandoning it must not eat a half-typed
+        message.
+      */}
+      {replyingTo && !inEditMode ? (
+        <ReplyPreview message={replyingTo} onCancel={onCancelReply} />
       ) : null}
 
       {banner ? (
@@ -1632,6 +2351,7 @@ function Composer({
         <TextInput
           value={inEditMode ? editDraft : draft}
           onChangeText={(text) => {
+            if (!inEditMode) onTyping(text.length > 0);
             // New typing takes over cursor ownership: the reader's keystroke is
             // authoritative, so any pending programmatic cursor is dropped and
             // the field returns to uncontrolled — otherwise the next render
@@ -1898,9 +2618,46 @@ const styles = StyleSheet.create({
   },
   bubble: {
     borderRadius: radius.card,
-    maxWidth: '80%',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
+  },
+  // The column that stacks a bubble above its reaction chips, on the bubble's own
+  // side of the row. The width cap lives here (not on the bubble) so the chips
+  // align to the bubble's edge rather than the row's.
+  bubbleColumn: {
+    maxWidth: '80%',
+  },
+  bubbleColumnIncoming: {
+    alignItems: 'flex-start',
+  },
+  bubbleColumnOutgoing: {
+    alignItems: 'flex-end',
+  },
+  // The brief highlight a jump (a search result, the pinned banner) draws on the
+  // row it lands on, so the reader can see where they are.
+  bubbleFlash: {
+    borderColor: colors.colorFocusRing,
+    borderWidth: 2,
+  },
+  // The quoted original inside a reply bubble: a thin left rule and two lines, the
+  // sender and the truncated text.
+  replyContext: {
+    borderLeftColor: colors.colorPrimary,
+    borderLeftWidth: 3,
+    marginBottom: spacing.xs,
+    paddingLeft: spacing.sm,
+  },
+  replyContextOutgoing: {
+    borderLeftColor: colors.colorOnPrimary,
+  },
+  forwardLabel: {
+    marginBottom: spacing.xs,
+  },
+  // The centred sheet the reaction picker floats in.
+  reactionSheet: {
+    alignItems: 'center',
+    paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.md,
   },
   bubbleIncoming: {
     backgroundColor: colors.colorBgSurface,

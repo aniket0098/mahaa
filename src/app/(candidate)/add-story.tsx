@@ -45,10 +45,11 @@ import { useAuth } from '@/auth/AuthContext';
 import { fetchProfile } from '@/api/profile';
 import { queryKeys } from '@/api/queryKeys';
 import { absoluteMediaUri, uploadPickedMedia } from '@/api/media';
-import { createStory } from '@/api/stories';
+import { createStory, fetchMyStories, restoreStory } from '@/api/stories';
 import { ComposerHeader } from '@/features/composer/ComposerFields';
 import { composerStyles as s } from '@/features/composer/composerStyles';
 import { colors, radius, spacing } from '@/theme/tokens';
+import { StageScreen } from '@/features/stages/StageScreen';
 import { measureLocalFileSize } from '@/lib/localMedia';
 import {
   buildStoryInput,
@@ -82,10 +83,15 @@ export default function CandidateCreateStoryScreen() {
   const { principal } = useAuth();
 
   const profileQuery = useQuery({ queryKey: queryKeys.profile, queryFn: fetchProfile });
+  const mineQuery = useQuery({
+    queryKey: queryKeys.myStories,
+    queryFn: () => fetchMyStories({ pageSize: 20 }),
+  });
   const [draft, setDraft] = useState<StoryDraft>(emptyStoryDraft);
   const [phase, setPhase] = useState<Phase>('editing');
   const [notice, setNotice] = useState<Notice | null>(null);
   const [uploadFraction, setUploadFraction] = useState<number | null>(null);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
   /**
    * The server's id for the file the **Upload** button already sent, keyed to
    * the exact local URI it came from. Keyed rather than a bare id: picking a
@@ -328,9 +334,50 @@ export default function CandidateCreateStoryScreen() {
     void publish();
   }, [busy, draft.media, publish, submittable]);
 
+  const restoreArchived = useCallback(async (storyId: string) => {
+    if (restoringId) return;
+    setRestoringId(storyId);
+    setNotice(null);
+    try {
+      await restoreStory(storyId);
+      await Promise.all([
+        mineQuery.refetch(),
+        queryClient.invalidateQueries({ queryKey: queryKeys.stories }),
+      ]);
+      setNotice({
+        tone: 'success',
+        title: 'Story restored',
+        description: 'It is active again with a new 24-hour window.',
+      });
+    } catch (error) {
+      setNotice({
+        tone: 'danger',
+        title: 'The story could not be restored',
+        description: messageOf(error),
+      });
+    } finally {
+      setRestoringId(null);
+    }
+  }, [mineQuery, queryClient, restoringId]);
+
   const name = profileQuery.data?.identity.name ?? principal?.username ?? 'You';
   const avatarUrl = profileQuery.data?.identity.avatar_url ?? null;
   const captionLength = storyCaptionLength(draft);
+
+  if (
+    principal &&
+    principal.role !== 'admin' &&
+    principal.role !== 'college'
+  ) {
+    return (
+      <StageScreen
+        title="Story publishing"
+        description="Story publication is reserved for authorized platform and college publishers."
+        stage="Authorization"
+        nextStep="The backend will expose publisher permissions before member-created stories are enabled."
+      />
+    );
+  }
 
   return (
     <KeyboardAvoidingView
@@ -585,6 +632,52 @@ export default function CandidateCreateStoryScreen() {
             </View>
           ) : null}
         </View>
+
+        <View style={s.section} testID="create-story-mine">
+          <AppText variant="small" tone="tertiary" style={s.sectionLabel}>
+            YOUR STORIES
+          </AppText>
+          {mineQuery.isPending ? (
+            <AppText variant="caption" tone="secondary">Loading your stories...</AppText>
+          ) : mineQuery.isError ? (
+            <View style={styles.archiveNotice}>
+              <AppText variant="small" weight="semibold">Your stories could not load</AppText>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Retry loading your stories"
+                onPress={() => void mineQuery.refetch()}
+                style={styles.restoreButton}>
+                <AppText variant="small" weight="semibold" tone="accent">Retry</AppText>
+              </Pressable>
+            </View>
+          ) : mineQuery.data?.items.filter((story) => story.status === 'archived').length === 0 ? (
+            <AppText variant="caption" tone="secondary">
+              No archived stories.
+            </AppText>
+          ) : (
+            mineQuery.data?.items
+              .filter((story) => story.status === 'archived')
+              .map((story) => (
+                <View key={story.id} style={styles.archiveRow} testID={`story-archive-${story.id}`}>
+                  <AppText variant="small" numberOfLines={2} style={styles.archiveCaption}>
+                    {story.caption}
+                  </AppText>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Restore story: ${story.caption}`}
+                    hitSlop={8}
+                    disabled={restoringId !== null}
+                    onPress={() => void restoreArchived(story.id)}
+                    style={styles.restoreButton}
+                    testID={`story-restore-${story.id}`}>
+                    <AppText variant="small" weight="semibold" tone="accent">
+                      {restoringId === story.id ? 'Restoring...' : 'Restore'}
+                    </AppText>
+                  </Pressable>
+                </View>
+              ))
+          )}
+        </View>
       </ScrollView>
       </View>
     </KeyboardAvoidingView>
@@ -616,4 +709,25 @@ const styles = {
   uploadLabelDisabled: { color: colors.colorTextTertiary },
   /** Post-upload confirmation: icon plus words, never colour alone. */
   uploadedRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.xs, minHeight: 24 },
+  archiveRow: {
+    alignItems: 'center',
+    borderBottomColor: colors.colorBorder,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    gap: spacing.sm,
+    minHeight: 48,
+    paddingVertical: spacing.sm,
+  },
+  archiveCaption: { flex: 1 },
+  restoreButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    minWidth: 64,
+  },
+  archiveNotice: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
 } as const;

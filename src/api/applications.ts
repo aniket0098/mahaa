@@ -21,7 +21,7 @@ export async function submitApplication(
   coverLetter?: string | null,
 ): Promise<ApplicationOut> {
   return apiClient.post<ApplicationOut>('/applications', {
-    body: { opportunityId: opportunityId, cover_letter: coverLetter },
+    body: { opportunity_id: opportunityId, cover_letter: coverLetter },
   });
 }
 

@@ -18,9 +18,8 @@ import { DEMO_FEED_IMAGES } from '@/features/feed/demoFeedAssets';
 // Resolved relative to this test file, which lives in `src/features/feed/`, so
 // `.` is the feature directory and `../..` is the `src` root.
 const FEED_DIR = fileURLToPath(new URL('.', import.meta.url).toString());
-const SRC_DIR = fileURLToPath(new URL('.', import.meta.url).toString());
-const API_DIR = `${SRC_DIR}api/`;
-const ASSET_DIR = fileURLToPath(new URL('.', import.meta.url).toString());
+const API_DIR = fileURLToPath(new URL('../../api/', import.meta.url).toString());
+const ASSET_DIR = fileURLToPath(new URL('../../../assets/demo/', import.meta.url).toString());
 
 /** Every TypeScript/TSX file directly in the feed feature. */
 function feedFiles(): string[] {
@@ -68,7 +67,7 @@ describe('the feed reaches the API only through the api layer', () => {
     // The composer may say "demo" in English copy; what it must not do is import
     // the demo dataset or mint an id in the demo namespace.
     const composer = readFileSync(
-      fileURLToPath(new URL('.', import.meta.url).toString()),
+      fileURLToPath(new URL('../../app/(candidate)/add-post.tsx', import.meta.url).toString()),
       'utf8',
     );
     expect(composer).not.toMatch(/demoFeed|DEMO_POST|'demo-|\"demo-/);
@@ -115,12 +114,11 @@ describe('demo content cannot be transmitted', () => {
     expect(source).toMatch(/export const DEMO_POST_ID_PREFIX = 'demo-'/);
   });
 
-  it('re-imports the demo set only through a name it can test', () => {
-    // `useFeedPosts` is the single place the dataset is read, so the merge
-    // cannot be re-implemented somewhere that forgets the demo gate.
+  it('does not import the demo set into the live feed hook', () => {
     const hook = readFileSync(`${FEED_DIR}useFeedPosts.ts`, 'utf8');
-    expect(hook).toContain('isDemoFeedEnabled()');
-    expect(hook).toContain('mergeFeed(');
+    expect(hook).not.toContain('demoFeedPosts');
+    expect(hook).not.toContain('isDemoFeedEnabled');
+    expect(hook).not.toContain('mergeFeed');
   });
 });
 

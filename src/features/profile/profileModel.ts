@@ -275,7 +275,7 @@ export function buildActivityCards(profile: ProfileAggregate): ActivityCard[] {
       value: profile.links.length,
       caption: 'Professional',
       icon: { ios: 'link', android: 'link' },
-      link: null,
+      link: { kind: 'route', path: '/profile/links' },
       loading: false,
     },
     {

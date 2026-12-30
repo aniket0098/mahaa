@@ -18,8 +18,10 @@ import {
   isUnread,
   notificationAction,
   notificationSubtitle,
+  pendingActionableIds,
 } from '@/features/notifications/notificationModel';
 import type { Notification } from '@/api/notifications';
+import type { Connection } from '@/types/onboarding';
 
 const NOW = Date.parse('2026-01-10T12:00:00.000Z');
 
@@ -166,5 +168,77 @@ describe('actorName and notificationSubtitle', () => {
   it('renders the server body and never composes its own sentence', () => {
     expect(notificationSubtitle(row({ body: 'Said hello' }))).toBe('Said hello');
     expect(notificationSubtitle(row({ body: null }))).toBe('');
+  });
+});
+
+/** One connection row, from the caller's point of view. */
+function connection(id: string, status: Connection['status']): Connection {
+  return {
+    id,
+    status,
+    is_outgoing: false,
+    user: {
+      user_id: 'u1',
+      public_id: 'MJ-1',
+      username: 'aniket',
+      name: 'Aniket',
+      role: 'candidate',
+      avatar_url: null,
+    },
+    created_at: '2026-01-10T11:45:00.000Z',
+    responded_at: null,
+  };
+}
+
+describe('a settled request stops being actionable', () => {
+  it('offers the action while the connection is still pending', () => {
+    const action = notificationAction(row(), [connection('c1', 'pending')]);
+    expect(action.kind).toBe('accept');
+    expect(action.enabled).toBe(true);
+  });
+
+  it('offers nothing once the connection is no longer pending', () => {
+    // Accept, decline, cancel and remove all leave the row in the inbox; the
+    // buttons must not, or every tap could only earn a 409.
+    for (const status of ['accepted', 'declined', 'canceled', 'removed'] as const) {
+      const action = notificationAction(row(), [connection('c1', status)]);
+      expect(action.kind, status).toBe('none');
+      expect(action.enabled, status).toBe(false);
+      // The id is still reported: the row is about that connection, it just has
+      // nothing left to do about it.
+      expect(action.connectionId, status).toBe('c1');
+    }
+  });
+
+  it('still offers the action when the caller\'s rows are unknown', () => {
+    // An unloaded list must not hide a genuinely live request. The server refuses
+    // a settled one anyway, so this is the safe direction.
+    expect(notificationAction(row(), null).enabled).toBe(true);
+    expect(notificationAction(row(), []).enabled).toBe(true);
+    expect(notificationAction(row(), [connection('other', 'accepted')]).enabled).toBe(true);
+  });
+});
+
+describe('pendingActionableIds', () => {
+  it('counts only the requests still awaiting the caller', () => {
+    const notifications = [
+      row({ id: 'n1', data: { connection_id: 'c1' } }),
+      row({ id: 'n2', data: { connection_id: 'c2' } }),
+      row({ id: 'n3', type: 'connection_accepted', data: { connection_id: 'c3' } }),
+      row({ id: 'n4', type: 'message', data: {} }),
+    ];
+    const ids = pendingActionableIds(notifications, [
+      connection('c1', 'pending'),
+      connection('c2', 'accepted'),
+      connection('c3', 'accepted'),
+    ]);
+    // n2 is resolved, n3 is not a request and n4 is a chat row.
+    expect(ids).toEqual(['n1']);
+  });
+
+  it('counts every request while the connection rows have not loaded', () => {
+    const notifications = [row({ id: 'n1' }), row({ id: 'n2', data: { connection_id: 'c2' } })];
+    expect(pendingActionableIds(notifications, null)).toEqual(['n1', 'n2']);
+    expect(pendingActionableIds(notifications, undefined)).toEqual(['n1', 'n2']);
   });
 });

@@ -153,3 +153,342 @@ def message_updated(
             },
         )
     )
+
+
+def message_deleted(
+    *,
+    recipient_user_id: str,
+    message_id: str,
+    conversation_id: str,
+    deleted_at: str,
+) -> None:
+    """Announce a soft delete to the **other** member. Call after ``commit``.
+
+    The payload carries no body: a tombstone reveals neither the text nor the
+    attachment, so there is nothing to send. ``deleted_at`` is the server's stamp,
+    the same field REST returns, so one "replace this bubble with a tombstone" code
+    path serves both transports.
+    """
+    _publish(
+        RealtimeEvent(
+            event_type=EventType.MESSAGE_DELETED,
+            recipient_user_id=recipient_user_id,
+            payload={
+                "message_id": message_id,
+                "conversation_id": conversation_id,
+                "deleted_at": deleted_at,
+            },
+        )
+    )
+
+
+def message_reaction(
+    *,
+    recipient_user_id: str,
+    message_id: str,
+    conversation_id: str,
+    emoji: str,
+    reactor_user_id: str,
+    added: bool,
+) -> None:
+    """Announce a reaction change to the **other** member. Call after ``commit``.
+
+    ``added`` distinguishes the two event types in one function, mirroring how
+    ``call.ended`` carries every terminal outcome in one type — but here the two
+    really are different events, so the type differs and only ``added`` is a
+    parameter. ``reactor_user_id`` is the authenticated caller, already a member,
+    so naming them leaks nothing the recipient could not read over REST.
+    """
+    _publish(
+        RealtimeEvent(
+            event_type=(
+                EventType.MESSAGE_REACTION_ADDED
+                if added
+                else EventType.MESSAGE_REACTION_REMOVED
+            ),
+            recipient_user_id=recipient_user_id,
+            payload={
+                "message_id": message_id,
+                "conversation_id": conversation_id,
+                "emoji": emoji,
+                "reactor_user_id": reactor_user_id,
+            },
+        )
+    )
+
+
+def message_pin(
+    *,
+    recipient_user_id: str,
+    message_id: str,
+    conversation_id: str,
+    pinned_by_user_id: str,
+    pinned_at: str,
+    pinned: bool,
+) -> None:
+    """Announce a pin or unpin to the **other** member. Call after ``commit``.
+
+    ``pinned=False`` is the unpin event. ``pinned_at`` is the server's stamp; the
+    client uses it to order and to label "Pinned by …".
+    """
+    _publish(
+        RealtimeEvent(
+            event_type=(
+                EventType.MESSAGE_PINNED if pinned else EventType.MESSAGE_UNPINNED
+            ),
+            recipient_user_id=recipient_user_id,
+            payload={
+                "message_id": message_id,
+                "conversation_id": conversation_id,
+                "pinned_by_user_id": pinned_by_user_id,
+                "pinned_at": pinned_at,
+            },
+        )
+    )
+
+
+def message_forwarded(
+    *,
+    recipient_user_id: str,
+    message_id: str,
+    conversation_id: str,
+    sender_user_id: str,
+    created_at: str,
+    body: str | None,
+) -> None:
+    """Announce a forwarded copy to the **target** conversation's members.
+
+    Call after ``commit``. The payload mirrors :func:`message_created` (the copy
+    *is* a new message in that thread), and the recipient answers it the same way —
+    a cached-append or a targeted refetch — because the honest flag that it is a
+    forward ("Forwarded" label, original sender) comes from REST. The **source**
+    conversation is never told: forwarding a message out of a thread is not an
+    event in that thread.
+    """
+    _publish(
+        RealtimeEvent(
+            event_type=EventType.MESSAGE_FORWARDED,
+            recipient_user_id=recipient_user_id,
+            payload={
+                "message_id": message_id,
+                "conversation_id": conversation_id,
+                "sender_user_id": sender_user_id,
+                "created_at": created_at,
+                "body": body,
+                "forwarded": True,
+            },
+        )
+    )
+
+
+# --- Phase 38E: group conversations ------------------------------------------
+
+
+def conversation_updated(
+    *,
+    recipient_user_id: str,
+    conversation_id: str,
+    title: str | None,
+    description: str | None,
+    has_image: bool,
+    actor_user_id: str,
+) -> None:
+    """Announce a change to a group's information. Call after ``commit``.
+
+    The payload carries the new name/description and whether the group has an
+    avatar, so a client can update a cached row immediately; the authoritative
+    member list and the resolved avatar URL still come from REST. The recipient
+    is a member, derived by the service from membership — never the request.
+    """
+    _publish(
+        RealtimeEvent(
+            event_type=EventType.CONVERSATION_UPDATED,
+            recipient_user_id=recipient_user_id,
+            payload={
+                "conversation_id": conversation_id,
+                "title": title,
+                "description": description,
+                "has_image": has_image,
+                "actor_user_id": actor_user_id,
+            },
+        )
+    )
+
+
+def conversation_member_changed(
+    *,
+    recipient_user_id: str,
+    conversation_id: str,
+    member_user_id: str,
+    actor_user_id: str,
+    added: bool,
+) -> None:
+    """Announce a membership change to a member of the group. Call after commit.
+
+    ``added`` distinguishes the two event types in one function, mirroring
+    ``message_reaction``. ``member_user_id`` is the person added or removed, and
+    ``actor_user_id`` is who did it — both already members of, or known to, the
+    conversation, so naming them leaks nothing the recipient could not read over
+    REST.
+    """
+    _publish(
+        RealtimeEvent(
+            event_type=(
+                EventType.CONVERSATION_MEMBER_ADDED
+                if added
+                else EventType.CONVERSATION_MEMBER_REMOVED
+            ),
+            recipient_user_id=recipient_user_id,
+            payload={
+                "conversation_id": conversation_id,
+                "member_user_id": member_user_id,
+                "actor_user_id": actor_user_id,
+            },
+        )
+    )
+
+
+def conversation_member_role_changed(
+    *,
+    recipient_user_id: str,
+    conversation_id: str,
+    member_user_id: str,
+    actor_user_id: str,
+    role: str,
+) -> None:
+    _publish(
+        RealtimeEvent(
+            event_type=EventType.CONVERSATION_MEMBER_ROLE_CHANGED,
+            recipient_user_id=recipient_user_id,
+            payload={
+                "conversation_id": conversation_id,
+                "member_user_id": member_user_id,
+                "actor_user_id": actor_user_id,
+                "role": role,
+            },
+        )
+    )
+
+
+def conversation_member_left(
+    *,
+    recipient_user_id: str,
+    conversation_id: str,
+    member_user_id: str,
+) -> None:
+    _publish(
+        RealtimeEvent(
+            event_type=EventType.CONVERSATION_MEMBER_LEFT,
+            recipient_user_id=recipient_user_id,
+            payload={
+                "conversation_id": conversation_id,
+                "member_user_id": member_user_id,
+            },
+        )
+    )
+
+
+def conversation_ownership_transferred(
+    *,
+    recipient_user_id: str,
+    conversation_id: str,
+    new_owner_user_id: str,
+    previous_owner_user_id: str,
+) -> None:
+    _publish(
+        RealtimeEvent(
+            event_type=EventType.CONVERSATION_OWNERSHIP_TRANSFERRED,
+            recipient_user_id=recipient_user_id,
+            payload={
+                "conversation_id": conversation_id,
+                "new_owner_user_id": new_owner_user_id,
+                "previous_owner_user_id": previous_owner_user_id,
+            },
+        )
+    )
+
+
+# --- Phase 38G: delivery, typing, presence -----------------------------------
+
+
+def message_delivered(
+    *,
+    recipient_user_id: str,
+    conversation_id: str,
+    message_id: str,
+    delivered_to_user_id: str,
+    delivered_at: str,
+) -> None:
+    """Announce that a recipient's client received a message. Call after ``commit``.
+
+    Sent to the **sender** (the service derives them from the message's own
+    ``sender_id``): it is the sender's delivery indicator. ``delivered_to_user_id``
+    is the member whose client acknowledged — on a group this says *which*
+    participant, so the sender never reads one acknowledgement as "everybody".
+    """
+    _publish(
+        RealtimeEvent(
+            event_type=EventType.MESSAGE_DELIVERED,
+            recipient_user_id=recipient_user_id,
+            payload={
+                "conversation_id": conversation_id,
+                "message_id": message_id,
+                "delivered_to_user_id": delivered_to_user_id,
+                "delivered_at": delivered_at,
+            },
+        )
+    )
+
+
+def typing(
+    *,
+    recipient_user_id: str,
+    conversation_id: str,
+    typer_user_id: str,
+    started: bool,
+) -> None:
+    """Relay a typing signal to one other member. **Never persisted.**
+
+    Call after a membership check (which the service performs). There is no body
+    and no message id: a typing indicator is not content, and giving it an id
+    would invite a client to store it. ``started`` selects the two event types.
+    """
+    _publish(
+        RealtimeEvent(
+            event_type=(
+                EventType.TYPING_STARTED if started else EventType.TYPING_STOPPED
+            ),
+            recipient_user_id=recipient_user_id,
+            payload={
+                "conversation_id": conversation_id,
+                "typer_user_id": typer_user_id,
+            },
+        )
+    )
+
+
+def presence_changed(
+    *,
+    recipient_user_id: str,
+    subject_user_id: str,
+    online: bool,
+    last_seen_at: str | None,
+) -> None:
+    """Report a member's presence transition to a person entitled to see it.
+
+    Call after the presence store has been updated. The audience is derived by the
+    caller (the people who share a conversation with ``subject_user_id``), never a
+    broadcast, and the service omits this entirely when the subject's own privacy
+    forbids disclosure. ``last_seen_at`` is ``None`` when the subject hides it.
+    """
+    _publish(
+        RealtimeEvent(
+            event_type=EventType.PRESENCE_CHANGED,
+            recipient_user_id=recipient_user_id,
+            payload={
+                "user_id": subject_user_id,
+                "online": online,
+                "last_seen_at": last_seen_at,
+            },
+        )
+    )

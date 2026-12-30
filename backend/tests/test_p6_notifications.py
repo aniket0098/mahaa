@@ -350,24 +350,24 @@ def test_an_actor_may_be_absent_and_still_renders(
 
 
 def test_the_registry_is_only_what_the_platform_can_produce() -> None:
-    """§13.1: types that are not producible "must not be modelled as live".
-
-    ``incoming_call``, ``missed_call``, ``post_interaction`` and ``opportunity``
-    are all listed in §13.1 and all absent here, because calls (§8), posts (§9)
-    and opportunities do not exist yet. Modelling them would be a lie the client
-    could build a switch on.
-    """
+    """The enum contains only notification types with a real producer."""
 
     producible = {t.value for t in NotificationType}
     assert producible == {
         "connection_request",
         "connection_accepted",
         "message",
-        "system",
-    }
-    for premature in (
         "incoming_call",
         "missed_call",
+        "system",
+        "application_submitted",
+        "application_withdrawn",
+        "application_shortlisted",
+        "application_interview",
+        "application_selected",
+        "application_rejected",
+    }
+    for premature in (
         "post_interaction",
         "opportunity",
     ):
@@ -386,7 +386,7 @@ def test_the_database_refuses_a_type_outside_the_registry(
 
     row = Notification(
         user_id=uuid.UUID(candidate.id),
-        type="incoming_call",  # not in the registry
+        type="post_interaction",  # not in the registry
         title="Should not be storable",
         data={},
         is_read=False,

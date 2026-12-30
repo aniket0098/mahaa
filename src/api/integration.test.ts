@@ -342,6 +342,10 @@ describe.skipIf(!reachable)('Phase B — candidate data', () => {
       allow_messages: current.allow_messages,
       show_email: current.show_email,
       show_phone: current.show_phone,
+      read_receipts_enabled: current.read_receipts_enabled,
+      presence_visible: current.presence_visible,
+      typing_visible: current.typing_visible,
+      last_seen_visible: current.last_seen_visible,
     };
 
     const saved = await asRole(candidateToken, () => profileApi.replacePrivacy(writable));

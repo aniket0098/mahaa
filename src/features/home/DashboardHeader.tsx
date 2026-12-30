@@ -52,7 +52,9 @@ import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { useUnreadNotificationCount } from '@/features/notifications/useNotifications';
 import { PeopleSearchResults } from '@/features/people/PeopleSearchResults';
 import { usePeopleSearch } from '@/features/people/usePeopleSearch';
+import { useRecentSearches } from '@/features/people/useRecentSearches';
 import type { Principal } from '@/types/auth';
+import type { UserSummary } from '@/types/onboarding';
 
 /** Minimum term before the real catalogue request is made. */
 const MIN_QUERY_LENGTH = 2;
@@ -69,6 +71,15 @@ export function DashboardHeader({ principal }: DashboardHeaderProps) {
   const inputRef = useRef<TextInput>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+
+  // The latest term, mirrored into a ref *in the change handler* (never during
+  // render) so the memoised people rows keep a stable `onOpenPerson` and do not
+  // repaint on each keystroke merely because the term string changed.
+  const termRef = useRef('');
+  const onChangeQuery = useCallback((value: string) => {
+    termRef.current = value.trim();
+    setQuery(value);
+  }, []);
 
   const trimmed = query.trim();
   const hasQuery = trimmed.length >= MIN_QUERY_LENGTH;
@@ -132,6 +143,16 @@ export function DashboardHeader({ principal }: DashboardHeaderProps) {
   // People lookup runs alongside skills, against the real `/users/lookup`.
   const people = usePeopleSearch(isSearchOpen ? query : '', principal.public_id);
 
+  // Recent searches are device-local history (see `features/people/recentSearches`).
+  // They are only shown while the field is empty, so they never compete with a
+  // live result list for the reader's attention.
+  const {
+    recent,
+    record,
+    remove: removeRecent,
+    clear: clearRecent,
+  } = useRecentSearches();
+
   // The bell's number: the server's own unread count, the same number the
   // Notifications screen drains with every read or resolution. Mounted here
   // rather than in a subtree because React Query owns the lifecycle — the
@@ -150,10 +171,12 @@ export function DashboardHeader({ principal }: DashboardHeaderProps) {
   const closeSearch = useCallback(() => {
     inputRef.current?.blur();
     setIsSearchOpen(false);
+    termRef.current = '';
     setQuery('');
   }, []);
 
   const clearQuery = useCallback(() => {
+    termRef.current = '';
     setQuery('');
     requestAnimationFrame(() => inputRef.current?.focus());
   }, []);
@@ -166,6 +189,39 @@ export function DashboardHeader({ principal }: DashboardHeaderProps) {
   const openSkills = useCallback(() => {
     closeSearch();
     router.push('/profile/skills' as never);
+  }, [closeSearch, router]);
+
+  /**
+   * A tap on a result is a *completed* search, so the term it came from is what
+   * gets remembered — not every keystroke. The callback is stable (it reads the
+   * term from a ref) so the memoised rows never repaint while the reader types.
+   */
+  const openPerson = useCallback(
+    (_person: UserSummary) => {
+      record(termRef.current);
+    },
+    [record],
+  );
+
+  /** Re-run a remembered search: fill the field and remember it again (moves it up). */
+  const runRecent = useCallback(
+    (term: string) => {
+      termRef.current = term;
+      record(term);
+      setQuery(term);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    },
+    [record],
+  );
+
+  /**
+   * Leave the inline panel for the full people screen, carrying the current term
+   * so the reader lands on the same search they were already running.
+   */
+  const openAllPeople = useCallback(() => {
+    const term = termRef.current;
+    closeSearch();
+    router.push(`/people?q=${encodeURIComponent(term)}` as never);
   }, [closeSearch, router]);
 
   return (
@@ -204,7 +260,8 @@ export function DashboardHeader({ principal }: DashboardHeaderProps) {
               accessibilityLabel="Search people by name or username, and skills"
               style={styles.searchInput}
               value={query}
-              onChangeText={setQuery}
+              onChangeText={onChangeQuery}
+              onSubmitEditing={() => record(termRef.current)}
               placeholder="Search people or skills..."
               placeholderTextColor={colors.colorTextTertiary}
               autoCapitalize="none"
@@ -317,7 +374,26 @@ export function DashboardHeader({ principal }: DashboardHeaderProps) {
               </AppText>
             ) : null}
 
-            <PeopleSearchResults people={people.people} selfPublicId={principal.public_id} />
+            <PeopleSearchResults
+              people={people.people}
+              selfPublicId={principal.public_id}
+              onOpenPerson={openPerson}
+            />
+
+            {/* The complete results page. The header panel is a glance; this is
+                where the reader browses properly, carrying the same term over. */}
+            {people.people.length > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`View all people matching ${trimmed}`}
+                accessibilityHint="Opens the full people search screen"
+                onPress={openAllPeople}
+                style={styles.searchResult}>
+                <AppText variant="small" weight="semibold" tone="accent">
+                  View all people
+                </AppText>
+              </Pressable>
+            ) : null}
 
             {/* A section break so people and skills never read as one list. */}
             {people.people.length > 0 && items.length > 0 ? (
@@ -370,9 +446,58 @@ export function DashboardHeader({ principal }: DashboardHeaderProps) {
             </AppText>
           </View>
         ) : (
-          <AppText variant="caption" tone="tertiary">
-            Search by name or @username to find people, or a skill name to review your levels.
-          </AppText>
+          <>
+            {/* Device-local history, shown only while the field is empty so it
+                never competes with live results. Each row re-runs its search;
+                the ✕ removes one entry. There is no "suggested people" section
+                because the API has no suggestions endpoint to back one. */}
+            {recent.length > 0 ? (
+              <View style={styles.searchResults}>
+                <View style={styles.recentHead}>
+                  <AppText variant="caption" uppercase tone="tertiary">
+                    Recent searches
+                  </AppText>
+                  <AppText
+                    variant="caption"
+                    weight="semibold"
+                    tone="accent"
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear all recent searches"
+                    onPress={clearRecent}
+                    style={styles.recentClear}>
+                    Clear
+                  </AppText>
+                </View>
+                {recent.map((term) => (
+                  <Pressable
+                    key={term}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Search again for ${term}`}
+                    onPress={() => runRecent(term)}
+                    style={styles.searchResult}>
+                    <AppText variant="small" numberOfLines={1} style={styles.recentTerm}>
+                      {term}
+                    </AppText>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove ${term} from recent searches`}
+                      hitSlop={8}
+                      onPress={() => removeRecent(term)}>
+                      <AppIcon
+                        name={{ ios: 'xmark', android: 'close' }}
+                        size={14}
+                        color={colors.colorTextTertiary}
+                      />
+                    </Pressable>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+
+            <AppText variant="caption" tone="tertiary">
+              Search by name or @username to find people, or a skill name to review your levels.
+            </AppText>
+          </>
         )
       ) : null}
     </View>

@@ -6,13 +6,12 @@
  */
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/api/errors';
 import { updateMe } from '@/api/users';
 import { queryKeys } from '@/api/queryKeys';
-import { useQueryClient } from '@tanstack/react-query';
 import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';

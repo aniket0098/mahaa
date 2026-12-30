@@ -2,30 +2,29 @@
  * Profile header — cover band, the avatar with its edit control, and identity.
  *
  * **The avatar and the pencil are one control with two hit areas.** Both call
- * `changePhoto` from `useProfilePhotoChange` — *the same function the onboarding
- * photo step calls* — so the app has exactly one
+ * `changePhoto` from `useProfilePhotoChange` so the app has exactly one
  * pick → upload → reconcile sequence and no second way for a photo to be saved.
  *
  * **A failed replacement never blanks the photo.** The stored `avatar_url` is
- * untouched until `PUT /users/me/photo` answers, and the failure is reported in a
- * persistent banner with the control usable again, so a rejected file leaves the
- * current picture exactly where it was.
+ * untouched until `PUT /users/me/photo` answers, and the failure is reported in
+ * a persistent banner, so a rejected file leaves the current picture alone.
  *
- * **The pencil is anchored to the circle, not to the page.** Both sit inside one
- * `position: 'relative'` block that shrinks to the avatar's own box, so the badge
- * cannot drift with the column width, be clipped, or land under the name.
+ * **The cover is a real image when the account has one.** `cover` is the stored
+ * cover read model from `GET /profile/cover`. When null the header renders the
+ * token-blue band (the honest default); when present it renders the cover through
+ * the same authenticated media path as every other profile photo. The owner can
+ * change or remove it via `onChangeCover`/`onRemoveCover`.
  *
- * Honest absences, all deliberate:
- *  - **No cover upload.** `avatar_url` is the only image field on `IdentityRead`
- *    and there is no endpoint that writes a cover, so the cover is a token-blue
- *    band.
+ * Honest absences, deliberate:
  *  - **No verification badge.** The API's `verified` signal is hard-coded false
  *    server-side, so a badge could only be decorative.
  *  - **No Connect/Follow button.** There is no connection or follower domain.
  */
 
 import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
 
+import { absoluteMediaUri, authenticatedImageSource } from '@/api/media';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
@@ -35,11 +34,9 @@ import { AVATAR_SIZE, styles } from '@/features/profile/profileStyles';
 import { useProfilePhotoChange } from '@/features/profile/useProfilePhotoChange';
 import type { HeaderMeta } from '@/features/profile/profileModel';
 import { colors, layout } from '@/theme/tokens';
-import type { IdentityRead } from '@/types/profile';
+import type { CoverImageRead, IdentityRead } from '@/types/profile';
 
-/** `edit-2`-style pencil: the iOS symbol and its Material equivalent. */
 const PENCIL_ICON = { ios: 'pencil', android: 'edit' } as const;
-
 const CHANGE_PHOTO_LABEL = 'Change profile photo';
 
 export interface ProfileHeaderProps {
@@ -47,38 +44,55 @@ export interface ProfileHeaderProps {
   meta: HeaderMeta;
   onEdit: () => void;
   onShare: () => void;
+  /** The stored cover, when the account has uploaded one. */
+  cover?: CoverImageRead | null;
+  /** Open the cover picker (owner only). */
+  onChangeCover?: () => void;
+  /** Remove the cover pointer (owner only). */
+  onRemoveCover?: () => void;
 }
 
-export function ProfileHeader({ identity, meta, onEdit, onShare }: ProfileHeaderProps) {
+export function ProfileHeader({
+  identity,
+  meta,
+  onEdit,
+  onShare,
+  cover = null,
+  onChangeCover,
+  onRemoveCover,
+}: ProfileHeaderProps) {
   const photo = useProfilePhotoChange();
+  const changePhoto = () => void photo.changePhoto('library');
 
   const lines = [
     [meta.course, meta.institution].filter(Boolean).join(' — '),
     [meta.graduation, meta.location].filter(Boolean).join(' · '),
   ].filter(Boolean);
 
-  /**
-   * One handler, referenced by both controls. Not two functions that happen to
-   * contain the same calls: a single reference is what stops the circle's path
-   * and the pencil's path from drifting apart.
-   */
-  const changePhoto = () => void photo.changePhoto('library');
-
   return (
     <View>
       <View style={styles.cover} accessibilityRole="image" accessibilityLabel="Profile cover">
-        <View style={[styles.coverBand, styles.coverBandSecond]} />
-        <View style={styles.coverBand} />
-        <AppText style={styles.coverLabel}>MahaJob</AppText>
+        {cover?.served_at ? (
+          <Image
+            source={authenticatedImageSource(absoluteMediaUri(cover.served_at))}
+            style={styles.coverImage}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            accessibilityLabel="Your cover image"
+          />
+        ) : (
+          <>
+            <View style={[styles.coverBand, styles.coverBandSecond]} />
+            <View style={styles.coverBand} />
+            <AppText style={styles.coverLabel}>MahaJob</AppText>
+          </>
+        )}
       </View>
 
       <View style={[styles.padded, styles.headerBlock]}>
         <View style={styles.avatarBlock}>
-          {/*
-            The circle is itself the primary control — a photo you can tap is what
-            people try first. The ring is applied to the pressable rather than to
-            an inner `View`, so the touch target is exactly the visible circle.
-          */}
+          {/* The circle is the primary control; the pencil, declared second,
+              sits above it and wins the overlap touch. */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={CHANGE_PHOTO_LABEL}
@@ -88,12 +102,6 @@ export function ProfileHeader({ identity, meta, onEdit, onShare }: ProfileHeader
             onPress={changePhoto}
             style={({ pressed }) => [styles.avatarRing, pressed ? styles.pressed : null]}>
             <Avatar name={identity.name} src={identity.avatar_url} size={AVATAR_SIZE} />
-
-            {/*
-              A scrim *over* the current picture, not a placeholder instead of it:
-              the previous photo stays visible for the whole upload, so a failed
-              replacement is a visible no-op rather than a face that vanished.
-            */}
             {photo.isBusy ? (
               <View
                 style={styles.avatarBusy}
@@ -104,10 +112,6 @@ export function ProfileHeader({ identity, meta, onEdit, onShare }: ProfileHeader
             ) : null}
           </Pressable>
 
-          {/*
-            The pencil, declared second so it sits above the circle and wins the
-            touch in the region where the two overlap.
-          */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={CHANGE_PHOTO_LABEL}
@@ -139,12 +143,6 @@ export function ProfileHeader({ identity, meta, onEdit, onShare }: ProfileHeader
           </AppText>
         ))}
 
-        {/*
-          Persistent, not a toast: the photo did not change, and that has to be
-          visible whether or not the person was watching when it failed. "Retry"
-          re-opens the picker — the rejected file is gone, so choosing again is the
-          only honest retry available.
-        */}
         {photo.problem ? (
           <StatusBanner
             title="Could not change your profile photo"
@@ -156,6 +154,22 @@ export function ProfileHeader({ identity, meta, onEdit, onShare }: ProfileHeader
         <View style={styles.actionsRow}>
           <Button label="Edit Profile" onPress={onEdit} accessibilityHint="Opens the profile editor." />
           <Button label="Share Profile" variant="secondary" onPress={onShare} />
+          {onChangeCover ? (
+            <Button
+              label={cover?.served_at ? 'Change Cover' : 'Add Cover'}
+              variant="ghost"
+              onPress={onChangeCover}
+              accessibilityHint="Uploads or replaces your cover image."
+            />
+          ) : null}
+          {onRemoveCover ? (
+            <Button
+              label="Remove Cover"
+              variant="ghost"
+              onPress={onRemoveCover}
+              accessibilityHint="Removes your cover image."
+            />
+          ) : null}
         </View>
       </View>
     </View>

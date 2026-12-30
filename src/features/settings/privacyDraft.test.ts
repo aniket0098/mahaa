@@ -13,6 +13,10 @@ function privacy(overrides: Partial<PrivacyRead> = {}): PrivacyRead {
     allow_messages: true,
     show_email: false,
     show_phone: false,
+    read_receipts_enabled: true,
+    presence_visible: true,
+    typing_visible: true,
+    last_seen_visible: false,
     updated_at: '2026-01-01T00:00:00Z',
     ...overrides,
   };
@@ -26,6 +30,10 @@ describe('draftFromPrivacy', () => {
       allow_messages: false,
       show_email: true,
       show_phone: true,
+      read_receipts_enabled: false,
+      presence_visible: false,
+      typing_visible: false,
+      last_seen_visible: true,
     });
     expect(draftFromPrivacy(source)).toEqual({
       profile_visibility: 'public',
@@ -33,6 +41,10 @@ describe('draftFromPrivacy', () => {
       allow_messages: false,
       show_email: true,
       show_phone: true,
+      read_receipts_enabled: false,
+      presence_visible: false,
+      typing_visible: false,
+      last_seen_visible: true,
     });
   });
 
@@ -43,9 +55,13 @@ describe('draftFromPrivacy', () => {
     expect(Object.keys(draft).sort()).toEqual([
       'allow_messages',
       'discoverable',
+      'last_seen_visible',
+      'presence_visible',
       'profile_visibility',
+      'read_receipts_enabled',
       'show_email',
       'show_phone',
+      'typing_visible',
     ]);
   });
 

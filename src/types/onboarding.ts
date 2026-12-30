@@ -90,6 +90,8 @@ export interface PublicProfile {
   name: string;
   role: string;
   avatar_url: string | null;
+  /** The account's cover image path (``served_at``), or null when unset. */
+  cover_url?: string | null;
   is_owner: boolean;
   visibility: string;
   designation?: string | null;

@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -18,8 +19,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base
-from app.models.enums import ApplicationStatus, UserRole
+from app.db.base import Base, UUIDPrimaryKeyMixin
+from app.models.enums import ApplicationStatus, UserRole, pg_enum
 
 
 class Application(UUIDPrimaryKeyMixin, Base):

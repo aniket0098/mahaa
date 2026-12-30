@@ -15,17 +15,24 @@ from __future__ import annotations
 import hashlib
 import threading
 import uuid
-from datetime import datetime, timedelta, timezone
-from typing import Iterable
+from collections.abc import Iterable
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import ApiError, ErrorCode
-from app.models import Course, CourseLecture, CourseSection, LectureUpload, MediaAsset, User
+from app.models import (
+    Course,
+    CourseLecture,
+    CourseSection,
+    LectureUpload,
+    MediaAsset,
+    User,
+)
 from app.models.enums import LectureStatus, MediaKind
-from app.services.storage import video_storage, PartWriteResult
 from app.schemas.upload import MAX_VIDEO_BYTES
+from app.services.storage import PartWriteResult, video_storage
 
 _SETTINGS = get_settings()
 
@@ -46,7 +53,7 @@ def _mib(limit: int) -> str:
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _bounded(data: Iterable[bytes], size: int = 1024 * 1024) -> Iterable[bytes]:
@@ -115,7 +122,7 @@ def create_session(
             ],
         )
 
-    ttl = expires_in_seconds or _settings.video_stream_url_ttl_seconds * 8
+    ttl = expires_in_seconds or _SETTINGS.video_stream_url_ttl_seconds * 8
     upload = LectureUpload(
         owner_id=owner.id,
         original_filename=original_filename,
@@ -130,7 +137,7 @@ def create_session(
 
     return {
         "upload_id": str(upload.id),
-        "chunk_size": _settings.video_chunk_size,
+        "chunk_size": _SETTINGS.video_chunk_size,
         "max_bytes": MAX_VIDEO_BYTES,
         "expires_at": upload.expires_at,
     }
@@ -193,7 +200,7 @@ def complete_upload(
 
     # The session must belong to a course/section owned by this caller, so a
     # candidate can never wire another team's upload into their curriculum.
-    uuid_value = _as_uuid(course_id)
+    uuid_value = _as_uuid(section_id)
     if uuid_value is None:
         raise ApiError(
             status_code=422,
@@ -277,7 +284,7 @@ def complete_upload(
         kind=MediaKind.VIDEO,
         mime_type=upload.mime_type,
         size_bytes=upload.total_size,
-        storage_kind=_settings.video_storage_kind,
+        storage_kind=_SETTINGS.video_storage_kind,
         storage_key=storage_key,
         served_at=None,
         data=None,
@@ -357,7 +364,7 @@ def _process_video(lecture_id: uuid.UUID, storage_key: str, mime_type: str) -> N
             db.commit()
             return
 
-        if _settings.video_processing_enabled:
+        if _SETTINGS.video_processing_enabled:
             lecture.processing_status = "generating_thumbnail"
             db.add(lecture)
             db.commit()

@@ -279,11 +279,31 @@ export const CANDIDATE_DETAIL_ROUTES: readonly DetailRoute[] = [
    */
   { path: '/user/[id]', title: 'Profile', implemented: true },
   /**
+   * The dedicated people-discovery screen. Home's search field is a glance; this
+   * is where a reader browses results properly — a full-width field, recent
+   * searches, and the same rows (`PeopleSearchResults`) Home shows. It is a
+   * detail route, not a sixth tab: the bar stays at five and the People hub is
+   * reached from Home. Backed by the real `GET /users/lookup`, so `implemented`.
+   */
+  { path: '/people', title: 'People', implemented: true },
+  /**
    * A one-to-one conversation, opened from a Messages row or the supported
    * start-conversation flow. Keyed by the conversation id the server owns —
    * deliberately not `/user/[id]`, which names a person, not a thread.
    */
   { path: '/conversation/[id]', title: 'Conversation', implemented: true },
+  /**
+   * The group-creation flow (Phase 38E). A detail route with no tab bar: it is
+   * reached from the Messages screen, creates a real group on the backend
+   * (`POST /groups`), and replaces itself with the new conversation.
+   */
+  { path: '/group/new', title: 'New group', implemented: true },
+  /**
+   * A group's information and member management (Phase 38E). Keyed by the
+   * conversation id the server owns — the same id as `/conversation/[id]`, but a
+   * different surface (members, roles, settings) reached from the thread header.
+   */
+  { path: '/group/[id]', title: 'Group info', implemented: true },
   /**
    * The active call screen, opened by starting a call from a conversation or by
    * answering an incoming one. Keyed by the call id the server owns — the row
@@ -319,6 +339,9 @@ export const CANDIDATE_DETAIL_ROUTES: readonly DetailRoute[] = [
   { path: '/profile/projects', title: 'Projects', implemented: true },
   { path: '/profile/certifications', title: 'Certificates', implemented: true },
   { path: '/profile/achievements', title: 'Achievements', implemented: true },
+  { path: '/profile/awards', title: 'Awards', implemented: true },
+  { path: '/profile/languages', title: 'Languages', implemented: true },
+  { path: '/profile/links', title: 'Portfolio & links', implemented: true },
   { path: '/profile/preferences', title: 'Career preferences', implemented: true },
   { path: '/profile/edit', title: 'Edit profile', implemented: true },
   { path: '/notifications', title: 'Notifications', implemented: true },

@@ -15,7 +15,23 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL('../../app/(candidate)/story/[id].tsx', import.meta.url).toString()), 'utf8');
+const STORY_FEATURE_DIR = fileURLToPath(new URL('.', import.meta.url).toString());
+const STORY_SCREEN = fileURLToPath(
+  new URL('../../app/(candidate)/story/[id].tsx', import.meta.url).toString(),
+);
+const read = (rel: string) =>
+  readFileSync(
+    rel === 'StoryViewer.tsx' ||
+      rel === 'StoryMediaLayer.tsx' ||
+      rel === 'StoryBubble.tsx' ||
+      rel === 'storyGroups.ts' ||
+      rel === 'useStoryList.ts'
+      ? `${STORY_FEATURE_DIR}${rel}`
+      : rel === '../home/OpportunityStories.tsx'
+        ? fileURLToPath(new URL('../home/OpportunityStories.tsx', import.meta.url).toString())
+        : STORY_SCREEN,
+    'utf8',
+  );
 
 describe('the record-view loop cannot recur', () => {
   const viewer = read('StoryViewer.tsx');
@@ -154,6 +170,14 @@ describe('See details appears only where it applies', () => {
   });
 });
 
+
+describe('the home story tray contains only real stories', () => {
+  it('does not merge demo records into the API response', () => {
+    const hook = read('useStoryList.ts');
+    expect(hook).not.toContain('mergeWithDemoStories');
+    expect(hook).not.toContain('isDemoStoriesEnabled');
+  });
+});
 
 describe('the viewer opens by author, never by stale viewer state', () => {
   const row = read('../home/OpportunityStories.tsx');

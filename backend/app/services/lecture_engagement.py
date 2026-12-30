@@ -3,23 +3,28 @@ from __future__ import annotations
 import uuid
 
 from sqlalchemy import and_, func, select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.dialects.postgresql import insert
 
-from app.api.deps import CurrentUser, DbSession
-from app.models import CourseLecture, LectureLike, LectureComment, LectureView, SavedItem, User
+from app.api.deps import CurrentUser
+from app.models import (
+    LectureComment,
+    LectureLike,
+    LectureView,
+    SavedItem,
+)
 from app.models.enums import LectureStatus
 from app.schemas.lecture_engagement import (
-    LectureLikeOut,
+    LectureCommentAuthorOut,
     LectureCommentOut,
     LectureCommentThreadOut,
-    ProgressUpdate,
-    ProgressRead,
-    LectureSaveOut,
     LectureEngagementFilters,
+    LectureLikeOut,
+    LectureSaveOut,
+    ProgressRead,
 )
-from app.services import lectures as lecture_svc
-from app.services.lectures import get_lecture, publish_lecture, unpublish_lecture, archive_lecture
-
+from app.services.lectures import (
+    get_lecture,
+)
 
 # ---------------------------------------------------------------------------
 # Likes
@@ -87,7 +92,7 @@ def toggle_lecture_save(session, lecture_id: str, user: CurrentUser) -> LectureS
 
     lecture = get_lecture(session, lecture_id)
     if lecture is None:
-        from fastapi.responses import JSONResponse
+
         from app.schemas.lecture_engagement import LectureSaveOut
 
         return LectureSaveOut(
@@ -98,7 +103,6 @@ def toggle_lecture_save(session, lecture_id: str, user: CurrentUser) -> LectureS
 
     is_staff = user.role in ("admin", "college")
     if not is_staff and lecture.status != LectureStatus.PUBLISHED:
-        from fastapi.responses import JSONResponse
 
         return LectureSaveOut(
             id="",
@@ -106,7 +110,6 @@ def toggle_lecture_save(session, lecture_id: str, user: CurrentUser) -> LectureS
             saved_at=None,
         )
     if not is_staff and lecture.processing_status != "ready" and lecture.source_type == "self_hosted":
-        from fastapi.responses import JSONResponse
 
         return LectureSaveOut(
             id="",
@@ -161,7 +164,7 @@ def record_lecture_view(
 
     lecture = get_lecture(session, lecture_id)
     if lecture is None:
-        from fastapi.responses import JSONResponse
+
         from app.schemas.lecture_engagement import ProgressRead
 
         return ProgressRead(
@@ -174,7 +177,6 @@ def record_lecture_view(
 
     is_staff = user.role in ("admin", "college")
     if not is_staff and lecture.status != LectureStatus.PUBLISHED:
-        from fastapi.responses import JSONResponse
 
         return ProgressRead(
             id="",
@@ -184,7 +186,6 @@ def record_lecture_view(
             watched_at=None,
         )
     if not is_staff and lecture.processing_status != "ready" and lecture.source_type == "self_hosted":
-        from fastapi.responses import JSONResponse
 
         return ProgressRead(
             id="",
@@ -262,7 +263,6 @@ def delete_lecture_comment(
 
     comment = session.get(LectureComment, uuid.UUID(comment_id))
     if comment is None:
-        from fastapi.responses import JSONResponse
 
         return {"deleted": False}
 
@@ -270,7 +270,6 @@ def delete_lecture_comment(
     is_staff = user.role in ("admin", "college")
 
     if not is_owner and not is_staff:
-        from fastapi.responses import JSONResponse
 
         return {"deleted": False}
 
@@ -289,7 +288,6 @@ def update_lecture_comment(
 
     comment = session.get(LectureComment, uuid.UUID(comment_id))
     if comment is None:
-        from fastapi.responses import JSONResponse
 
         return LectureCommentOut(
             id="",
@@ -305,7 +303,6 @@ def update_lecture_comment(
     is_staff = user.role in ("admin", "college")
 
     if not is_owner and not is_staff:
-        from fastapi.responses import JSONResponse
 
         return LectureCommentOut(
             id="",
@@ -348,7 +345,6 @@ def create_lecture_comment(
 
     lecture = get_lecture(session, lecture_id)
     if lecture is None:
-        from fastapi.responses import JSONResponse
 
         return LectureCommentOut(
             id="",
@@ -362,7 +358,6 @@ def create_lecture_comment(
 
     is_staff = user.role in ("admin", "college")
     if not is_staff and lecture.status != LectureStatus.PUBLISHED:
-        from fastapi.responses import JSONResponse
 
         return LectureCommentOut(
             id="",
@@ -386,7 +381,6 @@ def create_lecture_comment(
             )
         ).scalar_one_or_none()
         if parent_exists is None:
-            from fastapi.responses import JSONResponse
 
             return LectureCommentOut(
                 id="",
@@ -434,7 +428,6 @@ def list_lecture_comments(
 
     lecture = get_lecture(session, lecture_id)
     if lecture is None:
-        from fastapi.responses import JSONResponse
 
         return LectureCommentThreadOut(
             comments=[],
@@ -446,7 +439,6 @@ def list_lecture_comments(
 
     is_staff = principal.role in ("admin", "college")
     if not is_staff and lecture.status != LectureStatus.PUBLISHED:
-        from fastapi.responses import JSONResponse
 
         return LectureCommentThreadOut(
             comments=[],

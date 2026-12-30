@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query, Request, status
+from fastapi import APIRouter, Path, Query, Request, status
 from fastapi.responses import StreamingResponse
 
 from app.api.deps import CurrentUser, DbSession
@@ -42,7 +42,6 @@ _token = Annotated[
 def _verify_stream_token(media_id: str, token: str):
     """Return the caller if ``token`` is valid for ``media_id``; otherwise None."""
 
-    settings = get_settings()
     try:
         claims = decode_access_token(
             token, algorithms=[settings.jwt_algorithm]
@@ -58,15 +57,19 @@ def _course_published_lecture_visible(session, media: MediaAsset) -> bool:
     """True when a published, published-status lecture references this object."""
 
     from sqlalchemy import select
-    from app.models import CourseLecture
-    from app.models.enums import LectureStatus
+
+    from app.models import Course, CourseLecture, CourseSection
+    from app.models.enums import CourseStatus, CourseVisibility, LectureStatus
 
     statement = (
         select(CourseLecture)
         .join(CourseLecture.section)
+        .join(CourseSection.course)
         .where(CourseLecture.media_id == media.id)
         .where(CourseLecture.status == LectureStatus.PUBLISHED)
         .where(CourseLecture.processing_status == "ready")
+        .where(Course.status == CourseStatus.PUBLISHED)
+        .where(Course.visibility == CourseVisibility.PUBLIC)
     )
     return session.execute(statement).scalars().first() is not None
 
@@ -152,9 +155,6 @@ async def stream_lecture_media(
 ) -> StreamingResponse:
     """Stream the video bytes for a lecture's self-hosted video."""
 
-    from app.core.config import get_settings
-    from app.models import CourseLecture
-    from app.models.enums import LectureStatus
 
     media = session.get(MediaAsset, media_id)
     if media is None:
@@ -190,8 +190,6 @@ def stream_token(
     """Issue a short-lived token scoped to a single media object."""
 
     from app.core.config import get_settings
-    from app.models import CourseLecture
-    from app.models.enums import LectureStatus
 
     media = session.get(MediaAsset, media_id)
     if media is None:
@@ -215,5 +213,3 @@ def stream_token(
     ttl = min(settings.video_stream_url_ttl_seconds, 300)
     token = create_stream_token(media_id, current_user.id, ttl)
     return {"token": token}
-
-    return _serve(media, None, request.headers.get("range"))

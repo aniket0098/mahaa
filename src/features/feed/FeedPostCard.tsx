@@ -144,7 +144,9 @@ function FeedPostCardInner({ post, baseOffset = 0, onOpenProfile, onOpenLink }: 
    * what keeps the hook's shared connections query disabled.
    */
   const connectTargetId =
-    videoItem && !canOpenProfile && post.author.publicId ? post.author.publicId : null;
+    videoItem && !post.author.isSelf && post.author.publicId
+      ? post.author.publicId
+      : null;
   const connection = useAuthorConnection(connectTargetId);
   /** Images this post also carries; the video itself lives on the stage. */
   const photos = post.media.filter((item) => item.kind === 'image');

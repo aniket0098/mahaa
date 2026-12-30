@@ -42,10 +42,10 @@ import type { NotificationCategory } from '@/features/notifications/notification
 import { useUnreadNotificationCount } from '@/features/notifications/useNotifications';
 import { useNotifications, type NotificationsView } from '@/features/notifications/useNotifications';
 
-const CATEGORIES: ReadonlyArray<{
+const CATEGORIES: readonly {
   id: NotificationCategory | 'all';
   label: string;
-}> = [
+}[] = [
   { id: 'all', label: 'All' },
   { id: 'requests', label: 'Requests' },
   { id: 'activity', label: 'Activity' },
@@ -53,7 +53,6 @@ const CATEGORIES: ReadonlyArray<{
 
 export default function CandidateNotificationsScreen() {
   const view = useNotifications();
-  const router = useRouter();
   const unreadCount = useUnreadNotificationCount();
   const [activeCategory, setActiveCategory] = useState<NotificationCategory | 'all'>('all');
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -188,7 +187,9 @@ function NotificationRow({
   view: NotificationsView;
 }) {
   const router = useRouter();
-  const action = notificationAction(notification);
+  // The caller's own connection rows decide whether this request is still live:
+  // a settled request keeps its row in the inbox (history) but loses its buttons.
+  const action = notificationAction(notification, view.connections);
   const unread = isUnread(notification);
   const busy = view.busyId === action.connectionId && action.connectionId !== null;
   const failed = view.actionErrorId === action.connectionId && action.connectionId !== null;
@@ -204,6 +205,16 @@ function NotificationRow({
       if (connection?.user?.public_id) {
         router.push(`/user/${connection.user.public_id}` as never);
         return;
+      }
+      if (notification.type === 'incoming_call') {
+        const callId =
+          typeof notification.data?.call_id === 'string'
+            ? notification.data.call_id
+            : null;
+        if (callId) {
+          router.push(`/call/${encodeURIComponent(callId)}` as never);
+          return;
+        }
       }
       router.push('/connections' as never);
       return;

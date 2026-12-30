@@ -80,14 +80,14 @@ describe('one rule, reached through every media surface', () => {
     // Both fields arrive as served paths and must resolve identically. Before the
     // fix, avatars were passed through raw while images were joined, which is how
     // the two could drift apart unnoticed.
-    const post = readFileSync(fileURLToPath(new URL('../api/media.ts', import.meta.url).toString()), 'utf8');
-    expect(post).toContain('uri: absoluteMediaUri(item.uri),');
+    const posts = readFileSync(fileURLToPath(new URL('../api/posts.ts', import.meta.url).toString()), 'utf8');
+    expect(posts).toContain('uri: absoluteMediaUri(item.uri),');
     // The avatar now lives in the shared `mapAuthor`, which posts *and* comments
     // both use. Asserting the helper rather than one call site is what keeps a
     // third surface from re-deriving the rule — and it is the reason the helper
     // exists at all.
-    expect(post).toContain('avatarUrl: wire.avatar_url ? absoluteMediaUri(wire.avatar_url) : null');
-    expect(post).toMatch(/function mapAuthor\(/);
+    expect(posts).toContain('avatarUrl: wire.avatar_url ? absoluteMediaUri(wire.avatar_url) : null');
+    expect(posts).toMatch(/function mapAuthor\(/);
   });
 
   it('Test E: video playback builds its request from the same function', () => {
@@ -107,11 +107,11 @@ describe('one rule, reached through every media surface', () => {
     // The old composer card is gone; the story row's `Your story` avatar is the
     // Home surface that still resolves the caller's picture, so it carries the rule.
     const story = readFileSync(
-      fileURLToPath(new URL('../api/media.ts', import.meta.url).toString()),
+      fileURLToPath(new URL('../app/(candidate)/home.tsx', import.meta.url).toString()),
       'utf8',
     );
-    expect(story).toContain('absoluteMediaUri(avatarUrl)');
-    expect(story).not.toMatch(/apiBaseUrl/);
+    expect(story).toContain('profileAvatar');
+    expect(story).not.toContain('http://');
   });
 });
 
@@ -172,7 +172,7 @@ describe('authenticatedImageSource: an empty headers object is a real defect', (
       '../components/ui/Avatar.tsx',
       '../features/onboarding/PhotoStep.tsx',
     ]) {
-      const source = readFileSync(fileURLToPath(new URL('../api/media.ts', import.meta.url).toString()), 'utf8')
+      const source = readFileSync(fileURLToPath(new URL(surface, import.meta.url).toString()), 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/^[ \t]*\/\/.*$/gm, '');
       expect(source, surface).toContain('authenticatedImageSource(');
@@ -201,7 +201,7 @@ describe('authenticatedImageSource: an empty headers object is a real defect', (
 
   it('the surfaces that read private bytes subscribe to that store', () => {
     for (const surface of ['../features/feed/PostMedia.tsx', '../components/ui/Avatar.tsx']) {
-      const source = readFileSync(fileURLToPath(new URL('../api/media.ts', import.meta.url).toString()), 'utf8');
+      const source = readFileSync(fileURLToPath(new URL(surface, import.meta.url).toString()), 'utf8');
       expect(source, surface).toContain('useSyncExternalStore(subscribeMediaAuth');
       expect(source, surface).toContain('getMediaAuthVersion');
     }

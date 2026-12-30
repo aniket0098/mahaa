@@ -1,9 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 import type { UserSummary } from '@/types/onboarding';
 
 /**
@@ -37,8 +36,6 @@ export function ConnectionSeedRow({
   loading,
   error,
 }: ConnectionSeedRowProps) {
-  const router = useRouter();
-
   const open = () => {
     onStart(person.user_id);
   };

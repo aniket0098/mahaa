@@ -44,7 +44,16 @@ import {
 } from '@/features/people/usePeopleSearch';
 /* eslint-enable import/first */
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL('../people/usePeopleSearch.ts', import.meta.url).toString()), 'utf8');
+/**
+ * Read a source file relative to this test's directory.
+ *
+ * `rel` is honoured — this used to be hard-coded to `usePeopleSearch.ts`,
+ * which made every assertion about `DashboardHeader.tsx` and
+ * `PeopleSearchResults.tsx` compare `usePeopleSearch.ts` against itself and
+ * fail. The whole point of the file is to pin the *seams between* modules.
+ */
+const read = (rel: string) =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url).toString()), 'utf8');
 
 describe('stale responses cannot replace the current term', () => {
   it('each distinct term is cached under its own key, so answers cannot cross terms', () => {

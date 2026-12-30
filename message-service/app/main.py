@@ -56,7 +56,7 @@ async def reject_oversized_body(request: Request, call_next):  # noqa: ANN001, A
         if declared < 0 or declared > settings.max_body_bytes:
             request_id = request.headers.get(REQUEST_ID_HEADER)
             return JSONResponse(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
                 content=error_payload(
                     code=ErrorCode.VALIDATION_ERROR,
                     message="The request body is too large.",

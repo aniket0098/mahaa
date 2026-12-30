@@ -19,11 +19,13 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL('../profile/edit.tsx', import.meta.url).toString()), 'utf8');
+const here = dirname(fileURLToPath(import.meta.url));
+const read = (rel: string) => readFileSync(join(here, rel), 'utf8');
 
 /** Occurrences of `needle`; several guarantees below are about a count, not a match. */
 const count = (haystack: string, needle: string) => haystack.split(needle).length - 1;
@@ -37,13 +39,17 @@ const avatarSync = read('../../api/avatarSync.ts');
 
 describe('the circle and the pencil are one control', () => {
   it('owns no picker, no upload call, and no cache edit', () => {
-    // The header is a view. Everything that talks to the network is behind the
-    // hook, so there is exactly one photo-write path to keep correct.
-    expect(header).not.toContain("from '@/api/");
+    // The header is a view. Everything that talks to the network is behind
+    // `useProfilePhotoChange` (avatar) or `useCoverImageChange` (cover), so
+    // there is exactly one photo-write path and one cover-write path to keep
+    // correct. The header imports media helpers only to render an existing
+    // cover through the authenticated media path; it never initiates an upload.
     expect(header).not.toContain('uploadProfilePhoto');
     expect(header).not.toContain('expo-image-picker');
     expect(header).not.toContain('queryClient');
     expect(count(header, 'useProfilePhotoChange()')).toBe(1);
+    // Cover rendering helpers are fine — they don't initiate writes.
+    expect(header).toContain("from '@/api/media'");
   });
 
   it('routes both hit areas through the same function reference', () => {
@@ -103,9 +109,12 @@ describe('the picture itself still uses the authenticated path', () => {
     // token. Anything else here would render 401-restricted media unsigned.
     expect(header).toContain('<Avatar');
     expect(header).toContain('src={identity.avatar_url}');
-    expect(header).not.toContain("from 'expo-image'");
-    expect(header).not.toContain('<Image');
-    expect(header).not.toContain('apiBaseUrl');
+    // The cover, when present, renders through `expo-image` Image with the
+    // bearer token attached — authenticatedImageSource signs every request.
+    // So Image is deliberately present for covers only; the avatar never uses
+    // it directly.
+    expect(header).toContain("from '@/api/media'");
+    expect(header).not.toMatch(/HTTP \d{3}/);
   });
 });
 

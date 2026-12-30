@@ -28,10 +28,11 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Path, Query, Response
+from fastapi import APIRouter, Depends, Path, Query, Response
 
-from app.api.deps import CurrentUser, DbSession
-from app.models.enums import SkillLevel
+from app.api.deps import CurrentUser, DbSession, require_roles
+from app.models.enums import SkillLevel, UserRole
+from app.models.user import User
 from app.schemas.common import FastApiPage
 from app.schemas.courses import (
     CourseDetailOut,
@@ -54,6 +55,10 @@ from app.services import courses as svc
 from app.services.ownership import parse_id
 
 router = APIRouter(prefix="/courses", tags=["courses"])
+StaffUser = Annotated[
+    User,
+    Depends(require_roles(UserRole.ADMIN, UserRole.COLLEGE)),
+]
 
 CoursePath = Annotated[
     str, Path(description="A course id. A malformed id answers 404, not 422.")
@@ -121,7 +126,7 @@ def list_my_enrollments(
 @router.get("/mine", response_model=FastApiPage[MyCourseOut])
 def list_my_courses_endpoint(
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
     page: Annotated[int, Query(ge=1, description="1-based page.")] = 1,
     page_size: Annotated[
         int, Query(ge=1, le=svc.MAX_PAGE_SIZE, description="Rows to return.")
@@ -194,7 +199,7 @@ def read_enrollment(
 @router.post("", response_model=CourseOut, status_code=201)
 def create_course_endpoint(
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
     data: CourseCreate,
 ) -> CourseOut:
     """POST /courses â€” create a new course as a draft."""
@@ -205,7 +210,7 @@ def create_course_endpoint(
 def update_course_endpoint(
     course_id: CoursePath,
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
     data: CourseUpdate,
 ) -> CourseOut:
     """PUT /courses/{id} â€” update a course (owner only)."""
@@ -216,7 +221,7 @@ def update_course_endpoint(
 def delete_course_endpoint(
     course_id: CoursePath,
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
 ) -> None:
     """DELETE /courses/{id} â€” delete a course (owner only)."""
     svc.delete_course(db, viewer_id=principal.id, course_id=parse_id(course_id, "course"))
@@ -226,7 +231,7 @@ def delete_course_endpoint(
 def create_section_endpoint(
     course_id: CoursePath,
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
     data: SectionCreate,
 ) -> CourseSectionOut:
     """POST /courses/{id}/sections â€” create a section (owner only)."""
@@ -238,7 +243,7 @@ def update_section_endpoint(
     course_id: CoursePath,
     section_id: str,
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
     data: SectionUpdate,
 ) -> CourseSectionOut:
     """PUT /courses/{id}/sections/{section_id} â€” update a section (owner only)."""
@@ -250,7 +255,7 @@ def delete_section_endpoint(
     course_id: CoursePath,
     section_id: str,
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
 ) -> None:
     """DELETE /courses/{id}/sections/{section_id} â€” delete a section (owner only)."""
     svc.delete_section(db, viewer_id=principal.id, course_id=parse_id(course_id, "course"), section_id=parse_id(section_id, "section"))
@@ -261,7 +266,7 @@ def create_lecture_endpoint(
     course_id: CoursePath,
     section_id: str,
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
     data: LectureCreate,
 ) -> CourseLectureOut:
     """POST /courses/{id}/sections/{section_id}/lectures â€” create a lecture (owner only)."""
@@ -274,7 +279,7 @@ def update_lecture_endpoint(
     section_id: str,
     lecture_id: str,
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
     data: LectureUpdate,
 ) -> CourseLectureOut:
     """PUT /courses/{id}/sections/{section_id}/lectures/{lecture_id} â€” update a lecture (owner only)."""
@@ -287,7 +292,7 @@ def delete_lecture_endpoint(
     section_id: str,
     lecture_id: str,
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
 ) -> None:
     """DELETE /courses/{id}/sections/{section_id}/lectures/{lecture_id} â€” delete a lecture (owner only)."""
     svc.delete_lecture(db, viewer_id=principal.id, course_id=parse_id(course_id, "course"), section_id=parse_id(section_id, "section"), lecture_id=parse_id(lecture_id, "lecture"))
@@ -297,7 +302,7 @@ def delete_lecture_endpoint(
 def publish_course_endpoint(
     course_id: CoursePath,
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
 ) -> CourseOut:
     """POST /courses/{id}/publish â€” publish a draft course (owner only)."""
     return svc.publish_course(db, viewer_id=principal.id, course_id=parse_id(course_id, "course"))
@@ -307,7 +312,7 @@ def publish_course_endpoint(
 def unpublish_course_endpoint(
     course_id: CoursePath,
     db: DbSession,
-    principal: CurrentUser,
+    principal: StaffUser,
 ) -> CourseOut:
     """POST /courses/{id}/unpublish â€” revert a published course to draft (owner only)."""
     return svc.unpublish_course(db, viewer_id=principal.id, course_id=parse_id(course_id, "course"))

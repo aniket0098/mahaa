@@ -50,18 +50,20 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError, ErrorCode, error_detail
 from app.core.wire import wire_datetime
-from app.models.enums import StoryPublisherKind, StoryStatus
+from app.models.enums import StoryPublisherKind, StoryStatus, UserRole
 from app.models.media import MediaAsset
 from app.models.stories import Story, StoryView
 from app.models.user import User
 from app.realtime import content_events
 from app.schemas.common import FastApiPage, build_fastapi_page
 from app.schemas.stories import (
+    DEFAULT_TTL_HOURS,
     StoryCreate,
     StoryMediaOut,
     StoryOpportunityOut,
     StoryOut,
     StoryPublisherOut,
+    StoryViewerOut,
     StoryViewOut,
 )
 from app.services.ownership import parse_id
@@ -315,6 +317,99 @@ def list_stories(
     )
 
 
+def list_mine(
+    session: Session, owner: User, *, page: int, page_size: int
+) -> FastApiPage[StoryOut]:
+    """Owner inventory: active or explicitly archived; expired stories stay out."""
+    active_or_archived = (
+        (Story.status == StoryStatus.ARCHIVED)
+        | ((Story.status == StoryStatus.PUBLISHED) & (Story.expires_at > func.now()))
+    )
+    base = select(Story).where(
+        Story.author_id == owner.id,
+        active_or_archived,
+    )
+    total = session.scalar(
+        select(func.count()).select_from(Story).where(
+            Story.author_id == owner.id,
+            active_or_archived,
+        )
+    )
+    rows = session.scalars(
+        base.order_by(Story.created_at.desc(), Story.id.desc())
+        .limit(page_size)
+        .offset((page - 1) * page_size)
+    ).all()
+    seen = _viewed_ids(session, owner, [story.id for story in rows])
+    return build_fastapi_page(
+        [
+            _to_out(story, _publisher_out(story), story.id in seen, owner)
+            for story in rows
+        ],
+        total or 0,
+        page,
+        page_size,
+    )
+
+
+def _owned_story(session: Session, owner: User, raw_id: str) -> Story:
+    story_id = parse_id(raw_id, "story")
+    story = session.get(Story, story_id)
+    if story is None or story.author_id != owner.id:
+        raise _not_found()
+    return story
+
+
+def archive_story(session: Session, owner: User, raw_id: str) -> StoryOut:
+    story = _owned_story(session, owner, raw_id)
+    story.status = StoryStatus.ARCHIVED
+    session.commit()
+    session.refresh(story)
+    seen = _viewed_ids(session, owner, [story.id])
+    return _to_out(story, _publisher_out(story), story.id in seen, owner)
+
+
+def restore_story(session: Session, owner: User, raw_id: str) -> StoryOut:
+    story = _owned_story(session, owner, raw_id)
+    if story.status != StoryStatus.ARCHIVED:
+        raise ApiError(
+            status.HTTP_409_CONFLICT,
+            ErrorCode.CONFLICT,
+            "Only archived stories can be restored.",
+        )
+    story.status = StoryStatus.PUBLISHED
+    story.expires_at = datetime.now(UTC) + timedelta(hours=DEFAULT_TTL_HOURS)
+    session.commit()
+    session.refresh(story)
+    seen = _viewed_ids(session, owner, [story.id])
+    return _to_out(story, _publisher_out(story), story.id in seen, owner)
+
+
+def list_viewers(
+    session: Session, owner: User, raw_id: str
+) -> list[StoryViewerOut]:
+    story = _owned_story(session, owner, raw_id)
+    views = session.scalars(
+        select(StoryView)
+        .where(
+            StoryView.story_id == story.id,
+            StoryView.viewer_id != owner.id,
+        )
+        .order_by(StoryView.viewed_at.desc())
+    ).all()
+    from app.services import media as media_service
+
+    return [
+        StoryViewerOut(
+            public_id=view.viewer.public_id,
+            name=view.viewer.name,
+            avatar_url=media_service.avatar_url_for(view.viewer, session),
+            viewed_at=view.viewed_at,
+        )
+        for view in views
+    ]
+
+
 def get_story(session: Session, viewer: User, raw_id: str) -> StoryOut:
     """``GET /stories/{id}`` — §10.1's "single story for the viewer".
 
@@ -364,6 +459,13 @@ def create_story(session: Session, principal: User, payload: StoryCreate) -> Sto
     The commit is last, so a rejected media reference or an unsupported publisher
     leaves no partial row behind.
     """
+    if principal.role not in (UserRole.ADMIN, UserRole.COLLEGE):
+        raise ApiError(
+            status.HTTP_403_FORBIDDEN,
+            ErrorCode.FORBIDDEN,
+            "Only platform or college publishers can create stories.",
+        )
+
     if payload.publisher_kind is not StoryPublisherKind.PLATFORM:
         raise ApiError(
             status.HTTP_422_UNPROCESSABLE_CONTENT,

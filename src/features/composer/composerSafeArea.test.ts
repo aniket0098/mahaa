@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL('../../app/(candidate)/composerModel.ts', import.meta.url).toString()), 'utf8');
+const read = (rel: string) =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url).toString()), 'utf8');
 
 describe('Publish clears the Android status bar on every create screen', () => {
   const post = read('../../app/(candidate)/add-post.tsx');

@@ -211,6 +211,33 @@ function PrivacyForm({
           onChange={(value) => set({ show_phone: value })}
         />
       </Card>
+      <Card style={styles.card}>
+        <SectionHeader title="Realtime communication" />
+        <SwitchRow
+          label="Read receipts"
+          hint="Let people in your conversations see that you read their messages."
+          value={draft.read_receipts_enabled}
+          onChange={(value) => set({ read_receipts_enabled: value })}
+        />
+        <SwitchRow
+          label="Online status"
+          hint="Let people who share a conversation with you see when you are online."
+          value={draft.presence_visible}
+          onChange={(value) => set({ presence_visible: value })}
+        />
+        <SwitchRow
+          label="Typing indicators"
+          hint="Let people in a conversation see when you are typing."
+          value={draft.typing_visible}
+          onChange={(value) => set({ typing_visible: value })}
+        />
+        <SwitchRow
+          label="Last seen"
+          hint="Share the time your app most recently observed you connected."
+          value={draft.last_seen_visible}
+          onChange={(value) => set({ last_seen_visible: value })}
+        />
+      </Card>
       <Button label="Save privacy settings" fullWidth loading={saving} onPress={onSave} />
     </>
   );

@@ -34,18 +34,30 @@ import type { UserSummary } from '@/types/onboarding';
 export interface PeopleSearchResultsProps {
   people: readonly UserSummary[];
   selfPublicId: string | null;
+  /**
+   * Called with the tapped person immediately before navigating to their
+   * profile. Optional, because a caller that only renders results — a search
+   * screen with no history — has nothing to record. When supplied it must be
+   * stable (`useCallback`): each row is memoised, and a new function per render
+   * would repaint the whole list on every keystroke.
+   */
+  onOpenPerson?: (person: UserSummary) => void;
 }
 
 interface SuggestionRowProps {
   person: UserSummary;
   selfPublicId: string | null;
+  onOpenPerson?: (person: UserSummary) => void;
 }
 
-function SuggestionRow({ person, selfPublicId }: SuggestionRowProps) {
+function SuggestionRow({ person, selfPublicId, onOpenPerson }: SuggestionRowProps) {
   const router = useRouter();
   const connection = usePersonConnection(person.public_id, selfPublicId);
 
   const openProfile = () => {
+    // Record before navigating: a tap that opens a profile is a completed
+    // search, and the history must hold the term before the push takes focus.
+    onOpenPerson?.(person);
     router.push(`/user/${encodeURIComponent(person.public_id)}` as never);
   };
 
@@ -109,13 +121,22 @@ function SuggestionRow({ person, selfPublicId }: SuggestionRowProps) {
 /** One render per person for the lifetime of the list, so typing does not repaint every row. */
 const MemoizedRow = memo(SuggestionRow);
 
-export function PeopleSearchResults({ people, selfPublicId }: PeopleSearchResultsProps) {
+export function PeopleSearchResults({
+  people,
+  selfPublicId,
+  onOpenPerson,
+}: PeopleSearchResultsProps) {
   if (people.length === 0) return null;
 
   return (
     <View style={styles.list} accessibilityRole="list">
       {people.map((person) => (
-        <MemoizedRow key={person.public_id} person={person} selfPublicId={selfPublicId} />
+        <MemoizedRow
+          key={person.public_id}
+          person={person}
+          selfPublicId={selfPublicId}
+          onOpenPerson={onOpenPerson}
+        />
       ))}
     </View>
   );

@@ -31,13 +31,16 @@ from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
     admin_lectures,
+    award,
     auth,
     calls,
     companies,
     connections,
     courses,
+    cover_image,
     health,
     institutions,
+    language,
     lectures,
     lecture_engagement,
     lecture_media,
@@ -53,7 +56,7 @@ from app.api.v1.endpoints import (
     uploads,
     users,
     saved,
-    applications,
+    application,
 )
 from app.api.v1.ws import router as ws_router
 
@@ -65,8 +68,11 @@ api_router.include_router(uploads.router)
 api_router.include_router(lecture_media.router)
 api_router.include_router(auth.router)
 api_router.include_router(users.router)
-api_router.include_router(applications.router)
+api_router.include_router(application.router)
 api_router.include_router(profile.router)
+api_router.include_router(cover_image.router)
+api_router.include_router(award.router)
+api_router.include_router(language.router)
 api_router.include_router(connections.router)
 api_router.include_router(messaging.router)
 api_router.include_router(notifications.router)
