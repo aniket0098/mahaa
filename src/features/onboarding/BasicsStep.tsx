@@ -37,9 +37,10 @@ export interface BasicsStepProps {
   busy: boolean;
   canGoBack: boolean;
   onBack: () => void;
+  onSkip: () => void;
 }
 
-export function BasicsStep({ identity, onNext, busy, canGoBack, onBack }: BasicsStepProps) {
+export function BasicsStep({ identity, onNext, busy, canGoBack, onBack, onSkip }: BasicsStepProps) {
   const [headline, setHeadline] = useState(identity.headline ?? '');
   const [location, setLocation] = useState(identity.location ?? '');
   const [summary, setSummary] = useState(identity.summary ?? '');
@@ -74,7 +75,9 @@ export function BasicsStep({ identity, onNext, busy, canGoBack, onBack }: Basics
       ready={ready}
       busy={busy || save.isPending}
       canGoBack={canGoBack}
-      onBack={onBack}>
+      onBack={onBack}
+      onSkip={onSkip}
+      skipLabel="Skip profile setup">
       {save.isError ? (
         <StatusBanner
           title="That did not save"

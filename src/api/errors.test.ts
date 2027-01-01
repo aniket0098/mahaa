@@ -121,6 +121,16 @@ describe('ApiError.isConflict', () => {
     expect(error.fieldError('email')).toBe('This email is already registered.');
   });
 
+  it('keeps a body-level duplicate conflict recognizable without field details', () => {
+    const error = new ApiError({
+      message: 'An account already exists with this email. Sign in instead.',
+      status: 409,
+      code: API_ERROR_CODES.conflict,
+    });
+    expect(error.isConflict).toBe(true);
+    expect(fieldErrors(error)).toEqual({});
+  });
+
   it('does not confuse a 409 with a 401 or a 422', () => {
     // A 401 must never be treated as "just try signing in instead" — that would
     // hide a session problem behind a duplicate-account message.

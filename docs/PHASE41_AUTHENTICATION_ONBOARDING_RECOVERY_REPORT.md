@@ -20,6 +20,7 @@
 - No signup route or payload mismatch was found: the mobile client matches the registered `POST /auth/signup` contract. Live `POST /auth/signup` returned HTTP 500 for fresh synthetic candidate registrations even though health and database readiness both returned 200. The unexpected-error response carried request ID `-`, and the exact server exception is still unknown.
 - The backend reset its request-ID context before the outer unexpected-error handler ran. That made production errors impossible to correlate by the ID shown in the response; this has now been fixed locally.
 - Candidate Basic profile and About You were both marked required, so the server sent returning candidates with empty profile fields back to onboarding. Both are now optional in the client and server step tables; candidate state is completed even when those fields are empty. Employer company and college institution/program gates are unchanged.
+- The signup screen redirects any already-authenticated session through `/boot` before it can submit signup. Boot then followed the server's incomplete candidate state to Basic profile, which explains why reusing an account appeared to create an account and opened onboarding. Separately, the duplicate-email 409 has no field-level details, but the UI required an email field error before showing its duplicate-account message; it therefore fell back to the generic banner.
 
 ## 3. Repository findings
 
@@ -47,6 +48,7 @@
 - Login, signup, and onboarding request-error banners now show a valid server reference ID when one is available, so a user can report an actionable failure instead of only the generic sentence.
 - Onboarding form fields now scroll inside a bounded area while Back/Skip/Continue stay in a visible footer. Keyboard avoidance is configured for both Android and iOS.
 - Candidate onboarding profile details are optional, so login resolves to candidate Home without opening Basic profile or About You.
+- Basic profile now offers “Skip profile setup”; the action rechecks the server onboarding state before routing to Home. Signup recognizes the server's body-level duplicate-email 409 even when it has no email field detail and offers “Sign in instead.”
 - Existing candidate, employer, and college role trees remain distinct.
 
 ## 6. Database changes
@@ -89,7 +91,7 @@ The role guard distinguishes loading, completed, incomplete, and unavailable onb
 
 - `npm run typecheck` — passed.
 - `npm run lint` — passed with no warnings.
-- `npm test` — 87 test files passed, 2 skipped; 1,365 tests passed, 59 skipped (1,424 total).
+- `npm test` — 87 test files passed, 2 skipped; 1,366 tests passed, 59 skipped (1,425 total).
 - `npx expo-doctor` — passed 21/21 checks during this work.
 - `npx expo export --platform android --clear` — Android bundle completed with the workspace `.env` configuration.
 - A separate Android export with the EAS production API URL explicitly set also passed. The generated bundle contains `https://mahaa-backend-docker.onrender.com/api/v1` and does not contain the local API URL. This verifies build-time URL selection, not live API reachability.
@@ -100,7 +102,7 @@ The role guard distinguishes loading, completed, incomplete, and unavailable onb
 - `python -m compileall -q app` — passed.
 - `python -m pytest tests/test_onboarding_state_unit.py -q` — 3 passed.
 - `python -m pytest tests/test_health.py::test_unexpected_error_preserves_request_id_for_support -q` — 1 passed.
-- `python -m pytest tests/test_onboarding_state_unit.py -q` — 4 passed, including a candidate with an empty profile.
+- `python -m pytest tests/test_onboarding_state_unit.py tests/test_health.py::test_unexpected_error_preserves_request_id_for_support -q` — 5 passed, including a candidate with an empty profile and request-ID preservation.
 - `python -m pytest tests/test_p3_onboarding.py -q -rs` — 17 skipped because `TEST_DATABASE_URL` is not configured.
 - `python -m pytest tests/test_p3_onboarding.py -q -rs` — 17 skipped because `TEST_DATABASE_URL` is not configured.
 - The full backend run collected 1,532 items but stalled at `tests/test_docs_exposure.py::test_production_serves_none_of_the_documentation_routes`. A focused rerun of that file stalled at the same first test, so both runs were interrupted; no full-suite result is claimed.

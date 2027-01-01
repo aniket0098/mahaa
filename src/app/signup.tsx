@@ -45,10 +45,9 @@ export default function SignupScreen() {
   const errors = useMemo(() => fieldErrors(error), [error]);
   const passwordState = evaluatePassword(password);
 
-  // A duplicate email is a 409, not a validation error: the server is telling us
-  // the account already exists. The remedy is to sign in, so the screen offers
-  // that instead of leaving the person on a form that cannot succeed.
-  const duplicateEmail = error?.isConflict === true && Boolean(errors.email);
+  // The duplicate-email response is a body-level 409 and intentionally has no
+  // field detail. Detect it from the status/code, not from an email field error.
+  const duplicateEmail = error?.isConflict === true;
 
   // A 422 is only "handled" if its messages reach the screen. Field details
   // render inline; anything the form has no input for (a body-level

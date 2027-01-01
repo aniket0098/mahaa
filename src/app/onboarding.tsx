@@ -116,18 +116,29 @@ export default function OnboardingScreen() {
    * back to this screen. A navigate-then-bounce is worse than a clear refusal.
    */
   const handleFinish = useCallback(async () => {
-    const fresh = await queryClient.fetchQuery({
-      queryKey: queryKeys.onboarding,
-      queryFn: fetchOnboardingState,
-      staleTime: 0,
-    });
-    if (fresh.state !== 'completed') {
+    setFatal(null);
+    try {
+      const fresh = await queryClient.fetchQuery({
+        queryKey: queryKeys.onboarding,
+        queryFn: fetchOnboardingState,
+        staleTime: 0,
+      });
+      if (fresh.state !== 'completed') {
+        setFatal(
+          'Some required steps are still outstanding. Use the dots above to go back to them.',
+        );
+        return;
+      }
+      router.replace(homePathForRole(role ?? 'candidate') as never);
+    } catch (error) {
       setFatal(
-        'Some required steps are still outstanding. Use the dots above to go back to them.',
+        error instanceof ApiError
+          ? apiErrorDescription(error)
+          : error instanceof Error
+            ? error.message
+            : 'Your progress could not be confirmed. Check your connection and try again.',
       );
-      return;
     }
-    router.replace(homePathForRole(role ?? 'candidate') as never);
   }, [queryClient, role, router]);
 
   /**

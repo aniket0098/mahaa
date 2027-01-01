@@ -39,13 +39,13 @@ export interface StepProps {
   busy: boolean;
   canGoBack: boolean;
   onBack: () => void;
+  /** The host's finish handler, so only the host can leave the wizard. */
+  onFinish: () => void | Promise<void>;
 }
 
 export interface OnboardingStepViewProps extends StepProps {
   stepKey: string;
   role: string | undefined;
-  /** The host's finish handler, so only the host can leave the wizard. */
-  onFinish: () => void | Promise<void>;
 }
 
 export function OnboardingStepView(props: OnboardingStepViewProps) {
@@ -87,7 +87,7 @@ export function OnboardingStepView(props: OnboardingStepViewProps) {
   }
 }
 
-function BasicsView({ onNext, busy, canGoBack, onBack }: StepProps) {
+function BasicsView({ onNext, busy, canGoBack, onBack, onFinish }: StepProps) {
   const profile = useQuery({ queryKey: queryKeys.profile, queryFn: fetchProfile });
   if (profile.isLoading) return <Skeleton height={160} />;
   const identity = profile.data?.identity;
@@ -110,6 +110,7 @@ function BasicsView({ onNext, busy, canGoBack, onBack }: StepProps) {
       busy={busy}
       canGoBack={canGoBack}
       onBack={onBack}
+      onSkip={() => void onFinish()}
     />
   );
 }
