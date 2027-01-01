@@ -1,7 +1,7 @@
 """Phase 38E + 38G — group conversations and realtime reliability.
 
 Revision ID: 005_phase_38eg_groups_realtime
-Revises: 004_phase_38cd_advanced_messaging
+Revises: 004_phase_38cd_messaging
 Create Date: 2026-12-30 00:00:00.000000
 
 Every change is **additive and nullable or defaulted**, so existing rows and the
@@ -31,7 +31,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = "005_phase_38eg_groups_realtime"
-down_revision = "004_phase_38cd_advanced_messaging"
+down_revision = "004_phase_38cd_messaging"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

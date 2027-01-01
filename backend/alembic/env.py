@@ -29,6 +29,9 @@ from app.db.base import Base  # noqa: E402
 
 config = context.config
 
+# Alembic's default version table stores revision IDs in VARCHAR(32).
+# Keep every `revision` value within that limit so deployed upgrades can advance.
+
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 

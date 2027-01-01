@@ -1,6 +1,6 @@
 """Phase 38C/38D — advanced messaging: reactions, replies, forwards, pins, search.
 
-Revision ID: 004_phase_38cd_advanced_messaging
+Revision ID: 004_phase_38cd_messaging
 Revises: 003_phase_37d_profile_ecosystem
 Create Date: 2026-12-30 00:00:00.000000
 
@@ -38,7 +38,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision = "004_phase_38cd_advanced_messaging"
+revision = "004_phase_38cd_messaging"
 down_revision = "003_phase_37d_profile_ecosystem"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
@@ -109,7 +109,7 @@ def upgrade() -> None:
             "emoji",
             name="uq_message_reactions_message_id_user_id_emoji",
         ),
-        sa.Comment("One emoji one member placed on one message (Phase 38D)."),
+        comment="One emoji one member placed on one message (Phase 38D).",
     )
     op.create_index(
         "ix_message_reactions_message_id",
@@ -160,7 +160,7 @@ def upgrade() -> None:
             "message_id",
             name="uq_pinned_messages_conversation_id_message_id",
         ),
-        sa.Comment("A message pinned in a conversation (Phase 38D)."),
+        comment="A message pinned in a conversation (Phase 38D).",
     )
     op.create_index(
         "ix_pinned_messages_conversation_id_pinned_at",

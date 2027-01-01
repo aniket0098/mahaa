@@ -201,7 +201,7 @@ All are `CandidateUser` (candidate-only) and self-only; none accepts a user id.
 ## 7. Database changes
 
 New tables (migration `003_phase_37d_profile_ecosystem`, revises
-`002_phase_36c_application_lifecycle`):
+`002_phase_36c_lifecycle`):
 
 - `user_cover_images` — `user_id` PK+FK → `users` CASCADE; `cover_media_id` FK →
   `media_assets` SET NULL.

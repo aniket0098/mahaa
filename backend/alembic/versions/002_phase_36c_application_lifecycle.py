@@ -1,6 +1,6 @@
 """Phase 36C: application lifecycle — history, notification types
 
-Revision ID: 002_phase_36c_application_lifecycle
+Revision ID: 002_phase_36c_lifecycle
 Revises: 001_phase_36_applications
 Create Date: 2026-12-24 00:00:00.000000
 
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from app.models.enums import pg_enum, ApplicationStatus, NotificationType
 
 # revision identifiers, used by Alembic.
-revision = "002_phase_36c_application_lifecycle"
+revision = "002_phase_36c_lifecycle"
 down_revision = "001_phase_36_applications"
 branch_labels = None
 depends_on = None

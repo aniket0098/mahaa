@@ -1,7 +1,7 @@
 """Phase 37D: profile ecosystem — cover images, awards, languages
 
 Revision ID: 003_phase_37d_profile_ecosystem
-Revises: 002_phase_36c_application_lifecycle
+Revises: 002_phase_36c_lifecycle
 Create Date: 2026-12-29 00:00:00.000000
 
 """
@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = "003_phase_37d_profile_ecosystem"
-down_revision = "002_phase_36c_application_lifecycle"
+down_revision = "002_phase_36c_lifecycle"
 branch_labels = None
 depends_on = None
 
@@ -56,7 +56,7 @@ def upgrade() -> None:
             ondelete="SET NULL",
         ),
         sa.PrimaryKeyConstraint("user_id", name="user_cover_images_pkey"),
-        sa.Comment("One cover image per account. user_id is both PK and FK."),
+        comment="One cover image per account. user_id is both PK and FK.",
     )
 
     op.create_table(
@@ -130,7 +130,7 @@ def upgrade() -> None:
             name="user_awards_award_date_not_in_future",
         ),
         sa.PrimaryKeyConstraint("id", name="user_awards_pkey"),
-        sa.Comment("Academic and professional honours received by one user."),
+        comment="Academic and professional honours received by one user.",
     )
     op.create_index(
         "ix_user_awards_user_id", "user_awards", ["user_id"], unique=False
@@ -175,7 +175,7 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name="user_languages_pkey"),
-        sa.Comment("Languages a user speaks, with proficiency and native flag."),
+        comment="Languages a user speaks, with proficiency and native flag.",
     )
     op.create_index(
         "ix_user_languages_user_id", "user_languages", ["user_id"], unique=False

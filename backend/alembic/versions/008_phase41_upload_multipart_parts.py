@@ -1,6 +1,6 @@
 """Persist multipart upload provider ids and completed part metadata.
 
-Revision ID: 008_phase41_upload_multipart_parts
+Revision ID: 008_phase41_multipart_parts
 Revises: 007_phase41_migration_merge
 """
 
@@ -11,7 +11,7 @@ from sqlalchemy.dialects import postgresql
 
 from alembic import op
 
-revision = "008_phase41_upload_multipart_parts"
+revision = "008_phase41_multipart_parts"
 down_revision = "007_phase41_migration_merge"
 branch_labels = None
 depends_on = None
