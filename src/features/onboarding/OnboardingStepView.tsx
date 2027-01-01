@@ -16,7 +16,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { fetchMyCompanies, requestVerification } from '@/api/company';
-import { ApiError } from '@/api/errors';
+import { ApiError, apiErrorDescription } from '@/api/errors';
 import { fetchMyInstitutions, requestInstitutionVerification } from '@/api/institutions';
 import { fetchProfile } from '@/api/profile';
 import { queryKeys } from '@/api/queryKeys';
@@ -96,8 +96,7 @@ function BasicsView({ onNext, busy, canGoBack, onBack }: StepProps) {
       <StatusBanner
         title="Your profile could not be loaded"
         description={
-          profile.error instanceof ApiError
-            ? profile.error.message
+          profile.error instanceof ApiError ? apiErrorDescription(profile.error)
             : 'Your session is still active. Check your connection and try again.'
         }
         onRetry={() => void profile.refetch()}
@@ -127,8 +126,7 @@ function ProgramsView({ onNext, busy, canGoBack, onBack }: StepProps) {
       <StatusBanner
         title="Your institution could not be loaded"
         description={
-          institutions.error instanceof ApiError
-            ? institutions.error.message
+          institutions.error instanceof ApiError ? apiErrorDescription(institutions.error)
             : 'Your session is still active. Check your connection and try again.'
         }
         onRetry={() => void institutions.refetch()}
@@ -141,8 +139,7 @@ function ProgramsView({ onNext, busy, canGoBack, onBack }: StepProps) {
         <StatusBanner
           title="Your institution could not be refreshed"
           description={
-            institutions.error instanceof ApiError
-              ? institutions.error.message
+            institutions.error instanceof ApiError ? apiErrorDescription(institutions.error)
               : 'Your saved institution is still available. Try refreshing again.'
           }
           onRetry={() => void institutions.refetch()}

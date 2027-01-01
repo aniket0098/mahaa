@@ -20,7 +20,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pressable, View } from 'react-native';
 
 import { createCompany, fetchMyCompanies, updateCompany } from '@/api/company';
-import { ApiError, fieldErrors } from '@/api/errors';
+import { ApiError, apiErrorDescription, fieldErrors } from '@/api/errors';
 import { queryKeys } from '@/api/queryKeys';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
@@ -103,14 +103,14 @@ export function CompanyStep({ onNext, busy, canGoBack, onBack }: CompanyStepProp
       {mine.isError ? (
         <StatusBanner
           title="Your companies did not load"
-          description={mine.error instanceof ApiError ? mine.error.message : 'Please try again.'}
+          description={mine.error instanceof ApiError ? apiErrorDescription(mine.error) : 'Please try again.'}
           onRetry={() => void mine.refetch()}
         />
       ) : null}
       {save.isError ? (
         <StatusBanner
           title="That company did not save"
-          description={save.error instanceof ApiError ? save.error.message : 'Please try again.'}
+          description={save.error instanceof ApiError ? apiErrorDescription(save.error) : 'Please try again.'}
           onRetry={() => save.mutate()}
         />
       ) : null}

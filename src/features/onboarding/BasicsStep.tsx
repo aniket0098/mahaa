@@ -1,9 +1,8 @@
 /**
  * Candidate step 1 — the basic profile.
  *
- * A required step, so it offers no Skip: headline, location, and bio are the
- * approved mandatory fields, and a way past them would leave the server refusing
- * to complete the flow with nothing on screen to explain why.
+ * This profile section is optional for entry to Home. Its fields are required
+ * only when somebody chooses to save them from the profile setup screen.
  *
  * Career interests sit on this screen because they are part of the same profile
  * identity, and they are explicitly optional — the step does not read their
@@ -14,7 +13,7 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Pressable, View } from 'react-native';
 
-import { ApiError, fieldErrors } from '@/api/errors';
+import { ApiError, apiErrorDescription, fieldErrors } from '@/api/errors';
 import { updateIdentity } from '@/api/profile';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -79,7 +78,7 @@ export function BasicsStep({ identity, onNext, busy, canGoBack, onBack }: Basics
       {save.isError ? (
         <StatusBanner
           title="That did not save"
-          description={save.error instanceof ApiError ? save.error.message : 'Please try again.'}
+          description={save.error instanceof ApiError ? apiErrorDescription(save.error) : 'Please try again.'}
           onRetry={() => save.mutate()}
         />
       ) : null}

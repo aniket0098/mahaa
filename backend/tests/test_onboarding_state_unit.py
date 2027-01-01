@@ -25,6 +25,17 @@ def test_candidate_optional_profile_fields_do_not_hold_home() -> None:
     assert state.next_step is None
 
 
+def test_candidate_can_open_home_with_an_empty_profile() -> None:
+    state = build_state(
+        SimpleNamespace(role=UserRole.CANDIDATE),
+        ProfileCounts(),
+    )
+
+    assert state.state is OnboardingState.COMPLETED
+    assert state.next_step is None
+    assert all(not step.required for step in state.steps)
+
+
 def test_employer_with_a_real_company_can_finish_without_optional_profile_data() -> None:
     state = build_state(
         SimpleNamespace(role=UserRole.EMPLOYER),

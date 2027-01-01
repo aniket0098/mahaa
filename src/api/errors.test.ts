@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { API_ERROR_CODES, ApiError, fieldErrors, isApiErrorEnvelope } from '@/api/errors';
+import {
+  API_ERROR_CODES,
+  ApiError,
+  apiErrorDescription,
+  fieldErrors,
+  isApiErrorEnvelope,
+} from '@/api/errors';
 
 describe('isApiErrorEnvelope', () => {
   it('accepts the backend error envelope', () => {
@@ -19,6 +25,18 @@ describe('isApiErrorEnvelope', () => {
 });
 
 describe('ApiError', () => {
+  it('shows a usable request reference when the server provides one', () => {
+    expect(
+      apiErrorDescription(new ApiError({ message: 'The request failed.', requestId: 'req-123' })),
+    ).toBe('The request failed. Reference ID: req-123');
+  });
+
+  it('omits the placeholder request reference', () => {
+    expect(
+      apiErrorDescription(new ApiError({ message: 'The request failed.', requestId: '-' })),
+    ).toBe('The request failed.');
+  });
+
   it('classifies status codes the way the feature code expects', () => {
     expect(new ApiError({ message: 'x', status: 401 }).isUnauthenticated).toBe(true);
     expect(new ApiError({ message: 'x', status: 403 }).isForbidden).toBe(true);

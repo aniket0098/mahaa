@@ -16,7 +16,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { View } from 'react-native';
 
-import { ApiError } from '@/api/errors';
+import { ApiError, apiErrorDescription } from '@/api/errors';
 import { fetchOnboardingState } from '@/api/onboarding';
 import { queryKeys } from '@/api/queryKeys';
 import { AppText } from '@/components/ui/AppText';
@@ -70,7 +70,7 @@ export function ReviewStep({ onNext, busy, canGoBack, onBack, onFinish }: Review
       {state.isError ? (
         <StatusBanner
           title="Your progress could not be checked"
-          description={state.error instanceof ApiError ? state.error.message : 'Please try again.'}
+          description={state.error instanceof ApiError ? apiErrorDescription(state.error) : 'Please try again.'}
           onRetry={() => void state.refetch()}
         />
       ) : null}

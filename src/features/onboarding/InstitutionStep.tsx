@@ -14,7 +14,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { ApiError, fieldErrors } from '@/api/errors';
+import { ApiError, apiErrorDescription, fieldErrors } from '@/api/errors';
 import { createInstitution, fetchMyInstitutions, updateInstitution } from '@/api/institutions';
 import { queryKeys } from '@/api/queryKeys';
 import { AppText } from '@/components/ui/AppText';
@@ -79,14 +79,14 @@ export function InstitutionStep({ onNext, busy, canGoBack, onBack }: Institution
       {mine.isError ? (
         <StatusBanner
           title="Your institution did not load"
-          description={mine.error instanceof ApiError ? mine.error.message : 'Please try again.'}
+          description={mine.error instanceof ApiError ? apiErrorDescription(mine.error) : 'Please try again.'}
           onRetry={() => void mine.refetch()}
         />
       ) : null}
       {save.isError ? (
         <StatusBanner
           title="That institution did not save"
-          description={save.error instanceof ApiError ? save.error.message : 'Please try again.'}
+          description={save.error instanceof ApiError ? apiErrorDescription(save.error) : 'Please try again.'}
           onRetry={() => save.mutate()}
         />
       ) : null}

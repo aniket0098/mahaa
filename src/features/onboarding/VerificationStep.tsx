@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { View } from 'react-native';
 
-import { ApiError } from '@/api/errors';
+import { ApiError, apiErrorDescription } from '@/api/errors';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -115,7 +115,7 @@ export function VerificationStep({
       {request.isError ? (
         <StatusBanner
           title="That request did not go through"
-          description={request.error instanceof ApiError ? request.error.message : 'Please try again.'}
+          description={request.error instanceof ApiError ? apiErrorDescription(request.error) : 'Please try again.'}
           onRetry={() => request.mutate()}
         />
       ) : null}

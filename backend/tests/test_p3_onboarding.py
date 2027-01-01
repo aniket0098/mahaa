@@ -20,8 +20,8 @@ CANDIDATE_KEYS = [
     "review",
 ]
 
-#: The steps that gate completion for a candidate, in the client's order.
-CANDIDATE_REQUIRED = ["basics", "about"]
+#: Candidate profile setup never gates entry to Home.
+CANDIDATE_REQUIRED: list[str] = []
 
 
 def _state(api_client, account) -> dict:
@@ -65,13 +65,14 @@ def test_every_role_may_read_its_own_state(api_client, candidate, employer) -> N
     assert _state(api_client, employer)["role"] == "employer"
 
 
-def test_a_new_candidate_reports_not_started(api_client, candidate) -> None:
+def test_a_new_candidate_can_enter_home_without_profile_details(api_client, candidate) -> None:
     body = _state(api_client, candidate)
 
-    assert body["state"] == "not_started"
-    assert body["next_step"] == "basics"
+    assert body["state"] == "completed"
+    assert body["next_step"] is None
     assert [step["key"] for step in body["steps"]] == CANDIDATE_KEYS
-    # Nothing has been written, so no step except the inert review is done.
+    assert all(step["required"] is False for step in body["steps"])
+    # Nothing has been written, so no profile section except review is done.
     done = [step["key"] for step in body["steps"] if step["complete"]]
     assert done == ["review"]
 
@@ -116,10 +117,10 @@ def test_the_review_step_is_never_a_gate(api_client, candidate) -> None:
 # --- derived, not stored -----------------------------------------------------
 
 
-def test_writing_to_the_profile_moves_the_state(api_client, candidate) -> None:
-    """The only way forward is a real row — that is the whole design."""
+def test_writing_to_the_profile_does_not_gate_home(api_client, candidate) -> None:
+    """Profile details can be added later without changing login routing."""
 
-    assert _state(api_client, candidate)["state"] == "not_started"
+    assert _state(api_client, candidate)["state"] == "completed"
 
     api_client.patch(
         "/api/v1/profile",
@@ -133,18 +134,18 @@ def test_writing_to_the_profile_moves_the_state(api_client, candidate) -> None:
 
     after = _state(api_client, candidate)
 
-    assert after["state"] == "in_progress"
+    assert after["state"] == "completed"
     basics = next(s for s in after["steps"] if s["key"] == "basics")
     assert basics["complete"] is True
-    # "About You" (education + skills) is still outstanding, so the wizard has not
-    # moved on.
-    assert after["next_step"] == "about"
+    about = next(s for s in after["steps"] if s["key"] == "about")
+    assert about["complete"] is False
+    assert after["next_step"] is None
 
 
 def test_the_percent_rises_only_when_a_real_step_completes(
     api_client, candidate, make_skill
 ) -> None:
-    """One education row completes ``about`` -- and only a real row does.
+    """One education row updates About You's status without gating Home.
 
     This test used to assert the opposite: that one education row was *half* the
     merged step and three catalogue skills were needed for the other half. That
@@ -153,7 +154,8 @@ def test_the_percent_rises_only_when_a_real_step_completes(
     clean ``201`` and was then told by this endpoint that the save had not
     registered -- and Retry, which replays the same save, could never clear it.
 
-    The gate is now exactly what the screen can satisfy: one education row.
+    Profile progress remains server-derived, while neither Basic nor About You
+    blocks entry to Home.
     """
 
     # A brand-new account has only `review` done, which is always complete by
@@ -173,11 +175,10 @@ def test_the_percent_rises_only_when_a_real_step_completes(
     )
     assert created.status_code == 201, created.text
 
-    # `basics` is still outstanding on this fresh account, so `next_step` names
-    # the *first* gate, not the one this test just satisfied.
+    # The education status changes, but profile data is not a login gate.
     midway = _state(api_client, candidate)
     assert _about(api_client, candidate)["complete"] is True
-    assert midway["next_step"] == "basics"
+    assert midway["next_step"] is None
 
     # The wizard percent is `round(done / total * 100)` over four steps: `review`
     # and `about` done is two of four, i.e. 50, up from one of four (25) before
@@ -230,22 +231,21 @@ def test_about_completes_with_zero_skills(api_client, candidate) -> None:
 
     assert _about(api_client, candidate)["complete"] is True
 
-    # And the wizard is genuinely finishable: only `basics` remains.
+    # Neither candidate profile section gates Home.
     state = _state(api_client, candidate)
     outstanding = [
         s["key"] for s in state["steps"] if s["required"] and not s["complete"]
     ]
-    assert outstanding == ["basics"]
+    assert outstanding == []
 
 
-def test_about_is_still_incomplete_without_an_education_row(
+def test_about_status_is_incomplete_without_an_education_row(
     api_client, candidate, make_skill
 ) -> None:
-    """The gate is relaxed on *skills*, never on the step's own subject.
+    """Skills do not fake the education status, even though About is optional.
 
-    The fix removes a condition the screen could not satisfy. It must not remove
-    the one it can: a candidate with three catalogue skills and no education is
-    still outstanding, because there is nothing on their profile to have studied.
+    A candidate with three catalogue skills and no education is still shown as
+    missing education, but is allowed to enter Home.
     """
 
     for name in ("Delta", "Epsilon", "Zeta"):
@@ -255,18 +255,15 @@ def test_about_is_still_incomplete_without_an_education_row(
     assert skills.json()["total"] == 3
 
     assert _about(api_client, candidate)["complete"] is False
-    assert _state(api_client, candidate)["next_step"] == "basics"
+    assert _state(api_client, candidate)["next_step"] is None
 
 
 def test_next_step_names_the_first_required_step_outstanding(
     api_client, candidate
 ) -> None:
-    """The client renders whichever step this names, so it must always be known."""
+    """A candidate with no profile gates has no onboarding step to render."""
 
-    keys = {step["key"] for step in _state(api_client, candidate)["steps"]}
-    next_step = _state(api_client, candidate)["next_step"]
-
-    assert next_step in keys
+    assert _state(api_client, candidate)["next_step"] is None
 
 
 # --- read-only ---------------------------------------------------------------
@@ -373,6 +370,8 @@ def test_the_state_is_per_account(api_client, candidate, other_candidate) -> Non
         headers=candidate.headers,
     )
 
-    assert _state(api_client, candidate)["state"] == "in_progress"
-    assert _state(api_client, other_candidate)["state"] == "not_started"
-    assert _state(api_client, other_candidate)["next_step"] == "basics"
+    first = _state(api_client, candidate)
+    second = _state(api_client, other_candidate)
+    assert first["state"] == second["state"] == "completed"
+    assert next(s for s in first["steps"] if s["key"] == "basics")["complete"] is True
+    assert next(s for s in second["steps"] if s["key"] == "basics")["complete"] is False

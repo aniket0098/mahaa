@@ -23,8 +23,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
+import { ApiError, apiErrorDescription } from '@/api/errors';
 import { fetchOnboardingState } from '@/api/onboarding';
 import { queryKeys } from '@/api/queryKeys';
 import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
@@ -217,7 +218,11 @@ export default function OnboardingScreen() {
         setFatal(describeIncompleteStep(outstanding[0]));
       } catch (error) {
         setFatal(
-          error instanceof Error ? error.message : 'Something went wrong. Please try again.',
+          error instanceof ApiError
+            ? apiErrorDescription(error)
+            : error instanceof Error
+              ? error.message
+              : 'Something went wrong. Please try again.',
         );
       } finally {
         setBusy(false);
@@ -250,7 +255,11 @@ export default function OnboardingScreen() {
       <Screen testID="onboarding-screen">
         <StatusBanner
           title="Your progress could not be loaded"
-          description="Your session is still active. Check your connection and try again."
+          description={
+            state.error instanceof ApiError
+              ? apiErrorDescription(state.error)
+              : 'Your session is still active. Check your connection and try again.'
+          }
           onRetry={() => void state.refetch()}
         />
       </Screen>
@@ -270,75 +279,59 @@ export default function OnboardingScreen() {
   }
 
   return (
-    /*
-     * `scrollable={false}` is essential, not cosmetic. `Screen` wraps its children
-     * in a ScrollView by default, so the obvious `<Screen><ScrollView>` nests two
-     * scrollers ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â and `StepBody` gives its action bar `flex: 1`, which collapses
-     * to zero height inside an unbounded scroll container. The result is a wizard
-     * that renders perfectly and has no visible Continue button. Handing the
-     * scrolling to a single, correctly-configured ScrollView here keeps the action
-     * bar in normal flow, so it is always on screen and reachable.
-     */
-    <Screen testID="onboarding-screen" scrollable={false}>
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
-        <StepHeader
-          step={current}
-          index={index}
-          total={steps.length}
-          complete={status.complete}
-          onJumpTo={goTo}
-        />
-
-        {fatal ? (
-          <StatusBanner
-            title="That did not save"
-            description={fatal}
-            /*
-             * Retry repeats the save operation itself, not just the message's
-             * dismissal — so a transient failure is recovered by one press rather
-             * than requiring the person to find Continue again. `handleNext`
-             * re-reads the server's state on the way through, so a retry that now
-             * succeeds advances exactly like a first attempt would.
-             */
-            onRetry={() => void handleNext(lastSave.current)}
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <Screen testID="onboarding-screen" scrollable={false}>
+        <View style={styles.layout}>
+          <StepHeader
+            step={current}
+            index={index}
+            total={steps.length}
+            complete={status.complete}
+            onJumpTo={goTo}
           />
-        ) : null}
-        {state.isError ? (
-          <StatusBanner
-            title="Your progress could not be loaded"
-            description="Check your connection and try again."
-            onRetry={() => void state.refetch()}
-          />
-        ) : null}
 
-        <OnboardingStepView
-          stepKey={current.key}
-          role={role}
-          onNext={handleNext}
-          busy={busy}
-          canGoBack={index > 0}
-          onBack={() => goTo(index - 1)}
-          onFinish={handleFinish}
-        />
-      </ScrollView>
-    </Screen>
+          {fatal ? (
+            <StatusBanner
+              title="That did not save"
+              description={fatal}
+              onRetry={() => void handleNext(lastSave.current)}
+            />
+          ) : null}
+          {state.isError ? (
+            <StatusBanner
+              title="Your progress could not be loaded"
+              description={
+                state.error instanceof ApiError
+                  ? apiErrorDescription(state.error)
+                  : 'Check your connection and try again.'
+              }
+              onRetry={() => void state.refetch()}
+            />
+          ) : null}
+
+          <View style={styles.step}>
+            <OnboardingStepView
+              stepKey={current.key}
+              role={role}
+              onNext={handleNext}
+              busy={busy}
+              canGoBack={index > 0}
+              onBack={() => goTo(index - 1)}
+              onFinish={handleFinish}
+            />
+          </View>
+        </View>
+      </Screen>
+    </KeyboardAvoidingView>
   );
 }
-
 const styles = StyleSheet.create({
-  /**
-   * `flexGrow: 1` lets the content fill a tall screen without forcing the action
-   * bar to the bottom on a short one ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â on a small phone the bar follows the fields
-   * and is reached by scrolling, which is far better than a bar pinned off-screen.
-   * The generous bottom padding keeps the last button clear of the Android gesture
-   * area even though `Screen` already adds the safe-area inset.
-   */
-  scroll: {
-    flexGrow: 1,
+  flex: { flex: 1 },
+  layout: {
+    flex: 1,
     gap: spacing.lg,
-    paddingBottom: spacing.xxl,
   },
+  step: { flex: 1, minHeight: 0 },
 });

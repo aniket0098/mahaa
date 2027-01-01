@@ -31,15 +31,15 @@ import {
 
 describe('entryPathForRole — onboarding comes before home', () => {
   /**
-   * These are the tests for the bug this project started with: a new account used
-   * to be sent straight to its dashboard, skipping onboarding entirely. The rule is
-   * that home is reachable only when the server says onboarding is complete.
+   * The server decides whether required workspace setup remains. Candidate
+   * profile details are optional, so the server reports candidate onboarding as
+   * complete even when those fields are empty.
    */
   const roles = ['candidate', 'employer', 'college'] as const;
 
   for (const role of roles) {
     it(`sends a new ${role} to the wizard, not to home`, () => {
-      // `not_started` is what the server reports for an account with no data yet.
+      // A not_started response means that role still has a required setup step.
       expect(entryPathForRole(role, { state: 'not_started' })).toBe(ONBOARDING_ROUTE);
     });
 

@@ -105,6 +105,13 @@ export function isApiErrorEnvelope(value: unknown): value is ApiErrorEnvelope {
   );
 }
 
+/** Add the server's correlation id when it can help support trace a failure. */
+export function apiErrorDescription(error: ApiError): string {
+  const requestId = error.requestId?.trim();
+  if (!requestId || requestId === '-') return error.message;
+  return `${error.message} Reference ID: ${requestId}`;
+}
+
 /**
  * Field errors keyed by field name, for rendering inline messages next to an
  * input. Mirrors what `ApiError.fieldError` exposes, applied in one pass.

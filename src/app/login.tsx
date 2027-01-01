@@ -14,7 +14,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
-import { ApiError } from '@/api/errors';
+import { ApiError, apiErrorDescription } from '@/api/errors';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -80,7 +80,7 @@ export default function LoginScreen() {
         {error && !sessionError ? (
           <StatusBanner
             title="Sign-in failed"
-            description={error.message}
+            description={apiErrorDescription(error)}
             onRetry={canSubmit ? onSubmit : undefined}
           />
         ) : null}

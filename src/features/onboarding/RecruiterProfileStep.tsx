@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { View } from 'react-native';
 
-import { ApiError, fieldErrors } from '@/api/errors';
+import { ApiError, apiErrorDescription, fieldErrors } from '@/api/errors';
 import { fetchMe, updateMe } from '@/api/users';
 import { queryKeys } from '@/api/queryKeys';
 import { AppText } from '@/components/ui/AppText';
@@ -72,7 +72,7 @@ export function RecruiterProfileStep({
       {save.isError ? (
         <StatusBanner
           title="That did not save"
-          description={save.error instanceof ApiError ? save.error.message : 'Please try again.'}
+          description={save.error instanceof ApiError ? apiErrorDescription(save.error) : 'Please try again.'}
           onRetry={() => save.mutate()}
         />
       ) : null}

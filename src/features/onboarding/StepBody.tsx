@@ -16,11 +16,11 @@
  */
 
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 export interface StepBodyProps {
   children: ReactNode;
@@ -50,7 +50,13 @@ export function StepBody({
 }: StepBodyProps) {
   return (
     <View style={styles.container}>
-      <View style={styles.fields}>{children}</View>
+      <ScrollView
+        style={styles.fieldsScroll}
+        contentContainerStyle={styles.fields}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        {children}
+      </ScrollView>
 
       <View style={styles.actions}>
         {canGoBack ? (
@@ -92,19 +98,16 @@ export function StepBody({
 }
 
 const styles = StyleSheet.create({
-  /**
-   * No `flex: 1` on the container.
-   *
-   * It was there to make the action bar sit at the bottom of a full-height screen,
-   * but inside a ScrollView's content container `flex: 1` resolves against an
-   * unbounded height and collapses to zero — so the Continue button rendered with
-   * no height and was invisible while the code looked perfectly correct. The host
-   * supplies `flexGrow: 1` on the scroll content instead, which grows to fill a
-   * tall screen and simply flows on a short one.
-   */
-  container: { gap: spacing.lg },
-  fields: { gap: spacing.lg },
-  actions: { gap: spacing.sm, marginTop: spacing.sm },
+  container: { flex: 1, gap: spacing.sm, minHeight: 0 },
+  fieldsScroll: { flex: 1, minHeight: 0 },
+  fields: { gap: spacing.lg, paddingBottom: spacing.sm },
+  actions: {
+    backgroundColor: colors.colorBgPage,
+    borderTopColor: colors.colorBorder,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: spacing.sm,
+    paddingTop: spacing.sm,
+  },
   /** Centred so the reason a button is disabled reads as a note, not an error. */
   blocked: { textAlign: 'center' },
 });

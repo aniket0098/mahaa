@@ -19,16 +19,13 @@ counts real membership and ownership rows through the existing company,
 institution, and program domains. Optional contact details and verification do
 not gate entry to the role's home.
 
-**A step's ``complete`` must be reachable by saving that step, and by nothing
-else.** The client refuses to advance while ``complete`` is false and reports a
-save failure when it stays false (``src/app/onboarding.tsx``), so any condition
-here that the step's own screen cannot satisfy turns into an unrecoverable error
-screen: Retry replays the same save, so it fails the same way forever. That is not
-hypothetical. Requiring ``skills >= 3`` on the merged education+skills screen,
-while the screen asked only for an institution, produced exactly that loop, and it
-is the bug this table was fixed for. Before adding a condition to a step, check
-that the step's screen can satisfy it; where the two genuinely disagree, the
-screen's contract is the one to correct, not this table's.
+**A required step's ``complete`` must be reachable by saving that step, and by
+nothing else.** The client refuses to advance while a required step remains
+incomplete, so an impossible condition would turn into an unrecoverable Retry
+loop. Optional candidate profile steps may remain incomplete without blocking
+Home; their status still reports whether data exists. The earlier
+``skills >= 3`` mismatch caused exactly that Retry loop, which is why profile
+quality and home eligibility are separate now.
 """
 
 from __future__ import annotations
@@ -51,10 +48,8 @@ def _candidate_steps(counts: ProfileCounts) -> list[OnboardingStep]:
     client's: a step present on one side and absent on the other is a wizard that
     either cannot be finished or lets somebody past a gate.
 
-    ``about`` is the merged education + skills screen, and it is complete when a
-    real **education** row exists. Skills are offered on the same screen but are a
-    recommendation, not a gate -- see the long note on the step below for why
-    counting ``skills >= 3`` here produced an unrecoverable wizard.
+    Candidate profile screens are optional. Their ``complete`` values still
+    describe saved profile data, but missing details never hold up Home.
 
     **What is deliberately *not* here any more:** ``experience``, ``preferences``
     and ``links``. None is a precondition for authentication, routing, posting,
@@ -67,45 +62,17 @@ def _candidate_steps(counts: ProfileCounts) -> list[OnboardingStep]:
             key="basics",
             label="Basic profile",
             complete=counts.has_headline and counts.has_summary and counts.has_location,
-            required=True,
-            hint="Add the headline, location, and bio employers see first.",
+            required=False,
+            hint="Add the headline, location, and bio employers see first. Optional.",
         ),
         OnboardingStep(
             key="about",
             label="About You",
-            # **Education is the gate. Skills are a recommendation, not a gate.**
-            #
-            # This used to be `education > 0 and skills >= 3`, and that single
-            # clause was the cause of the reported "That did not save / Retry /
-            # still broken" loop in the mobile wizard. The two halves disagreed
-            # about what the step required:
-            #
-            #   - the server counted ``skills >= 3`` toward completion;
-            #   - ``AboutYouStep`` enabled Continue on an institution alone,
-            #     and its own docstring says "**Skills are a recommendation,
-            #     not a gate.** ... Somebody with an education entry and no
-            #     catalogue match is not blocked."
-            #
-            # So a person who filled in their college and added one skill got a
-            # clean ``201`` from ``POST /profile/education`` and was then told by
-            # this endpoint that the save had not registered -- and because Retry
-            # replays the identical request, it could never succeed. Nothing in
-            # the flow asked for a third skill, so no retry could ever supply it.
-            #
-            # ``SKILLS_TARGET`` in ``completeness.py`` is the right home for the
-            # three-skill rule: it scores the *profile*, and a profile can
-            # honestly be told it is 20% short of a good skills section without
-            # being told its save failed. Gating the wizard on the same number
-            # conflated "this profile could be better" with "this data is not
-            # stored", which is precisely the confusion being fixed here.
-            #
-            # The rows themselves are untouched: a candidate still gets one real
-            # education row before they can finish, so this relaxes a *count of
-            # unrelated rows*, not the requirement that the step's own subject
-            # exist.
+            # Completion describes whether education has been saved. This is
+            # optional profile content and never gates entry to Home.
             complete=counts.education > 0,
-            required=True,
-            hint="Add where you studied and the skills you want to be known for.",
+            required=False,
+            hint="Add where you studied and the skills you want to be known for. Optional.",
         ),
         OnboardingStep(
             key="photo",

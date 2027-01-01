@@ -123,6 +123,24 @@ def test_an_inbound_request_id_is_preserved(client: TestClient) -> None:
     assert response.headers["X-Request-ID"] == "trace-abc-123"
 
 
+def test_unexpected_error_preserves_request_id_for_support() -> None:
+    from app.main import create_app
+
+    probe = create_app()
+
+    @probe.get("/api/v1/_error_probe")
+    def _error_probe() -> None:
+        raise RuntimeError("controlled test failure")
+
+    response = TestClient(probe, raise_server_exceptions=False).get(
+        "/api/v1/_error_probe", headers={"X-Request-ID": "signup-error-123"}
+    )
+
+    assert response.status_code == 500
+    assert response.headers["X-Request-ID"] == "signup-error-123"
+    assert response.json()["error"]["request_id"] == "signup-error-123"
+
+
 def test_unknown_route_uses_the_error_envelope(client: TestClient) -> None:
     """A 404 must parse with the same client the app already has."""
     response = client.get("/api/v1/does-not-exist")

@@ -6,17 +6,12 @@
  * table is the single place that decides what gates completion; the server's
  * `GET /onboarding/state` is what decides whether each of them is *done*.
  *
- * **Why the candidate flow is four steps.** It was eight, four of them required,
- * and a new account could not reach the product until it had supplied a degree, a
- * location, a bio, three catalogue skills and a set of job preferences. That is a
- * résumé, not an introduction. The product decision is to get somebody into the
- * app quickly and let them finish their profile later:
+ * Candidate profile setup is optional. New and returning candidates go straight
+ * to Home; these screens remain available to people who choose to add details.
  *
- *  - **basics** — the identity a recruiter reads first. Required: without it the
- *    feed, the composer and the post author row have nothing to show.
- *  - **about** — education and skills, which were two separate required steps and
- *    are now one screen (`AboutYouStep`). Required for the same reason as before,
- *    but both halves stay editable from `/profile/education` and `/profile/skills`.
+ *  - **basics** — headline, location, and bio. Optional and editable from Profile.
+ *  - **about** — education and skills, editable from `/profile/education` and
+ *    `/profile/skills`.
  *  - **photo** — optional, and always was.
  *  - **review** — the finish screen.
  *
@@ -24,8 +19,8 @@
  * are gone *from onboarding only*. Nothing was deleted from the product: work
  * history and projects live at `/profile/experience` and `/profile/projects`,
  * preferences at `/profile/preferences`, and the Profile screen's section list is
- * unchanged. They were removed because a gate on them stops a new user seeing
- * anything at all, not because they were unimportant.
+ * unchanged. They remain optional because a profile gate stops a new user seeing
+ * anything at all, not because the details are unimportant.
  *
  * **`links` was also the emptiest of them** — its screen was a notice card with
  * no endpoint behind it, so it asked the user to pass through a step that could
@@ -36,7 +31,7 @@ export interface StepMeta {
   key: string;
   label: string;
   description: string;
-  /** False for the skippable steps (photo). */
+  /** Whether this step blocks entry to the role's home. */
   required: boolean;
 }
 
@@ -56,16 +51,15 @@ export const CANDIDATE_STEPS: readonly StepMeta[] = [
   {
     key: 'basics',
     label: 'Basic profile',
-    description: 'Add the headline, location, and bio employers see first.',
-    required: true,
+    description: 'Add the headline, location, and bio employers see first. Optional.',
+    required: false,
   },
   {
-    // The merged education + skills screen. The server counts both real rows, so
-    // the two halves stay individually optional within this one gate.
+    // The merged education + skills screen. Both are optional profile details.
     key: 'about',
     label: 'About You',
-    description: 'Add your education and the skills you want to be known for.',
-    required: true,
+    description: 'Add your education and the skills you want to be known for. Optional.',
+    required: false,
   },
   {
     key: 'photo',

@@ -14,7 +14,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
-import { ApiError, fieldErrors } from '@/api/errors';
+import { ApiError, apiErrorDescription, fieldErrors } from '@/api/errors';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { PasswordChecklist } from '@/components/ui/PasswordChecklist';
@@ -105,7 +105,7 @@ export default function SignupScreen() {
                 ? 'You already have an account'
                 : 'We could not create your account'
             }
-            description={error?.message ?? null}
+            description={error ? apiErrorDescription(error) : null}
           />
         ) : null}
 

@@ -27,7 +27,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pressable, View } from 'react-native';
 
-import { ApiError, fieldErrors } from '@/api/errors';
+import { ApiError, apiErrorDescription, fieldErrors } from '@/api/errors';
 import { queryKeys } from '@/api/queryKeys';
 import { addSkill, educationApi, fetchMySkills, searchSkillCatalog } from '@/api/profile';
 import { AppText } from '@/components/ui/AppText';
@@ -205,7 +205,7 @@ export function AboutYouStep({ onNext, busy, canGoBack, onBack }: AboutYouStepPr
         .catch((error: unknown) => ({
           ok: false,
           message:
-            error instanceof ApiError ? error.message : 'That skill could not be added.',
+            error instanceof ApiError ? apiErrorDescription(error) : 'That skill could not be added.',
         })),
     );
   };
@@ -341,7 +341,7 @@ export function AboutYouStep({ onNext, busy, canGoBack, onBack }: AboutYouStepPr
               : education.error instanceof ApiError && education.error.isUnauthenticated
                 ? 'auth'
                 : 'unknown',
-            education.error instanceof ApiError ? education.error.message : null,
+            education.error instanceof ApiError ? apiErrorDescription(education.error) : null,
           )}
           onRetry={() => {
             const row = lastSubmitted.current;
@@ -368,7 +368,7 @@ export function AboutYouStep({ onNext, busy, canGoBack, onBack }: AboutYouStepPr
         <StatusBanner
           title="The catalog did not load"
           description={
-            catalog.error instanceof ApiError ? catalog.error.message : 'Please try again.'
+            catalog.error instanceof ApiError ? apiErrorDescription(catalog.error) : 'Please try again.'
           }
           onRetry={() => void catalog.refetch()}
         />

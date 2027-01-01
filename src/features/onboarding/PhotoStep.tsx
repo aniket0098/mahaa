@@ -31,7 +31,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
-import { ApiError } from '@/api/errors';
+import { ApiError, apiErrorDescription } from '@/api/errors';
 import {
   absoluteMediaUri,
   authenticatedImageSource,
@@ -108,7 +108,7 @@ export function PhotoStep({ onNext, busy, canGoBack, onBack }: PhotoStepProps) {
     },
     onError: (error: unknown) => {
       setRemoveProblem(
-        error instanceof ApiError ? error.message : 'The photo could not be removed. Try again.',
+        error instanceof ApiError ? apiErrorDescription(error) : 'The photo could not be removed. Try again.',
       );
     },
   });

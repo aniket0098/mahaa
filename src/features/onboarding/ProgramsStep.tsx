@@ -15,7 +15,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pressable, View } from 'react-native';
 
-import { ApiError, fieldErrors } from '@/api/errors';
+import { ApiError, apiErrorDescription, fieldErrors } from '@/api/errors';
 import { createProgram, deleteProgram, listPrograms, updateProgram } from '@/api/institutions';
 import { queryKeys } from '@/api/queryKeys';
 import { AppText } from '@/components/ui/AppText';
@@ -127,7 +127,7 @@ export function ProgramsStep({
       {add.isError ? (
         <StatusBanner
           title="That program did not save"
-          description={add.error instanceof ApiError ? add.error.message : 'Please try again.'}
+          description={add.error instanceof ApiError ? apiErrorDescription(add.error) : 'Please try again.'}
           onRetry={() => add.mutate()}
         />
       ) : null}
@@ -135,7 +135,7 @@ export function ProgramsStep({
         <StatusBanner
           title="That program could not be removed"
           description={
-            remove.error instanceof ApiError ? remove.error.message : 'Please try again.'
+            remove.error instanceof ApiError ? apiErrorDescription(remove.error) : 'Please try again.'
           }
         />
       ) : null}

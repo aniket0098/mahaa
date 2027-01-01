@@ -46,6 +46,12 @@ logger = get_logger("mahaa.app")
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
 
 
+def _request_id_for(request: Request) -> str:
+    """Get the id even after an exception unwinds the request middleware."""
+
+    return getattr(request.state, "request_id", None) or request_id_var.get()
+
+
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Start and stop the realtime runtime around the application.
@@ -138,6 +144,7 @@ def create_app() -> FastAPI:
         """
         incoming = request.headers.get("X-Request-ID")
         request_id = incoming if incoming else uuid.uuid4().hex[:12]
+        request.state.request_id = request_id
         token = request_id_var.set(request_id)
         started = time.perf_counter()
         try:
@@ -166,7 +173,7 @@ def create_app() -> FastAPI:
                 code=exc.code,
                 message=exc.message,
                 details=exc.details,
-                request_id=request_id_var.get(),
+                request_id=_request_id_for(request),
             ),
         )
 
@@ -191,7 +198,7 @@ def create_app() -> FastAPI:
                 code=ErrorCode.VALIDATION_ERROR,
                 message=message_for(422),
                 details=details,
-                request_id=request_id_var.get(),
+                request_id=_request_id_for(request),
             ),
         )
 
@@ -208,27 +215,29 @@ def create_app() -> FastAPI:
                 if exc.status_code == 404
                 else ErrorCode.BAD_REQUEST,
                 message=message_for(exc.status_code, exc.detail),
-                request_id=request_id_var.get(),
+                request_id=_request_id_for(request),
             ),
             headers=getattr(exc, "headers", None),
         )
 
     @app.exception_handler(Exception)
     async def handle_unexpected(request: Request, exc: Exception) -> JSONResponse:
+        request_id = _request_id_for(request)
         # Log the real exception, return a generic sentence. An unhandled error
         # must never put a stack trace, a SQL fragment or a DSN in front of a
         # caller.
         logger.exception(
             "unhandled error",
-            extra={"request_id": request_id_var.get(), "path": request.url.path},
+            extra={"request_id": request_id, "path": request.url.path},
         )
         return JSONResponse(
             status_code=500,
             content=error_payload(
                 code=ErrorCode.INTERNAL_ERROR,
                 message="Something went wrong on our side.",
-                request_id=request_id_var.get(),
+                request_id=request_id,
             ),
+            headers={"X-Request-ID": request_id},
         )
 
     app.include_router(api_router, prefix=settings.api_prefix)

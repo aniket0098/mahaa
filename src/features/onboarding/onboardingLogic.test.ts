@@ -43,20 +43,12 @@ function state(overrides: Partial<OnboardingStateRead> = {}): OnboardingStateRea
 const ROLES = ['candidate', 'employer', 'college'] as const;
 
 describe('requiredKeys â€” the completion gate', () => {
-  it('lists only the steps that can block completion', () => {
+  it('lists only the steps that can block entry to Home', () => {
     // Optional steps must never appear here: the gate decides whether a person may
     // finish, and including a skippable step would trap them in the wizard.
-    expect(requiredKeys('candidate')).toEqual(['basics', 'about']);
+    expect(requiredKeys('candidate')).toEqual([]);
     expect(requiredKeys('employer')).toEqual(['company']);
     expect(requiredKeys('college')).toEqual(['institution', 'programs']);
-  });
-
-  it('gives every role at least one required step', () => {
-    // A role with no gate could never be "incomplete", which is how the direct-to-
-    // home bug would quietly reappear for that role alone.
-    for (const role of ROLES) {
-      expect(requiredKeys(role).length, role).toBeGreaterThan(0);
-    }
   });
 
   it('ends every role with the review step, so the wizard can be finished', () => {
