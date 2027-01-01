@@ -34,17 +34,22 @@ from sqlalchemy.orm import Session
 from app.models import (
     Achievement,
     Certification,
+    Company,
+    CompanyMember,
     Education,
     Experience,
+    Institution,
     Profile,
     ProfileLink,
     ProfilePreferences,
+    Program,
     Project,
     User,
     UserAward,
     UserLanguage,
     UserSkill,
 )
+from app.models.enums import CompanyMemberStatus
 from app.schemas.profile import Completeness, CompletenessSection
 
 #: How many skills count as a complete skills section.
@@ -77,9 +82,14 @@ class ProfileCounts:
     has_location: bool = False
     has_avatar: bool = False
     has_preferences: bool = False
+    companies: int = 0
+    institutions: int = 0
+    programs: int = 0
 
 
-def collect_counts(session: Session, user_id) -> ProfileCounts:
+def collect_counts(
+    session: Session, user_id, *, include_workspace_counts: bool = False
+) -> ProfileCounts:
     """Read the counts and flags the calculation depends on.
 
     ``COUNT(*)`` queries rather than loading rows: a profile with two hundred
@@ -95,6 +105,37 @@ def collect_counts(session: Session, user_id) -> ProfileCounts:
 
     profile = session.get(Profile, user_id)
     user = session.get(User, user_id)
+    companies = institutions = programs = 0
+    if include_workspace_counts:
+        companies = int(
+            session.scalar(
+                select(func.count())
+                .select_from(CompanyMember)
+                .join(Company, Company.id == CompanyMember.company_id)
+                .where(
+                    CompanyMember.user_id == user_id,
+                    CompanyMember.status == CompanyMemberStatus.ACTIVE,
+                )
+            )
+            or 0
+        )
+        institutions = int(
+            session.scalar(
+                select(func.count())
+                .select_from(Institution)
+                .where(Institution.owner_id == user_id)
+            )
+            or 0
+        )
+        programs = int(
+            session.scalar(
+                select(func.count())
+                .select_from(Program)
+                .join(Institution, Institution.id == Program.institution_id)
+                .where(Institution.owner_id == user_id)
+            )
+            or 0
+        )
 
     return ProfileCounts(
         education=count(Education),
@@ -111,6 +152,9 @@ def collect_counts(session: Session, user_id) -> ProfileCounts:
         has_location=bool(profile and (profile.location or "").strip()),
         has_avatar=bool(user and user.avatar_media_id is not None),
         has_preferences=session.get(ProfilePreferences, user_id) is not None,
+        companies=companies,
+        institutions=institutions,
+        programs=programs,
     )
 
 

@@ -29,9 +29,10 @@ import type { OnboardingState } from '@/types/onboarding';
  * - `skipped`        — no check applies (signed out, or admin, which has no wizard)
  * - `loading`        — the request is in flight; wait, do not decide
  * - `completed`      — the server says the required steps are done; let the route render
- * - `needs-onboarding` — genuinely unfinished, or the read failed; go to the wizard
+ * - `needs-onboarding` — the server has confirmed outstanding required steps
+ * - `retry` — no server answer exists yet because the read failed
  */
-export type OnboardingVerdict = 'skipped' | 'loading' | 'completed' | 'needs-onboarding';
+export type OnboardingVerdict = 'skipped' | 'loading' | 'completed' | 'needs-onboarding' | 'retry';
 
 /**
  * The four facts about the onboarding query that the verdict depends on.
@@ -62,13 +63,16 @@ export function resolveOnboardingVerdict(check: OnboardingCheck): OnboardingVerd
   // absent answer, so nothing is redirected before the server has spoken.
   if (check.isLoading) return 'loading';
 
-  // The pre-existing policy, unchanged: a read that failed is not evidence that
-  // the wizard was finished, and guessing "finished" on a network error would
-  // hand somebody a dashboard they were never shown the wizard for. The wizard
-  // is the recoverable place to land, and it retries the read.
-  if (check.isError) return 'needs-onboarding';
+  // A failed background refresh does not invalidate the last server answer. In
+  // particular, do not send a completed returning user back to Basic profile
+  // because Render or the network failed during a refresh.
+  if (check.state === 'completed') return 'completed';
+
+  // With no prior server answer, an error is not proof that onboarding is
+  // incomplete. Hold the protected tree behind an explicit retry screen.
+  if (check.isError && (check.state === undefined || check.state === null)) return 'retry';
 
   // The server has answered. Only its own verdict counts — the app never
   // computes completion from cached profile data.
-  return check.state === 'completed' ? 'completed' : 'needs-onboarding';
+  return 'needs-onboarding';
 }

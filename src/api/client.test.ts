@@ -35,6 +35,12 @@ vi.mock('@/auth/tokenStorage', () => ({
       h.token = null;
       h.cleared += 1;
     },
+    clearIfMatches: async (token: string) => {
+      if (h.token !== token) return false;
+      h.token = null;
+      h.cleared += 1;
+      return true;
+    },
   },
 }));
 
@@ -85,7 +91,57 @@ describe('main API client — a genuine 401 signs the session out', () => {
     // The token is gone and the provider was told — the genuine path.
     expect(h.token).toBeNull();
     expect(h.cleared).toBe(1);
-    expect(notified).toHaveBeenCalledTimes(1);
+    expect(notified).toHaveBeenCalledOnce();
+    expect(notified).toHaveBeenCalledWith('main-token');
+  });
+
+  it('a login 401 without a bearer token cannot clear a stored session', async () => {
+    const fetchMock: FetchMock = vi.fn(async () => jsonResponse(401, AUTH_ENVELOPE));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { ApiClient } = await import('@/api/client');
+    const client = new ApiClient('http://api.test/api/v1', { ownsSession: true });
+    const notified = vi.fn();
+    client.onUnauthorized(notified);
+
+    await client.post('/auth/login', { auth: false, body: { email: 'a@example.com' } }).catch(() => {});
+
+    expect(h.token).toBe('main-token');
+    expect(h.cleared).toBe(0);
+    expect(notified).not.toHaveBeenCalled();
+    const init = fetchMock.mock.calls[0][1] as { headers: Record<string, string> };
+    expect(init.headers.Authorization).toBeUndefined();
+  });
+
+  it('a late 401 for an old bearer token cannot clear a newer session', async () => {
+    let resolveFetch!: (response: Response) => void;
+    let markStarted!: () => void;
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+    const fetchMock: FetchMock = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+          markStarted();
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { ApiClient } = await import('@/api/client');
+    const client = new ApiClient('http://api.test/api/v1', { ownsSession: true });
+    const notified = vi.fn();
+    client.onUnauthorized(notified);
+
+    const request = client.get('/auth/me').catch(() => undefined);
+    await started;
+    h.token = 'newer-token';
+    resolveFetch(jsonResponse(401, AUTH_ENVELOPE));
+    await request;
+
+    expect(h.token).toBe('newer-token');
+    expect(h.cleared).toBe(0);
+    expect(notified).not.toHaveBeenCalled();
   });
 });
 
@@ -162,7 +218,7 @@ describe('transient failures never clear the token, on any client', () => {
 });
 
 describe('concurrent failures stay consistent', () => {
-  it('many simultaneous 401s on the main client clear the token once-effectively and notify per failure', async () => {
+  it('many simultaneous 401s notify once after the rejected token is cleared', async () => {
     const fetchMock: FetchMock = vi.fn(async () => jsonResponse(401, AUTH_ENVELOPE));
     vi.stubGlobal('fetch', fetchMock);
 
@@ -187,10 +243,10 @@ describe('concurrent failures stay consistent', () => {
       expect(r.status).toBe('rejected');
       expect((r as PromiseRejectedResult).reason).toBeInstanceOf(ApiError);
     }
-    // The token is gone (the end state is a single, consistent signed-out app),
-    // and the provider was notified for each failure it must react to.
+    // The first matching 401 clears the token; late matching 401s cannot emit
+    // duplicate session transitions after the credential is already gone.
     expect(h.token).toBeNull();
-    expect(notifications).toBe(3);
+    expect(notifications).toBe(1);
   });
 
   it('a message-service 401 racing a main-API success never logs the main app out', async () => {

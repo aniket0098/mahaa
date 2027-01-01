@@ -35,7 +35,7 @@ export interface RequestOptions {
   timeoutMs?: number;
 }
 
-type UnauthorizedListener = () => void;
+type UnauthorizedListener = (rejectedToken: string) => void;
 
 export interface ApiClientOptions {
   /**
@@ -112,10 +112,14 @@ export class ApiClient {
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     const headers: Record<string, string> = { Accept: 'application/json' };
+    let attachedToken: string | null = null;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (auth) {
       const token = await tokenStorage.get();
-      if (token) headers.Authorization = `Bearer ${token}`;
+      if (token) {
+        attachedToken = token;
+        headers.Authorization = `Bearer ${token}`;
+      }
     }
 
     let response: Response;
@@ -163,9 +167,13 @@ export class ApiClient {
       // error is still thrown below so the calling feature can act on it, but
       // the shared token and the auth provider are left untouched. A genuine
       // main-API 401 is unaffected — it still clears the token and notifies.
-      if (apiError.isUnauthenticated && this.ownsSession) {
-        await tokenStorage.clear();
-        this.unauthorizedListeners.forEach((listener) => listener());
+      if (apiError.isUnauthenticated && this.ownsSession && attachedToken) {
+        // An unauthenticated request (login/signup) or a late response for an
+        // older token must never clear a newer valid session. The storage
+        // compare-and-clear is serialized with token writes, so listeners only
+        // hear about the exact credential the server rejected.
+        const cleared = await tokenStorage.clearIfMatches(attachedToken);
+        if (cleared) this.unauthorizedListeners.forEach((listener) => listener(attachedToken));
       }
       throw apiError;
     }

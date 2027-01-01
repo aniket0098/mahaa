@@ -16,11 +16,12 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { fetchMyCompanies, requestVerification } from '@/api/company';
+import { ApiError } from '@/api/errors';
 import { fetchMyInstitutions, requestInstitutionVerification } from '@/api/institutions';
 import { fetchProfile } from '@/api/profile';
 import { queryKeys } from '@/api/queryKeys';
-import { AppText } from '@/components/ui/AppText';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { StatusBanner } from '@/components/ui/StatusBanner';
 import { BasicsStep } from '@/features/onboarding/BasicsStep';
 import { CollegeContactStep } from '@/features/onboarding/CollegeContactStep';
 import { CompanyStep } from '@/features/onboarding/CompanyStep';
@@ -92,9 +93,15 @@ function BasicsView({ onNext, busy, canGoBack, onBack }: StepProps) {
   const identity = profile.data?.identity;
   if (!identity) {
     return (
-      <AppText variant="body" tone="secondary">
-        Your profile could not be loaded. Go back a step and try again.
-      </AppText>
+      <StatusBanner
+        title="Your profile could not be loaded"
+        description={
+          profile.error instanceof ApiError
+            ? profile.error.message
+            : 'Your session is still active. Check your connection and try again.'
+        }
+        onRetry={() => void profile.refetch()}
+      />
     );
   }
   return (
@@ -115,14 +122,40 @@ function ProgramsView({ onNext, busy, canGoBack, onBack }: StepProps) {
     queryFn: fetchMyInstitutions,
   });
   if (institutions.isLoading) return <Skeleton height={160} />;
+  if (!institutions.data) {
+    return (
+      <StatusBanner
+        title="Your institution could not be loaded"
+        description={
+          institutions.error instanceof ApiError
+            ? institutions.error.message
+            : 'Your session is still active. Check your connection and try again.'
+        }
+        onRetry={() => void institutions.refetch()}
+      />
+    );
+  }
   return (
-    <ProgramsStep
-      institutionId={institutions.data?.[0]?.institution.id ?? null}
-      onNext={onNext}
-      busy={busy}
-      canGoBack={canGoBack}
-      onBack={onBack}
-    />
+    <>
+      {institutions.isError ? (
+        <StatusBanner
+          title="Your institution could not be refreshed"
+          description={
+            institutions.error instanceof ApiError
+              ? institutions.error.message
+              : 'Your saved institution is still available. Try refreshing again.'
+          }
+          onRetry={() => void institutions.refetch()}
+        />
+      ) : null}
+      <ProgramsStep
+        institutionId={institutions.data[0]?.institution.id ?? null}
+        onNext={onNext}
+        busy={busy}
+        canGoBack={canGoBack}
+        onBack={onBack}
+      />
+    </>
   );
 }
 

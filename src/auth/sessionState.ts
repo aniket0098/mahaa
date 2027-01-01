@@ -31,6 +31,21 @@ import type { AuthStatus, Principal } from '@/types/auth';
 export type SessionFailureKind = 'invalid' | 'forbidden' | 'transient';
 
 /**
+ * Whether a 401 still belongs to the credential the provider considers current.
+ *
+ * A request sent with an older token can finish in the small window after a
+ * successful login response but before its replacement token is stored. Its
+ * 401 must not cancel that newer credential flow. With no accepted credential
+ * in memory (the cold-start case), a matching stored token's 401 remains real.
+ */
+export function shouldHandleUnauthorizedToken(
+  rejectedToken: string,
+  acceptedCredentialToken: string | null,
+): boolean {
+  return acceptedCredentialToken === null || rejectedToken === acceptedCredentialToken;
+}
+
+/**
  * Classify a thrown session-resolve error.
  *
  * `GET /auth/me` is guarded by `get_current_user`, whose contract is:

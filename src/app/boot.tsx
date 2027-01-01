@@ -20,29 +20,72 @@ import { Redirect } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { StyleSheet, View } from 'react-native';
 
+import { ApiError } from '@/api/errors';
 import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
 import { Screen } from '@/components/ui/Screen';
+import { StatusBanner } from '@/components/ui/StatusBanner';
 import { useAuth } from '@/auth/AuthContext';
 import { resolveEntryPath } from '@/auth/entryPath';
 import { spacing } from '@/theme/tokens';
 
 export default function BootScreen() {
-  const { status, principal } = useAuth();
+  const { status, principal, sessionError, retrySession } = useAuth();
   const queryClient = useQueryClient();
   // Null until the server has been asked. Rendering a redirect before that would
   // flash the wrong screen, which is the exact thing this screen exists to avoid.
   const [destination, setDestination] = useState<string | null>(null);
+  const [entryError, setEntryError] = useState<string | null>(null);
+  const [entryAttempt, setEntryAttempt] = useState(0);
 
   useEffect(() => {
     if (status !== 'authenticated' || !principal) return;
     let cancelled = false;
-    void resolveEntryPath(queryClient, principal.role).then((path) => {
-      if (!cancelled) setDestination(path);
-    });
+    void resolveEntryPath(queryClient, principal.role)
+      .then((path) => {
+        if (!cancelled) setDestination(path);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setEntryError(
+          error instanceof ApiError
+            ? error.message
+            : "We couldn't load your onboarding progress. Check your connection and try again.",
+        );
+      });
     return () => {
       cancelled = true;
     };
-  }, [status, principal, queryClient]);
+  }, [status, principal, queryClient, entryAttempt]);
+
+  const retryEntry = () => {
+    setDestination(null);
+    setEntryError(null);
+    setEntryAttempt((attempt) => attempt + 1);
+  };
+
+  if (status === 'loading' && sessionError) {
+    return (
+      <Screen testID="boot-screen">
+        <StatusBanner
+          title="We couldn't verify your session"
+          description={sessionError}
+          onRetry={retrySession}
+        />
+      </Screen>
+    );
+  }
+
+  if (status === 'authenticated' && entryError) {
+    return (
+      <Screen testID="boot-screen">
+        <StatusBanner
+          title="We couldn't check your onboarding progress"
+          description={entryError}
+          onRetry={retryEntry}
+        />
+      </Screen>
+    );
+  }
 
   if (status === 'loading' || (status === 'authenticated' && destination === null)) {
     return (

@@ -179,4 +179,15 @@ describe('tokenStorage on iOS and Android', () => {
 
     await expect(tokenStorage.set('token-native')).resolves.toBeUndefined();
   });
+
+  it('conditionally clears only the matching token', async () => {
+    const { tokenStorage } = await import('@/auth/tokenStorage');
+    await tokenStorage.set('newer-token');
+
+    await expect(tokenStorage.clearIfMatches('older-token')).resolves.toBe(false);
+    expect(await tokenStorage.get()).toBe('newer-token');
+
+    await expect(tokenStorage.clearIfMatches('newer-token')).resolves.toBe(true);
+    expect(await tokenStorage.get()).toBeNull();
+  });
 });

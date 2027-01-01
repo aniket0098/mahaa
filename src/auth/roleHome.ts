@@ -97,6 +97,17 @@ export function isCollegeRole(role: UserRole): boolean {
   return role === 'college';
 }
 
+/** Whether a principal may render one of the three mobile role trees. */
+export function isRoleAllowedForTree(
+  role: UserRole,
+  allow: Exclude<UserRole, 'admin'>,
+): boolean {
+  // Admin has no separate mobile tree in V1 and intentionally lands in the
+  // employer workspace, where server-side endpoints still enforce privileges.
+  if (allow === 'employer') return role === 'employer' || role === 'admin';
+  return role === allow;
+}
+
 /**
  * True when `path` belongs in the tree this role is allowed to see.
  *
@@ -110,6 +121,7 @@ export function isCollegeRole(role: UserRole): boolean {
  * role gate, so this guard is about navigation, not access control.
  */
 export function isRouteAllowedForRole(path: string, role: UserRole | string): boolean {
+  if (role === 'admin') return path === EMPLOYER_HOME_ROUTE;
   if (role === 'candidate') {
     return !path.startsWith('/employer') && !path.startsWith('/college');
   }

@@ -12,7 +12,6 @@
  */
 
 import { useRouter } from 'expo-router';
-import { useQueryClient } from '@tanstack/react-query';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,14 +21,12 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { useAuth } from '@/auth/AuthContext';
-import { resolveEntryPath } from '@/auth/entryPath';
 import { HIGHLIGHTS, LATER_STAGES, LIVE_SURFACES, PILLARS } from '@/features/landing/content';
 import { landingStyles as styles } from '@/features/landing/landingStyles';
 import { colors, spacing } from '@/theme/tokens';
 
 export default function LandingScreen() {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
   const { status, principal, sessionError, retrySession } = useAuth();
 
@@ -40,19 +37,15 @@ export default function LandingScreen() {
   // unverified and can retry — rather than being told to create an account.
   const showSessionRetry = status === 'loading' && sessionError !== null;
   const primaryLabel = isAuthenticated ? 'Open your dashboard' : 'Create your account';
-  // A signed-in visitor returns to their own entry point, so the landing page never
-  // becomes a way into the other role's navigation. It goes through the same
-  // server-decided helper as login and signup, so somebody whose onboarding is
-  // unfinished is returned to the wizard rather than to a dashboard they have not
-  // earned yet.
+  // The boot route resolves role and onboarding from the server and owns its
+  // retry state, so a temporary API outage cannot be mistaken for an unfinished
+  // profile.
   const primaryAction = () => {
     if (!isAuthenticated || !principal) {
       router.push('/signup' as never);
       return;
     }
-    void resolveEntryPath(queryClient, principal.role).then((path) => {
-      router.push(path as never);
-    });
+    router.push('/boot' as never);
   };
 
   return (

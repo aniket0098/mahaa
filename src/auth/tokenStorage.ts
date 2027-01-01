@@ -34,6 +34,26 @@ const STORAGE_KEY = 'mahajob.access_token';
  */
 let memoryToken: string | null = null;
 
+// SecureStore calls are asynchronous. Serialize reads and mutations so a
+// compare-and-clear cannot delete a token written by a newer login between its
+// equality check and delete.
+let operationTail: Promise<void> = Promise.resolve();
+
+function serial<T>(operation: () => Promise<T>): Promise<T> {
+  const previous = operationTail;
+  let release!: () => void;
+  operationTail = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return previous.then(async () => {
+    try {
+      return await operation();
+    } finally {
+      release();
+    }
+  });
+}
+
 function isSecureStoreAvailable(): boolean {
   return Platform.OS === 'ios' || Platform.OS === 'android';
 }
@@ -46,59 +66,69 @@ function safeSessionStorage(): Storage | null {
   }
 }
 
-export const tokenStorage = {
-  async get(): Promise<string | null> {
-    if (!isSecureStoreAvailable()) {
-      const stored = safeSessionStorage()?.getItem(STORAGE_KEY) ?? null;
-      return stored ?? memoryToken;
-    }
+async function getUnlocked(): Promise<string | null> {
+  if (!isSecureStoreAvailable()) {
+    const stored = safeSessionStorage()?.getItem(STORAGE_KEY) ?? null;
+    return stored ?? memoryToken;
+  }
+  try {
+    const value = await SecureStore.getItemAsync(STORAGE_KEY);
+    if (value) return value;
+    return memoryToken;
+  } catch {
+    // A corrupt/unreadable keychain entry must not wedge the app: treat it as
+    // "no session" and let the user authenticate again.
+    return memoryToken;
+  }
+}
+
+async function setUnlocked(token: string): Promise<void> {
+  // Always mirror in memory so a platform whose store is unavailable still
+  // authenticates this session.
+  memoryToken = token;
+
+  if (!isSecureStoreAvailable()) {
     try {
-      const value = await SecureStore.getItemAsync(STORAGE_KEY);
-      if (value) return value;
-      return memoryToken;
+      safeSessionStorage()?.setItem(STORAGE_KEY, token);
     } catch {
-      // A corrupt/unreadable keychain entry must not wedge the app: treat it as
-      // "no session" and let the user authenticate again.
-      return memoryToken;
+      // Memory copy above already covers this tab.
     }
-  },
+    return;
+  }
+  try {
+    await SecureStore.setItemAsync(STORAGE_KEY, token);
+  } catch {
+    // Never throw from storage on a login that already succeeded; the token
+    // simply will not survive a restart.
+  }
+}
 
-  async set(token: string): Promise<void> {
-    // Always mirror in memory so a platform whose store is unavailable still
-    // authenticates this session.
-    memoryToken = token;
+async function clearUnlocked(): Promise<void> {
+  memoryToken = null;
 
-    if (!isSecureStoreAvailable()) {
-      try {
-        safeSessionStorage()?.setItem(STORAGE_KEY, token);
-      } catch {
-        // Memory copy above already covers this tab.
-      }
-      return;
-    }
+  if (!isSecureStoreAvailable()) {
     try {
-      await SecureStore.setItemAsync(STORAGE_KEY, token);
-    } catch {
-      // Never throw from storage on a login that already succeeded; the token
-      // simply will not survive a restart.
-    }
-  },
-
-  async clear(): Promise<void> {
-    memoryToken = null;
-
-    if (!isSecureStoreAvailable()) {
-      try {
-        safeSessionStorage()?.removeItem(STORAGE_KEY);
-      } catch {
-        // Nothing to clear is a success for our purposes.
-      }
-      return;
-    }
-    try {
-      await SecureStore.deleteItemAsync(STORAGE_KEY);
+      safeSessionStorage()?.removeItem(STORAGE_KEY);
     } catch {
       // Nothing to clear is a success for our purposes.
     }
-  },
+    return;
+  }
+  try {
+    await SecureStore.deleteItemAsync(STORAGE_KEY);
+  } catch {
+    // Nothing to clear is a success for our purposes.
+  }
+}
+
+export const tokenStorage = {
+  get: (): Promise<string | null> => serial(getUnlocked),
+  set: (token: string): Promise<void> => serial(() => setUnlocked(token)),
+  clear: (): Promise<void> => serial(clearUnlocked),
+  clearIfMatches: (token: string): Promise<boolean> =>
+    serial(async () => {
+      if ((await getUnlocked()) !== token) return false;
+      await clearUnlocked();
+      return true;
+    }),
 };

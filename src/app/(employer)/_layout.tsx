@@ -15,6 +15,7 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { useRoleGuard } from '@/auth/RoleGuard';
 import { EMPLOYER_TABS, detailScreensForRole, screenNameForPath } from '@/config/navConfig';
 import { colors, layout, typography } from '@/theme/tokens';
+import { OnboardingStateUnavailable } from '@/features/onboarding/OnboardingStateUnavailable';
 
 const TAB_BAR_PADDING_TOP = 6;
 
@@ -23,10 +24,12 @@ export default function EmployerLayout() {
   const insets = useSafeAreaInsets();
 
   if (guard.kind === 'loading') return null;
+  if (guard.kind === 'retry') return <OnboardingStateUnavailable onRetry={guard.onRetry} />;
   // `needs-onboarding` lands here too: the wizard is outside this tree, so a user
   // who has not finished it is bounced out rather than shown an employer dashboard
   // built from a company record that does not exist yet.
   if (guard.kind !== 'ready') return <Redirect href={guard.redirect as never} />;
+  const isAdmin = guard.role === 'admin';
 
   return (
     <Tabs
@@ -40,7 +43,9 @@ export default function EmployerLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.colorPrimary,
         tabBarInactiveTintColor: colors.colorTextTertiary,
-        tabBarStyle: [styles.tabBar, { height: layout.bottomNavHeight + insets.bottom }],
+        tabBarStyle: isAdmin
+          ? { display: 'none' }
+          : [styles.tabBar, { height: layout.bottomNavHeight + insets.bottom }],
         tabBarLabelStyle: styles.tabLabel,
         sceneStyle: { backgroundColor: colors.colorBgPage },
       }}>

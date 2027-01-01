@@ -32,7 +32,13 @@ import { fetchOnboardingState } from '@/api/onboarding';
 import { queryKeys } from '@/api/queryKeys';
 import { useAuth } from '@/auth/AuthContext';
 import { resolveOnboardingVerdict } from '@/auth/roleGuardLogic';
-import { homePathForRole, isRouteAllowedForRole, ONBOARDING_ROUTE } from '@/auth/roleHome';
+import {
+  homePathForRole,
+  isRoleAllowedForTree,
+  isRouteAllowedForRole,
+  ONBOARDING_ROUTE,
+} from '@/auth/roleHome';
+import { OnboardingStateUnavailable } from '@/features/onboarding/OnboardingStateUnavailable';
 import type { UserRole } from '@/types/auth';
 
 export interface GuardOptions {
@@ -45,6 +51,7 @@ type GuardResult =
   | { kind: 'unauthenticated'; redirect: string }
   | { kind: 'wrong-role'; redirect: string }
   | { kind: 'needs-onboarding'; redirect: string }
+  | { kind: 'retry'; onRetry: () => void }
   | { kind: 'ready'; role: UserRole; principal: NonNullable<ReturnType<typeof useAuth>['principal']> };
 
 export function useRoleGuard({ allow }: GuardOptions): GuardResult {
@@ -83,8 +90,7 @@ export function useRoleGuard({ allow }: GuardOptions): GuardResult {
     return { kind: 'unauthenticated', redirect: '/login' };
   }
 
-  const isAllowedRole =
-    allow === 'candidate' ? role === 'candidate' : allow === 'college' ? role === 'college' : role === 'employer';
+  const isAllowedRole = isRoleAllowedForTree(role, allow);
   if (!isAllowedRole || !isRouteAllowedForRole(pathname, role)) {
     return { kind: 'wrong-role', redirect: homePathForRole(role) };
   }
@@ -104,6 +110,10 @@ export function useRoleGuard({ allow }: GuardOptions): GuardResult {
 
   if (verdict === 'needs-onboarding') {
     return { kind: 'needs-onboarding', redirect: ONBOARDING_ROUTE };
+  }
+
+  if (verdict === 'retry') {
+    return { kind: 'retry', onRetry: () => void state.refetch() };
   }
 
   return { kind: 'ready', role, principal };
@@ -127,6 +137,7 @@ export function RequireRole({
 }) {
   const guard = useRoleGuard({ allow });
   if (guard.kind === 'loading') return null;
+  if (guard.kind === 'retry') return <OnboardingStateUnavailable onRetry={guard.onRetry} />;
   if (guard.kind !== 'ready') return <Redirect href={guard.redirect as never} />;
   return <>{children}</>;
 }

@@ -44,12 +44,10 @@ describe('resolveOnboardingVerdict', () => {
     ).toBe('completed');
   });
 
-  it('keeps the existing policy that a failed read is not a finished wizard', () => {
-    // Unchanged behaviour, asserted so the fix cannot quietly relax it: an error
-    // means "ask again in the wizard", never "let them into the dashboard".
-    expect(resolveOnboardingVerdict({ ...CHECK, isError: true })).toBe('needs-onboarding');
+  it('offers retry when an errored read has no previous server answer', () => {
+    expect(resolveOnboardingVerdict({ ...CHECK, isError: true })).toBe('retry');
     expect(resolveOnboardingVerdict({ ...CHECK, isError: true, state: undefined })).toBe(
-      'needs-onboarding',
+      'retry',
     );
   });
 
@@ -65,17 +63,26 @@ describe('resolveOnboardingVerdict', () => {
     );
   });
 
-  it('sends the user back to the wizard when a background refetch fails', () => {
-    // Documented, unchanged policy rather than an oversight: the guard trusts
-    // the *settled* read, so a failed refetch re-opens the wizard even when a
-    // `completed` answer is still in hand. The wizard is where that read is
-    // retried, so the outcome is a detour and never a wrong "you are done".
+  it('keeps a returning user on Home if a background refetch fails', () => {
+    // A prior completed answer came from the server. A transient failure does
+    // not turn that answer into an unfinished profile.
     expect(
       resolveOnboardingVerdict({
         enabled: true,
         isLoading: false,
         isError: true,
         state: 'completed',
+      }),
+    ).toBe('completed');
+  });
+
+  it('still resumes onboarding from a prior server answer that was incomplete', () => {
+    expect(
+      resolveOnboardingVerdict({
+        enabled: true,
+        isLoading: false,
+        isError: true,
+        state: 'in_progress',
       }),
     ).toBe('needs-onboarding');
   });

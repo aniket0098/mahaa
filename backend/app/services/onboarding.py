@@ -14,13 +14,10 @@ that decides what gates completion" and this endpoint "decides whether each of
 them is done".
 
 **On the two non-candidate roles.** An employer's only required step is creating
-a company, and a college's are the institution and its programs. Those domains
-are later phases, and until they exist there is no row to count. Rather than
-guessing "done", those steps report ``complete: false`` â€” so an employer is held
-in the wizard instead of being shown an empty dashboard. That is the
-conservative answer on purpose: a false completion is what strands somebody on a
-screen they already finished, whereas the opposite mistake is merely
-inconvenient. Both become true the moment those phases land.
+a company, and a college's are the institution and its programs. The server
+counts real membership and ownership rows through the existing company,
+institution, and program domains. Optional contact details and verification do
+not gate entry to the role's home.
 
 **A step's ``complete`` must be reachable by saving that step, and by nothing
 else.** The client refuses to advance while ``complete`` is false and reports a
@@ -141,9 +138,10 @@ def _employer_steps(counts: ProfileCounts) -> list[OnboardingStep]:
         OnboardingStep(
             key="company",
             label="Company",
-            # No companies table is readable in Phase 3, so this cannot be
-            # honestly marked done. See the module docstring.
-            complete=False,
+            # An active membership is the server-side proof that this employer
+            # has a company workspace. Profile details and verification are
+            # optional and do not hold up entry to Home.
+            complete=counts.companies > 0,
             required=True,
             hint="Create the company you hire through.",
         ),
@@ -176,14 +174,14 @@ def _college_steps(counts: ProfileCounts) -> list[OnboardingStep]:
         OnboardingStep(
             key="institution",
             label="Institution",
-            complete=False,
+            complete=counts.institutions > 0,
             required=True,
             hint="Add your institution's name and details.",
         ),
         OnboardingStep(
             key="programs",
             label="Programs",
-            complete=False,
+            complete=counts.programs > 0,
             required=True,
             hint="Add at least one course or program you offer.",
         ),
@@ -254,6 +252,9 @@ def _any_real_data(counts: ProfileCounts) -> bool:
             counts.achievements,
             counts.links,
             counts.skills,
+            counts.companies,
+            counts.institutions,
+            counts.programs,
             counts.has_headline,
             counts.has_summary,
             counts.has_location,
@@ -279,4 +280,6 @@ def _progress_percent(done: list[OnboardingStep], steps: list[OnboardingStep]) -
 def onboarding_state_for(session: Session, user: User) -> OnboardingStateRead:
     """The one entry point the route calls."""
 
-    return build_state(user, collect_counts(session, user.id))
+    return build_state(
+        user, collect_counts(session, user.id, include_workspace_counts=True)
+    )

@@ -28,12 +28,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { API_ERROR_CODES, ApiError } from '@/api/errors';
 import { fetchPrincipal, login as loginRequest, signup as signupRequest } from '@/api/auth';
 import { apiClient } from '@/api/client';
 import { clearMediaAuth, primeMediaAuth } from '@/api/media';
 import { resetPlayback } from '@/features/feed/feedPlayback';
 import { AuthContext, type AuthContextValue } from '@/auth/AuthContext';
-import { transitionOnResolution } from '@/auth/sessionState';
+import { shouldHandleUnauthorizedToken, transitionOnResolution } from '@/auth/sessionState';
 import { tokenStorage } from '@/auth/tokenStorage';
 import { pushDeviceStore } from '@/notifications/deviceStore';
 import { unregisterForPush } from '@/notifications/push';
@@ -54,6 +55,11 @@ interface AuthProviderProps {
  */
 const LOGOUT_PUSH_TIMEOUT_MS = 2_000;
 
+/** Drop a late credential only while it is still the token in storage. */
+async function clearTokenIfStillStored(token: string): Promise<void> {
+  await tokenStorage.clearIfMatches(token);
+}
+
 export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<AuthStatus>('loading');
@@ -64,6 +70,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
    * instead of leaving a valid user on an endless spinner — see `retrySession`.
    */
   const [sessionError, setSessionError] = useState<string | null>(null);
+  /** Credentials requests are ordered separately from startup session reads. */
+  const credentialAttempt = useRef(0);
+  /** Latest token returned by a successful login/signup, including while storing it. */
+  const acceptedCredentialToken = useRef<string | null>(null);
   /**
    * Monotonic id for each resolution attempt (startup plus every retry). A
    * result is applied only while its attempt is still the latest, which closes
@@ -74,7 +84,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const resolveAttempt = useRef(0);
 
   useEffect(() => {
-    const unsubscribe = apiClient.onUnauthorized(() => {
+    const unsubscribe = apiClient.onUnauthorized((rejectedToken) => {
+      if (!shouldHandleUnauthorizedToken(rejectedToken, acceptedCredentialToken.current)) return;
       // A genuine main-API 401 during an active session (expired/revoked token).
       // The client has already cleared the shared token; here we demote the
       // session and supersede any in-flight resolve so its late success cannot
@@ -114,7 +125,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // so a momentary connectivity blip never logs a valid user out.
       const transition = transitionOnResolution({ ok: false, error });
       if (transition.clearToken) {
-        await tokenStorage.clear();
+        await clearTokenIfStillStored(stored);
       }
       if (attempt !== resolveAttempt.current) return;
       setPrincipal(transition.principal);
@@ -196,23 +207,112 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => stopRealtime();
   }, [status, startRealtime, stopRealtime]);
 
-  const login = useCallback(async (values: LoginFormValues) => {
-    const token = await loginRequest(values);
-    await tokenStorage.set(token.access_token);
-    const me = await fetchPrincipal();
-    setPrincipal(me);
-    setStatus('authenticated');
-    return me;
-  }, []);
+  const login = useCallback(
+    async (values: LoginFormValues) => {
+      const credential = ++credentialAttempt.current;
+      const token = await loginRequest(values);
+      if (credential !== credentialAttempt.current) {
+        throw new ApiError({ message: 'Sign-in was cancelled.', code: API_ERROR_CODES.aborted });
+      }
+      acceptedCredentialToken.current = token.access_token;
+      // Supersede the startup `/auth/me` read before it can settle from an empty
+      // store and overwrite a sign-in that just succeeded. Do this only after
+      // credentials succeed so a failed attempt cannot cancel a valid restored
+      // session and leave the provider stuck in `loading`.
+      const attempt = ++resolveAttempt.current;
+      setSessionError(null);
 
-  const signup = useCallback(async (values: SignupFormValues) => {
-    const token = await signupRequest(values);
-    await tokenStorage.set(token.access_token);
-    const me = await fetchPrincipal();
-    setPrincipal(me);
-    setStatus('authenticated');
-    return me;
-  }, []);
+      await tokenStorage.set(token.access_token);
+      if (attempt !== resolveAttempt.current) {
+        await clearTokenIfStillStored(token.access_token);
+        throw new ApiError({ message: 'Sign-in was cancelled.', code: API_ERROR_CODES.aborted });
+      }
+      // A fresh credential may belong to a different account. Drop data bound to
+      // the previous identity before the first authenticated read for this one.
+      clearMediaAuth();
+      resetPlayback();
+      stopRealtime();
+      queryClient.clear();
+      setPrincipal(null);
+      setStatus('loading');
+
+      try {
+        const me = await fetchPrincipal();
+        if (attempt !== resolveAttempt.current) {
+          await clearTokenIfStillStored(token.access_token);
+          throw new ApiError({ message: 'Sign-in was cancelled.', code: API_ERROR_CODES.aborted });
+        }
+        setPrincipal(me);
+        setSessionError(null);
+        setStatus('authenticated');
+        return me;
+      } catch (error) {
+        // A network/timeout/5xx after credentials were accepted says nothing
+        // about the token. Keep it and offer the provider's session retry. A
+        // genuine 401/403 follows the same invalid/forbidden handling as boot.
+        if (attempt === resolveAttempt.current) {
+          const transition = transitionOnResolution({ ok: false, error });
+          if (transition.clearToken) await clearTokenIfStillStored(token.access_token);
+          if (attempt === resolveAttempt.current) {
+            setPrincipal(transition.principal);
+            setSessionError(transition.sessionError);
+            setStatus(transition.status);
+          }
+        }
+        throw error;
+      }
+    },
+    [queryClient, stopRealtime],
+  );
+
+  const signup = useCallback(
+    async (values: SignupFormValues) => {
+      const credential = ++credentialAttempt.current;
+      const token = await signupRequest(values);
+      if (credential !== credentialAttempt.current) {
+        throw new ApiError({ message: 'Sign-up was cancelled.', code: API_ERROR_CODES.aborted });
+      }
+      acceptedCredentialToken.current = token.access_token;
+      const attempt = ++resolveAttempt.current;
+      setSessionError(null);
+
+      await tokenStorage.set(token.access_token);
+      if (attempt !== resolveAttempt.current) {
+        await clearTokenIfStillStored(token.access_token);
+        throw new ApiError({ message: 'Sign-up was cancelled.', code: API_ERROR_CODES.aborted });
+      }
+      clearMediaAuth();
+      resetPlayback();
+      stopRealtime();
+      queryClient.clear();
+      setPrincipal(null);
+      setStatus('loading');
+
+      try {
+        const me = await fetchPrincipal();
+        if (attempt !== resolveAttempt.current) {
+          await clearTokenIfStillStored(token.access_token);
+          throw new ApiError({ message: 'Sign-up was cancelled.', code: API_ERROR_CODES.aborted });
+        }
+        setPrincipal(me);
+        setSessionError(null);
+        setStatus('authenticated');
+        return me;
+      } catch (error) {
+        if (attempt === resolveAttempt.current) {
+          const transition = transitionOnResolution({ ok: false, error });
+          if (transition.clearToken) await clearTokenIfStillStored(token.access_token);
+          if (attempt === resolveAttempt.current) {
+            setPrincipal(transition.principal);
+            setSessionError(transition.sessionError);
+            setStatus(transition.status);
+          }
+        }
+        throw error;
+      }
+    },
+    [queryClient, stopRealtime],
+  );
 
   /**
    * Update the principal's displayed name without a round trip to the server.
@@ -244,6 +344,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
    * same reason: a signed-out session must not be able to read media bytes.
    */
   const logout = useCallback(async () => {
+    // Invalidate any startup or credential-resolution request before the
+    // best-effort push unregister can await the network. A late `/auth/me`
+    // response must not resurrect the session after this logout began.
+    credentialAttempt.current += 1;
+    resolveAttempt.current += 1;
+    acceptedCredentialToken.current = null;
     const deviceId = await pushDeviceStore.get();
     if (deviceId) {
       await Promise.race([
@@ -267,9 +373,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // a reconnect cannot resurrect it.
     stopRealtime();
     queryClient.clear();
-    // Supersede any in-flight resolve so a late success cannot resurrect the
-    // session this logout just ended.
-    resolveAttempt.current += 1;
     setPrincipal(null);
     setSessionError(null);
     setStatus('unauthenticated');

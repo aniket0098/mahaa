@@ -27,6 +27,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 
 import { fetchOnboardingState } from '@/api/onboarding';
 import { queryKeys } from '@/api/queryKeys';
+import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
 import { Screen } from '@/components/ui/Screen';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { useAuth } from '@/auth/AuthContext';
@@ -231,6 +232,30 @@ export default function OnboardingScreen() {
     [current, goTo, handleFinish, index, queryClient, role, steps.length],
   );
 
+
+  // Do not render the Basic profile step until the server has answered which
+  // step is actually outstanding. A timeout must not look like a profile reset.
+  if (!state.data && state.isLoading) {
+    return (
+      <Screen testID="onboarding-screen">
+        <Skeleton height={28} width="55%" />
+        <Skeleton height={14} width="80%" />
+        <SkeletonCard lines={3} />
+      </Screen>
+    );
+  }
+
+  if (!state.data && state.isError) {
+    return (
+      <Screen testID="onboarding-screen">
+        <StatusBanner
+          title="Your progress could not be loaded"
+          description="Your session is still active. Check your connection and try again."
+          onRetry={() => void state.refetch()}
+        />
+      </Screen>
+    );
+  }
 
   // A role with no steps would render an empty wizard, which is a dead screen.
   if (!current) {

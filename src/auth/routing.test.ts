@@ -19,6 +19,7 @@ import {
   isCollegeRole,
   isEmployerRole,
   isRouteAllowedForRole,
+  isRoleAllowedForTree,
 } from '@/auth/roleHome';
 import {
   APP_TAB_NAMES,
@@ -129,6 +130,21 @@ describe('role predicates', () => {
   });
 });
 
+describe('isRoleAllowedForTree', () => {
+  it('allows admin in the employer tree because that is its V1 home', () => {
+    expect(isRoleAllowedForTree('admin', 'employer')).toBe(true);
+    expect(isRoleAllowedForTree('admin', 'candidate')).toBe(false);
+    expect(isRoleAllowedForTree('admin', 'college')).toBe(false);
+  });
+
+  it('keeps candidate, employer, and college in their own trees', () => {
+    expect(isRoleAllowedForTree('candidate', 'candidate')).toBe(true);
+    expect(isRoleAllowedForTree('employer', 'employer')).toBe(true);
+    expect(isRoleAllowedForTree('college', 'college')).toBe(true);
+    expect(isRoleAllowedForTree('college', 'employer')).toBe(false);
+  });
+});
+
 describe('isRouteAllowedForRole', () => {
   it('keeps a candidate out of the employer tree on a deep link', () => {
     expect(isRouteAllowedForRole('/employer/company', 'candidate')).toBe(false);
@@ -163,6 +179,12 @@ describe('isRouteAllowedForRole', () => {
     for (const tab of COLLEGE_TABS) {
       expect(isRouteAllowedForRole(tab.path, 'college'), tab.path).toBe(true);
     }
+  });
+
+  it('keeps admin on its employer home until a mobile admin workspace exists', () => {
+    expect(isRouteAllowedForRole('/employer/home', 'admin')).toBe(true);
+    expect(isRouteAllowedForRole('/employer/company', 'admin')).toBe(false);
+    expect(isRouteAllowedForRole('/employer/applicants', 'admin')).toBe(false);
   });
 });
 

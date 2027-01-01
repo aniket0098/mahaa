@@ -16,6 +16,7 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { useRoleGuard } from '@/auth/RoleGuard';
 import { COLLEGE_TABS, detailScreensForRole, screenNameForPath } from '@/config/navConfig';
 import { colors, layout, typography } from '@/theme/tokens';
+import { OnboardingStateUnavailable } from '@/features/onboarding/OnboardingStateUnavailable';
 
 const TAB_BAR_PADDING_TOP = 6;
 
@@ -24,6 +25,7 @@ export default function CollegeLayout() {
   const insets = useSafeAreaInsets();
 
   if (guard.kind === 'loading') return null;
+  if (guard.kind === 'retry') return <OnboardingStateUnavailable onRetry={guard.onRetry} />;
   if (guard.kind !== 'ready') return <Redirect href={guard.redirect as never} />;
 
   return (

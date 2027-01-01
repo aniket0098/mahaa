@@ -301,26 +301,67 @@ def test_a_failed_wizard_read_cannot_be_faked_by_a_body(
 # --- the other roles ---------------------------------------------------------
 
 
-def test_an_employer_is_held_by_its_own_required_step(api_client, employer) -> None:
-    """No company table exists yet, so ``company`` is honestly reported incomplete.
+def test_employer_onboarding_finishes_from_a_real_company(api_client, employer) -> None:
+    """A saved company completes the gate; optional profile and verification do not."""
 
-    Reporting "done" would strand a recruiter on a screen they never finished;
-    reporting "not done" is merely a wait.
-    """
-
-    body = _state(api_client, employer)
-
-    assert [step["key"] for step in body["steps"]] == [
+    before = _state(api_client, employer)
+    assert before["state"] == "not_started"
+    assert [step["key"] for step in before["steps"]] == [
         "profile",
         "company",
         "verification",
         "review",
     ]
-    company = next(s for s in body["steps"] if s["key"] == "company")
-    assert company["required"] is True
-    assert company["complete"] is False
-    assert body["next_step"] == "company"
-    assert body["state"] != "completed"
+    company_step = next(s for s in before["steps"] if s["key"] == "company")
+    assert company_step["required"] is True
+    assert company_step["complete"] is False
+
+    created = api_client.post(
+        "/api/v1/companies",
+        json={"name": "Returning Employer Co"},
+        headers=employer.headers,
+    )
+    assert created.status_code == 201, created.text
+
+    after = _state(api_client, employer)
+    assert after["state"] == "completed"
+    assert after["next_step"] is None
+    assert next(s for s in after["steps"] if s["key"] == "company")["complete"] is True
+    assert next(s for s in after["steps"] if s["key"] == "profile")["complete"] is False
+    assert next(s for s in after["steps"] if s["key"] == "verification")["complete"] is False
+
+
+def test_college_onboarding_finishes_from_its_institution_and_program(
+    api_client, college
+) -> None:
+    """Institution and program writes satisfy the real required college steps."""
+
+    created = api_client.post(
+        "/api/v1/institutions",
+        json={"name": "Returning College"},
+        headers=college.headers,
+    )
+    assert created.status_code == 201, created.text
+    institution_id = created.json()["institution"]["id"]
+
+    midway = _state(api_client, college)
+    assert midway["state"] == "in_progress"
+    assert midway["next_step"] == "programs"
+    assert next(s for s in midway["steps"] if s["key"] == "institution")["complete"] is True
+    assert next(s for s in midway["steps"] if s["key"] == "programs")["complete"] is False
+
+    program = api_client.post(
+        f"/api/v1/institutions/{institution_id}/programs",
+        json={"name": "Applied Computing"},
+        headers=college.headers,
+    )
+    assert program.status_code == 201, program.text
+
+    after = _state(api_client, college)
+    assert after["state"] == "completed"
+    assert after["next_step"] is None
+    assert next(s for s in after["steps"] if s["key"] == "programs")["complete"] is True
+    assert next(s for s in after["steps"] if s["key"] == "profile")["complete"] is False
 
 
 def test_the_state_is_per_account(api_client, candidate, other_candidate) -> None:

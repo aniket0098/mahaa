@@ -11,8 +11,7 @@
  */
 
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { ApiError, fieldErrors } from '@/api/errors';
@@ -24,14 +23,12 @@ import { Screen } from '@/components/ui/Screen';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/auth/AuthContext';
-import { resolveEntryPath } from '@/auth/entryPath';
 import { evaluatePassword, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/passwordRules';
 import { spacing } from '@/theme/tokens';
 
 export default function SignupScreen() {
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const { signup } = useAuth();
+  const { signup, status, principal, sessionError, retrySession } = useAuth();
 
   const [role, setRole] = useState<SignupRole>('candidate');
   const [name, setName] = useState('');
@@ -40,6 +37,10 @@ export default function SignupScreen() {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
+
+  useEffect(() => {
+    if (status === 'authenticated' && principal) router.replace('/boot' as never);
+  }, [principal, router, status]);
 
   const errors = useMemo(() => fieldErrors(error), [error]);
   const passwordState = evaluatePassword(password);
@@ -64,21 +65,13 @@ export default function SignupScreen() {
     setError(null);
     setSubmitting(true);
     try {
-      const principal = await signup({
+      await signup({
         name: name.trim(),
         email: email.trim(),
         password,
         phone: phone.trim() ? phone.trim() : undefined,
         role,
       });
-      // The server-issued role decides the destination, not the one selected on
-      // this form, so the app can never drop someone into the wrong tree — and
-      // the server's onboarding state decides whether they see the wizard first.
-      // A new account is never signed in as "already set up": `entryPathForRole`
-      // sends anyone whose required steps are outstanding to `/onboarding`, which
-      // is what stops a half-finished profile reaching the dashboard.
-      const destination = await resolveEntryPath(queryClient, principal.role);
-      router.replace(destination as never);
     } catch (cause) {
       setError(
         cause instanceof ApiError
@@ -105,7 +98,7 @@ export default function SignupScreen() {
           </AppText>
         </View>
 
-        {showBanner ? (
+        {showBanner && !sessionError ? (
           <StatusBanner
             title={
               duplicateEmail
@@ -113,6 +106,17 @@ export default function SignupScreen() {
                 : 'We could not create your account'
             }
             description={error?.message ?? null}
+          />
+        ) : null}
+
+        {sessionError ? (
+          <StatusBanner
+            title="We couldn't verify your session"
+            description={sessionError}
+            onRetry={() => {
+              setError(null);
+              retrySession();
+            }}
           />
         ) : null}
 

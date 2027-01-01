@@ -24,6 +24,7 @@ import {
   describeSessionError,
   transitionOnLogout,
   transitionOnResolution,
+  shouldHandleUnauthorizedToken,
 } from '@/auth/sessionState';
 
 function principal(): Principal {
@@ -48,6 +49,17 @@ const timeout = () =>
   new ApiError({ status: 0, code: API_ERROR_CODES.timeout, message: 'The request timed out.' });
 const serverError = () =>
   new ApiError({ status: 500, code: API_ERROR_CODES.internalError, message: 'Something went wrong.' });
+
+describe('shouldHandleUnauthorizedToken — stale requests cannot cancel a newer login', () => {
+  it('accepts a 401 when there is no newer credential flow', () => {
+    expect(shouldHandleUnauthorizedToken('stored-token', null)).toBe(true);
+  });
+
+  it('ignores an old token 401 after a successful login returned a replacement token', () => {
+    expect(shouldHandleUnauthorizedToken('old-token', 'new-token')).toBe(false);
+    expect(shouldHandleUnauthorizedToken('new-token', 'new-token')).toBe(true);
+  });
+});
 
 describe('classifySessionError — the distinction that matters', () => {
   it('treats a 401 as a genuinely invalid session', () => {

@@ -21,6 +21,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 export default function EmployerHomeScreen() {
   const router = useRouter();
   const { principal, logout } = useAuth();
+  const isAdmin = principal?.role === 'admin';
   const memberships = principal?.memberships ?? [];
 
   return (
@@ -28,7 +29,7 @@ export default function EmployerHomeScreen() {
       <View style={styles.stack}>
         <View style={styles.header}>
           <AppText variant="label" tone="tertiary" uppercase>
-            Employer
+            {isAdmin ? 'Admin' : 'Employer'}
           </AppText>
           <AppText variant="h1" accessibilityRole="header">
             {greeting(principal?.name ?? 'there')}
@@ -41,58 +42,73 @@ export default function EmployerHomeScreen() {
         </View>
 
         <Card style={styles.card}>
-          <AppText variant="label" tone="secondary">
-            Your companies
-          </AppText>
-
-          {memberships.length === 0 ? (
+          {isAdmin ? (
             <View style={styles.empty}>
-              <AppText variant="body">You are not a member of a company yet.</AppText>
-              <AppText variant="small" tone="secondary">
-                Set up the company you represent to start posting roles.
+              <AppText variant="label" tone="secondary">
+                Admin workspace
               </AppText>
-              <Button
-                label="Set up your company"
-                fullWidth
-                onPress={() => router.push('/employer/company' as never)}
-              />
+              <AppText variant="small" tone="secondary">
+                Admin tools are not available in the mobile app yet.
+              </AppText>
             </View>
           ) : (
-            memberships.map((membership) => (
-              <View key={membership.company_id} style={styles.membership}>
-                <View style={styles.membershipText}>
-                  <AppText variant="body" weight="semibold">
-                    {membership.company_name}
-                  </AppText>
+            <>
+              <AppText variant="label" tone="secondary">
+                Your companies
+              </AppText>
+
+              {memberships.length === 0 ? (
+                <View style={styles.empty}>
+                  <AppText variant="body">You are not a member of a company yet.</AppText>
                   <AppText variant="small" tone="secondary">
-                    {membership.role} · {membership.status}
+                    Set up the company you represent to start posting roles.
                   </AppText>
+                  <Button
+                    label="Set up your company"
+                    fullWidth
+                    onPress={() => router.push('/employer/company' as never)}
+                  />
                 </View>
-              </View>
-            ))
+              ) : (
+                memberships.map((membership) => (
+                  <View key={membership.company_id} style={styles.membership}>
+                    <View style={styles.membershipText}>
+                      <AppText variant="body" weight="semibold">
+                        {membership.company_name}
+                      </AppText>
+                      <AppText variant="small" tone="secondary">
+                        {membership.role} · {membership.status}
+                      </AppText>
+                    </View>
+                  </View>
+                ))
+              )}
+
+              {memberships.length > 0 ? (
+                <Button
+                  label="Open company workspace"
+                  variant="secondary"
+                  fullWidth
+                  onPress={() => router.push('/employer/company' as never)}
+                />
+              ) : null}
+            </>
           )}
-
-          {memberships.length > 0 ? (
-            <Button
-              label="Open company workspace"
-              variant="secondary"
-              fullWidth
-              onPress={() => router.push('/employer/company' as never)}
-            />
-          ) : null}
         </Card>
 
-        <Card style={styles.card}>
-          <AppText variant="label" tone="secondary">
-            Hiring pipeline
-          </AppText>
-          <AppText variant="small" tone="secondary">
-            Opportunities, applicants, messaging, and interviews are not available yet. This app
-            shows no metrics for them, because there is no data behind them.
-          </AppText>
-        </Card>
+        {!isAdmin ? (
+          <Card style={styles.card}>
+            <AppText variant="label" tone="secondary">
+              Hiring pipeline
+            </AppText>
+            <AppText variant="small" tone="secondary">
+              Opportunities, applicants, messaging, and interviews are not available yet. This app
+              shows no metrics for them, because there is no data behind them.
+            </AppText>
+          </Card>
+        ) : null}
 
-        <ConnectionCard />
+        {!isAdmin ? <ConnectionCard /> : null}
 
         <Button label="Sign out" variant="ghost" fullWidth onPress={() => void logout()} />
       </View>

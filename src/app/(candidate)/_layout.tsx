@@ -21,6 +21,7 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { useRoleGuard } from '@/auth/RoleGuard';
 import { CANDIDATE_TABS, detailScreensForRole, screenNameForPath } from '@/config/navConfig';
 import { CandidateTabBar } from '@/features/navigation/CandidateTabBar';
+import { OnboardingStateUnavailable } from '@/features/onboarding/OnboardingStateUnavailable';
 import { Sidebar } from '@/features/navigation/Sidebar';
 import { SidebarProvider } from '@/features/navigation/SidebarContext';
 import { colors, layout, typography } from '@/theme/tokens';
@@ -32,6 +33,7 @@ export default function CandidateLayout() {
   const insets = useSafeAreaInsets();
 
   if (guard.kind === 'loading') return null;
+  if (guard.kind === 'retry') return <OnboardingStateUnavailable onRetry={guard.onRetry} />;
   // `needs-onboarding` lands here too: the wizard is outside this tree, so a user
   // who has not finished it is bounced out rather than shown a candidate dashboard
   // built from an empty profile.
