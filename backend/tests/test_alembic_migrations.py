@@ -40,4 +40,6 @@ def test_full_migration_chain_generates_postgresql_sql_offline() -> None:
 
     assert result.returncode == 0, result.stderr
     assert "ADD COLUMN read_receipts_enabled" in result.stdout
+    assert "DROP CONSTRAINT ck_notifications_notification_type" in result.stdout
+    assert "ck_notifications_ck_notifications_type" not in result.stdout
     assert "version_num='008_phase41_multipart_parts'" in result.stdout

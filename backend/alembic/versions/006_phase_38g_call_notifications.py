@@ -34,18 +34,26 @@ VALUES = (
 
 
 def upgrade() -> None:
-    op.drop_constraint("ck_notifications_type", "notifications", type_="check")
+    op.drop_constraint(
+        op.f("ck_notifications_notification_type"),
+        "notifications",
+        type_="check",
+    )
     op.create_check_constraint(
-        "ck_notifications_type",
+        op.f("ck_notifications_notification_type"),
         "notifications",
         "type IN (" + ", ".join(f"'{value}'" for value in VALUES) + ")",
     )
 
 
 def downgrade() -> None:
-    op.drop_constraint("ck_notifications_type", "notifications", type_="check")
+    op.drop_constraint(
+        op.f("ck_notifications_notification_type"),
+        "notifications",
+        type_="check",
+    )
     op.create_check_constraint(
-        "ck_notifications_type",
+        op.f("ck_notifications_notification_type"),
         "notifications",
         "type IN ('connection_request', 'connection_accepted', 'message', 'system', "
         "'application_submitted', 'application_withdrawn', "
